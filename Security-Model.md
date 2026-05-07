@@ -1,0 +1,95 @@
+# Security Model
+
+## Path Traversal Prevention
+
+- **`safe_resolve()`** — canonicalizes existing paths (resolving symlinks + `..`); for non-existing paths with an existing parent, canonicalizes the parent and joins the filename; otherwise falls back to logical `normalize_path()`
+- **`canon_vault()`** — canonicalizes the vault path to handle OS-level aliasing (e.g. `/var` vs `/private/var` on macOS) before every `starts_with` boundary check
+- **`sanitize_name()`** — blocks `/`, `\`, `\0`, `.`, `..`, Windows reserved names (CON, NUL, COM1–9, LPT1–9), and names over 255 chars in all user-supplied file/folder names
+- **`normalize_path()`** — resolves `.` and `..` path components without requiring the file to exist; any `..` that would escape the root returns an error before the vault-boundary check
+- **Image src validation** — `MarkdownPreview.tsx` normalises image `src` attributes and validates they remain within the vault before calling `convertFileSrc()`. Absolute paths and `../` traversal that would escape the vault are replaced with an empty string
+- **Wikilink asset path normalisation** — `resolveWikilinkAssetPath()` normalises `..` segments and resolves to a vault-contained asset path; unresolved/unsafe candidates fall back to a vault-local basename path
+
+## Vault Boundary Enforcement (Fail-Closed)
+
+Vault-bound file I/O commands (`save_note`, `get_file_content`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
+
+All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks.
+
+**Symlink traversal** is mitigated by canonicalization in primary file I/O paths and in directory-walk helpers such as `collect_md_paths` / `collect_md_summaries`. Legacy compatibility commands should be reviewed separately.
+
+## Per-Window State Isolation
+
+`CurrentVault` and `WatcherState` are `Mutex<HashMap<String, …>>` keyed by Tauri window label. Each vault window has completely isolated state; one window cannot influence another's vault boundary.
+
+## Extension Allowlists
+
+| Command | Allowed extensions |
+|---------|--------------------|
+| `save_note` / `get_file_content` / `get_files_content` | `.md` only |
+| `save_asset` | `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `svg` (max ~50 MB) |
+| `delete_path` | Applies `ALLOWED_FILE_EXTS` for file deletions |
+
+Vault root protection: `delete_path` refuses to delete the vault root directory itself.
+
+## Injection Prevention
+
+| Vector | Mitigation |
+|--------|-----------|
+| **URL injection** | `open_url` validates the scheme is `https://` (case-insensitive) before calling `open::that()` |
+| **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
+| **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`; `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards |
+| **JSON payload validation** | `save_personas` and `save_settings` call `serde_json::from_str` to validate the payload is well-formed JSON before writing to disk |
+| **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
+
+## Content Security Policy (CSP)
+
+- `script-src 'self'` — prevents inline script execution and external script injection
+- `connect-src` is host-allowlisted (not wildcarded): approved AI providers, enterprise gateway, and the holiday import API
+- `style-src 'unsafe-inline'` — limited to styles (no script execution risk)
+
+## Capabilities Scope
+
+`capabilities/default.json` covers `main`, `vault_*`, and `metis-help` windows, so all dynamically-created vault windows and the help window receive the same permission set as the primary window.
+
+Current HTTP capability rules are restricted to approved domains for the HTTP plugin (default providers, explicitly allowlisted enterprise gateways such as `llm-gateway.example.invalid`, and `date.nager.at` for planner holiday import).
+
+## Spellcheck Command Hardening
+
+- `check_spelling` and `suggest_spelling` validate `language` against discovered bundled dictionary codes before loading files.
+- Non-alphanumeric language path characters are rejected.
+- `check_spelling` also enforces batch-size and word-length limits to reduce resource abuse risk.
+
+## Dialog Deadlock Prevention
+
+`pick_folder` uses the async callback API (`DialogExt::pick_folder`) with `mpsc::channel` + `spawn_blocking` to avoid the macOS main-thread deadlock that `blocking_pick_folder` causes inside synchronous Tauri commands.
+
+## TLS Certificate Verification
+
+`tauri-plugin-http` is configured with the **`native-tls`** feature instead of the default `rustls-tls`. This means the underlying `reqwest` HTTP client uses the **OS certificate store**:
+
+| Platform | Certificate store |
+|----------|-------------------|
+| macOS    | Keychain (SecureTransport) |
+| Windows  | SChannel (Windows Certificate Store) |
+| Linux    | OpenSSL (system CA bundle) |
+
+Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Group Policy, or `update-ca-certificates`) are trusted automatically. No per-provider bypass flags are required.
+
+## API Key Storage
+
+- Keys stored in OS app-data directory (`settings.json`), protected by OS file permissions
+- **Debug/release isolation:** debug builds write to `<AppData>/com.metis.app/dev/settings.json`; release builds use `<AppData>/com.metis.app/settings.json` — dev credentials never appear in production
+- `dangerouslyAllowBrowser: true` is required in the Tauri webview context where keys are user-owned and stored locally
+- Keys are never logged or sent anywhere except the user's chosen AI provider
+- Future migration path: `tauri-plugin-stronghold`
+
+## Data Minimisation
+
+Only the specific note content required for the AI task is sent to the cloud. The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call.
+
+## Current Review Follow-Ups
+
+- Keep external host allowlists minimal and periodically remove unused domains from both capabilities and CSP config.
+- Asset protocol scope in Tauri config is intentionally broad for current functionality and should be narrowed when implementation permits.
+
+See [specs/Architecture.md — Security Model](../specs/Architecture.md) for the complete security matrix.

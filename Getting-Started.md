@@ -1,0 +1,53 @@
+# Getting Started
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 20+
+- [Rust](https://www.rust-lang.org/tools/install) (stable toolchain, 1.77+)
+- [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS (on macOS: Xcode Command Line Tools; on Linux: `webkit2gtk` and related packages)
+
+## Development
+
+```bash
+# Install frontend dependencies
+npm install
+
+# Start development server (Tauri + Vite hot-reload)
+npm run dev
+```
+
+The `dev` script launches the Tauri desktop shell with Vite's dev server providing hot module replacement for the React frontend.
+
+## Building for Production
+
+```bash
+npm run build
+```
+
+This runs `tauri build`, which type-checks TypeScript (`tsc`) and produces a native application bundle for your platform.
+
+## Other Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `npm run dev` | Full Tauri + Vite dev mode |
+| `npm run build` | Production build (native bundle) |
+| `npm run preview` | Preview the Vite build output in a browser |
+| `npm run vite:dev` | Vite dev server only (no Tauri shell) |
+| `npm run vite:build` | TypeScript check + Vite production build (no Tauri packaging) |
+
+## Project Layout
+
+| Directory | Purpose |
+|-----------|---------|
+| `src/` | React/TypeScript frontend |
+| `src/components/` | UI components (Editor, Sidebar, CommandCenter, SearchPanel, etc.) |
+| `src/store/` | Zustand state stores (`useStore`, `usePersonaStore`) |
+| `src/services/` | AI service layer (`aiService`, `contextBuilder`, `geminiNative`) |
+| `src/types/` | TypeScript type definitions (`Persona`, `Settings`, `QuickAction`, etc.) |
+| `src/utils/` | Utility functions (file tree helpers, wikilink asset resolution) |
+| `src/hooks/` | React hooks (native menu event bridge) |
+| `src-tauri/src/main.rs` | All Tauri commands and FS watcher |
+| `public/` | Static assets served by Vite (help documentation) |
+| `specs/` | Architecture docs, changelogs, specifications |
+| `wiki/` | Developer wiki (this directory) |
