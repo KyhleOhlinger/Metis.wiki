@@ -4,8 +4,6 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 
 ## Quick Links
 
-- [Repository README](../README.md)
-- [Product README](../specs/README.md)
 - [Getting Started](Getting-Started)
 - [Architecture Overview](Architecture-Overview)
 - [Architecture Review (May 2026)](Architecture-Review-2026-05)
