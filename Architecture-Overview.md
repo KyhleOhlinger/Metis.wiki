@@ -44,7 +44,7 @@ Two Zustand stores:
 | `spellcheck.ts` | Lint-based spellcheck extension and suggestion actions |
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
 | `CommandCenter.tsx` | Right panel (Info / AI / Settings tabs) |
-| `DailyTaskGrid.tsx` | Planner workspace with tabbed Daily Log/Weekly Review/Monthly Review/Templates/PTO & Events, no-file planner access, editable cadence templates, country+region holiday import (date-deduped), PTO counter, and tracker sync that auto-overrides Daily Log special-day states using local calendar-date parsing |
+| `DailyTaskGrid.tsx` | Planner workspace with tabbed Daily Log/Weekly Review/Monthly Review/Templates/PTO & Events; no-file planner access; editable cadence templates; country+region holiday import (date-deduped); PTO counter; tracker sync overrides Daily Log special-day states (local calendar parsing); Weekly/Monthly/Templates tabs expose `PlannerCodeMirrorField` + shared markdown toolbar |
 | `PersonaCreator.tsx` | Modal for creating/editing personas |
 | `ModelPicker.tsx` | Combobox for selecting AI models (curated suggestions + free-text) |
 | `QuickActionsSettings.tsx` | Drag-to-reorder, edit, and create selection toolbar actions |
@@ -52,7 +52,8 @@ Two Zustand stores:
 | `SelectionToolbar.tsx` | Floating AI toolbar on text selection |
 | `CommandPalette.tsx` | Cmd+P fuzzy note switcher |
 | `MetadataPanel.tsx` | YAML frontmatter editor (status, date, parent, aliases, tags) |
-| `MarkdownPreview.tsx` | HTML visual preview tab |
+| `PlannerCodeMirrorField.tsx` | Compact CodeMirror markdown hosts for planner text fields; registers with the shared `Toolbar` via ref on focus |
+| `MarkdownPreview.tsx` | HTML visual preview tab (scroll anchors to bottom when content renders) |
 
 ## Services
 

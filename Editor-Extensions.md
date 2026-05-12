@@ -14,10 +14,10 @@ All CodeMirror 6 extensions are defined in `src/components/editorExtensions.ts` 
 | `copyButtonPlugin` | editorExtensions.ts | Language badge + hover Copy button on code fence opening line |
 | `calloutPlugin` | editorExtensions.ts | Obsidian-style `> [!TYPE]` callout blocks with coloured left borders |
 | `wikilinkExtensions` | editorExtensions.ts | `[[` autocomplete (names + aliases), `/` slash menu, decorations, Cmd+Click handler |
-| `markdownLinkCollapseExtension` | editorExtensions.ts | Collapses `[Display](url)` to a display-name token in source mode; auto-expands on cursor entry for editing |
+| `markdownLinkCollapseExtension` | editorExtensions.ts | Collapses `[Display](url)` to a display-name token with `data-md-link-href` for Cmd/Ctrl+click in source mode; auto-expands on cursor entry for editing |
 | `taskListClickExtension` | editorExtensions.ts | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
 | `listContinuationKeymap` | editorExtensions.ts | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
-| `makeInlinePreviewExtension` | editorExtensions.ts | Inline `<img>` rendering below image lines; Cmd+Click link following |
+| `makeInlinePreviewExtension` | editorExtensions.ts | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); Cmd/Ctrl+click link following |
 | `smartPasteExtension` | editorExtensions.ts | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
 | `markdownAutoComplete` | editorExtensions.ts | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
 | `hideFrontmatterField` | editorExtensions.ts | Decorates YAML frontmatter fields for MetadataPanel integration |
