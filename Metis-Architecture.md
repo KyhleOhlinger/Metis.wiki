@@ -1,8 +1,6 @@
-# Metis Architecture (Alias)
+# Metis Architecture (Wiki source)
 
-This file is a lowercase alias maintained for tooling compatibility.
-
-Canonical architecture documentation lives in `wiki/Metis-Architecture.md`.
+Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicate under `Metis/wiki/` in the application repo.
 
 ## Latest Planner Notes
 
@@ -10,8 +8,8 @@ Canonical architecture documentation lives in `wiki/Metis-Architecture.md`.
 - **Goals** planner tab: arbitrary editable sections (title + markdown body), defaults “Business related” / “Self-Improvement”, persisted in `localStorage` key `metis_planner_goals_v1`; shares the Planner markdown toolbar with weekly/monthly/templates.
 - Security hardening: `convert_vault_to_metis` now requires a registered active vault for the calling window and rejects canonical path mismatch before mutating disk.
 - Conversion progress events are now emitted to the calling window scope (not app-wide broadcast).
-- Build/upload guidance now distinguishes compile-critical source/config/runtime assets from optional documentation (`wiki/`).
-- Full code/architecture review completed (May 2026) with findings documented in `wiki/Architecture-Review-2026-05.md`.
+- Build/upload guidance now distinguishes compile-critical source/config/runtime assets from optional wiki documentation (**Metis.wiki**).
+- Full code/architecture review completed (May 2026) with findings documented in **[Architecture-Review-2026-05](Architecture-Review-2026-05)**.
 - Wiki navigation expanded for GitHub wiki usage with runtime, data model, operations, troubleshooting, build/release, and contributing pages.
 - Backend docs corrected to remove stale `walkdir` crate reference and clarify conversion-command trust-boundary review expectations.
 - Planner can be opened from the sidebar even when no note is currently selected.
@@ -170,16 +168,7 @@ Metis/
 │   └── capabilities/
 │       └── default.json              # Tauri v2 permission grants
 │
-├── wiki/                             # Developer wiki (GitHub Wiki style)
-│   ├── Home.md
-│   ├── Getting-Started.md
-│   ├── Architecture-Overview.md
-│   ├── Search-and-Replace.md
-│   ├── AI-Subsystem.md
-│   ├── Editor-Extensions.md
-│   ├── Tauri-Backend.md
-│   ├── Security-Model.md
-│   └── .order
+│   Developer wiki (**Metis.wiki** repo / GitHub Wiki; not under `Metis/`)
 │
 ├── public/                           # Static assets (help.html, help.js)
 ├── package.json

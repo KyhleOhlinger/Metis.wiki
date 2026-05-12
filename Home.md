@@ -84,7 +84,12 @@ Metis/
 │   ├── Cargo.toml
 │   ├── tauri.conf.json               # App config, CSP, asset protocol
 │   └── capabilities/default.json     # Tauri v2 permission grants
-├── public/                           # Static assets (help.html, help.js)
-├── specs/                            # Product specifications & architecture docs
-└── wiki/                             # Developer wiki (this directory)
+├── public/                             # Static assets (help.html, help.js)
+├── package.json
+├── vite.config.ts
+├── tailwind.config.ts
+├── tsconfig.json
+└── specs/                              # Specs & CHANGELOG
+
+Wiki documentation lives in the separate **Metis.wiki** repository (GitHub Wiki), not inside `Metis/`.
 ```
