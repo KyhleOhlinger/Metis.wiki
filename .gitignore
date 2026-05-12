@@ -1,0 +1,40 @@
+# Wikis are mostly Markdown; still ignore local junk, secrets, and editor noise
+
+# npm (if you add Node tooling later)
+node_modules/
+.npm/
+*.tgz
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE / editors (keep shared Cursor rules if you add them under .cursor/rules/)
+.idea/
+*.swp
+*.swo
+*~
+.cursor/*
+!.cursor/rules/
+!.cursor/rules/**
+
+# Certificates and keys (local-only)
+*.pem
+*.p12
+*.pfx
+id_rsa
+id_rsa.pub
+*.key
