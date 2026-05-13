@@ -10,6 +10,7 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 - [Runtime Model](Runtime-Model)
 - [Data Model and Vault Contract](Data-Model-And-Vault)
 - [Tauri Backend](Tauri-Backend)
+- [Performance and IPC](Performance-and-IPC)
 - [Security Model](Security-Model)
 - [Planner Module](Planner-Module)
 - [Search and Replace](Search-and-Replace)

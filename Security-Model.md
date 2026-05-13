@@ -11,7 +11,7 @@
 
 ## Vault Boundary Enforcement (Fail-Closed)
 
-Vault-bound file I/O commands (`save_note`, `get_file_content`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
+Vault-bound file I/O commands (`save_note`, `get_file_content`, `get_file_contents_batch`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
 
 All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks.
 
@@ -37,7 +37,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 |--------|-----------|
 | **URL injection** | `open_url` validates the scheme is `https://` (case-insensitive) before calling `open::that()` |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
-| **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`; `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards |
+| **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`. Only **additive** allowlisting is used (`ADD_TAGS: ["input"]`, plus `ADD_ATTR` for task-list attributes and `data-src`). DOMPurify’s default blocklist still removes `script`, `iframe`, `object`, `embed`, and other high-risk tags unless explicitly allowed. Local images: `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards after **`resolveImageSrc`** enforces the vault boundary |
 | **JSON payload validation** | `save_personas` and `save_settings` call `serde_json::from_str` to validate the payload is well-formed JSON before writing to disk |
 | **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
 
@@ -77,6 +77,7 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 
 ## API Key Storage
 
+- Keys are **not** embedded in the production JS bundle via `import.meta.env.VITE_*` or similar; they are loaded at runtime from user settings persisted under the app data directory.
 - Keys stored in OS app-data directory (`settings.json`), protected by OS file permissions
 - **Debug/release isolation:** debug builds write to `<AppData>/com.metis.app/dev/settings.json`; release builds use `<AppData>/com.metis.app/settings.json` — dev credentials never appear in production
 - `dangerouslyAllowBrowser: true` is required in the Tauri webview context where keys are user-owned and stored locally
@@ -86,6 +87,18 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 ## Data Minimisation
 
 Only the specific note content required for the AI task is sent to the cloud. The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call.
+
+## Structured audit notes (2026-05-12)
+
+Cross-check of preview sanitisation, IPC surface, secrets handling, dependencies, and fuzzy search. Intended as a snapshot; re-run `npm audit` and review Tauri capabilities when dependencies or commands change.
+
+| Area | Assessment |
+|------|------------|
+| **Preview (XSS)** | Pipeline: `marked.parse` → replace `img` `src` with vetted URL in `data-src` (see `MarkdownPreview.tsx`) → `DOMPurify.sanitize` → restore `src` in `useEffect`. Malicious `<script>` / `<iframe>` markup is not in the allowlist and is removed by DOMPurify defaults. **Caveat:** the `img` rewrite regex only matches **double-quoted** `src="..."`; odd quoting may skip the pre-pass but content still passes through sanitisation and **`resolveImageSrc`** for final URLs. |
+| **Tauri IPC** | `capabilities/default.json` grants `core:default`, dialog, and **`http:allow-fetch`** with an explicit host allowlist — not a blanket filesystem or shell plugin. Vault I/O remains on **`invoke`** commands in Rust with `canon_vault()` checks. **`assetProtocol.scope`** in `tauri.conf.json` is broad (`["**"]`); defence relies on never calling `convertFileSrc` with paths outside the resolved vault/image pipeline. |
+| **Secrets** | Provider keys live in Zustand after `loadFromDisk` / `save_settings`; they are user-owned secrets on disk, not static bundle literals. |
+| **Dependencies** | After `npm audit` / lockfile resolution: **`dompurify@3.4.3`**, **`vite@6.4.2`**, **`postcss@8.5.14`** — verify with `npm audit` (expect **0** reported issues). |
+| **Fuse.js (Command Palette)** | Fuse fuzzy search over a prebuilt index does not share the **regex** `search_vault` pipeline; catastrophic-regex **ReDoS** is a lower concern here. Optional hardening: cap palette query length if abuse becomes observable. |
 
 ## Current Review Follow-Ups
 

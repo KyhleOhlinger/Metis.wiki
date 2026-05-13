@@ -4,9 +4,12 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 
 ## Latest Planner Notes
 
-- Daily Log active cell: weighted **`grid-template-columns` / `grid-template-rows`** (`4fr` / `3fr` on the active week column and weekday row vs `1fr` neighbors) so the focused cell uses ~¼ of the grid area while others shrink; grid fills planner pane height while expanded.
+- **Security (2026-05-12):** Desktop/webview audit summarized in **[Security Model](Security-Model)** — DOMPurify + `marked` preview pipeline, Tauri capabilities vs vault `invoke` boundary, API keys not in the JS bundle, dependency pins, Fuse.js vs regex ReDoS.
+- Daily Log active cell: weighted **`grid-template-columns` / `grid-template-rows`** (`4fr` / `3fr` on the active week column and weekday row vs `1fr` neighbors) so the focused cell uses ~¼ of the grid area while others shrink; grid fills planner pane height while expanded. Workday cells use **`PlannerCodeMirrorField`** with the shared planner markdown toolbar.
 - **Goals** planner tab: arbitrary editable sections (title + markdown body), defaults “Business related” / “Self-Improvement”, persisted in `localStorage` key `metis_planner_goals_v1`; shares the Planner markdown toolbar with weekly/monthly/templates.
-- Security hardening: `convert_vault_to_metis` now requires a registered active vault for the calling window and rejects canonical path mismatch before mutating disk.
+- **Reviews** planner tab: **`ReviewsPlannerGrid`** UI (`110px` + four fr columns + actions, aligned with Daily Log track sizing); fixes prior **7-column template vs six body cells** mis-alignment; `metis_planner_reviews_v1`; shared toolbar (no date navigation).
+- **React / Zustand:** Prefer **selectors** or `useShallow` from `zustand/react/shallow` for multi-field reads; **Visual** preview uses **`useDeferredValue`** so `marked` + DOMPurify defer while typing. Vite **`build.target: es2022`** matches modern Tauri webviews.
+- **IPC / enrichment:** Rust **`get_file_contents_batch`** reads up to 100 vault `.md` files per invoke for **`enrichNoteIndex`** (wiki: **[Performance and IPC](Performance-and-IPC)**).
 - Conversion progress events are now emitted to the calling window scope (not app-wide broadcast).
 - Build/upload guidance now distinguishes compile-critical source/config/runtime assets from optional wiki documentation (**Metis.wiki**).
 - Full code/architecture review completed (May 2026) with findings documented in **[Architecture-Review-2026-05](Architecture-Review-2026-05)**.
@@ -776,7 +779,7 @@ User drags node (pointerdown → pointermove > threshold)
 
 ### Task Planner (Editor — Planner Tab)
 - Access: bottom `Planner` button in the left files sidebar (not in the Source/Visual header toggle)
-- **Formatting toolbar** (Weekly Review, Monthly Review, Templates tabs): same controls as the note editor (`Toolbar.tsx`), targeting the last-focused `PlannerCodeMirrorField` (`src/components/PlannerCodeMirrorField.tsx`)
+- **Formatting toolbar** (Daily Log, Weekly Review, Monthly Review, Templates, Reviews, Goals tabs): same controls as the note editor (`Toolbar.tsx`), targeting the last-focused `PlannerCodeMirrorField` (`src/components/PlannerCodeMirrorField.tsx`)
 - Daily Task View grid: Monday-Friday rows and week-range columns with purple/white headers
 - Per-cell sections for planning/logging (template-editable labels; defaults are `What do I want to do` / `What did I do`)
 - Daily template system for `What do I want to do` with cadence support (`daily`, `weekly`, `monthly`, `interval days`) and auto-population for empty plan cells
@@ -789,8 +792,8 @@ User drags node (pointerdown → pointermove > threshold)
   - Daily Log: Previous Week / Today / Next Week
   - Weekly Review: Previous Month / This Month / Next Month
   - Monthly Review: Previous Year / This Year / Next Year
-- Templates and PTO & Events tabs intentionally hide date navigation controls
-- Internal planner tabs: `Daily Log`, `Weekly Review`, `Monthly Review`, `Templates`, `PTO & Events`
+- Templates, Reviews, Goals, and PTO & Events tabs intentionally hide date navigation controls
+- Internal planner tabs: `Daily Log`, `Weekly Review`, `Monthly Review`, `Reviews`, `Goals`, `Templates`, `PTO & Events`
 - Templates are managed in the dedicated `Templates` tab (not inline in Daily Log)
 - Templates tab includes a planner-block template editor:
   - Daily Log: rename primary/secondary block labels, toggle secondary block visibility

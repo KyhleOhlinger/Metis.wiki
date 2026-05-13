@@ -9,6 +9,7 @@ The Planner is a first-class workspace in Metis, opened from the dedicated butto
 - **Daily Log** — Monday-Friday grid with per-day planning/log fields and special-day statuses.
 - **Weekly Review** — week-sorted retrospective notes with `Action Points`.
 - **Monthly Review** — month-level guided reflection prompts.
+- **Reviews** — CSS grid aligned with Daily Log defaults (`110px` row-label track + `minmax(210px,1fr)` content tracks, `gap-1.5`, `min-w-[980px]`): five purple **`rounded-md bg-[#7F00FF]`** editable column titles, purple **row header** for each cycle (`textarea`), four markdown **work cells** (`PlannerCodeMirrorField` in `rounded-md border … bg-surface-overlay/30 p-2`), **Remove** column. Implemented in `ReviewsPlannerGrid.tsx`; data in `metis_planner_reviews_v1`.
 - **Goals** — user-defined goal sections (editable titles + markdown bodies), persisted separately from the task manifest.
 - **Templates** — reusable recurring planning templates (daily/weekly/monthly/interval).
 - **PTO & Events** — tracker tables for holidays, PTO, conferences, and office trips.
@@ -28,7 +29,13 @@ The Planner is a first-class workspace in Metis, opened from the dedicated butto
   - Daily Log: Previous Week / Today / Next Week
   - Weekly Review: Previous Month / This Month / Next Month
   - Monthly Review: Previous Year / This Year / Next Year
-- Templates, Goals, and PTO & Events intentionally hide date-navigation controls.
+- Templates, Reviews, Goals, and PTO & Events intentionally hide date-navigation controls.
+
+## Reviews
+
+- Storage key: `metis_planner_reviews_v1` (JSON object in `localStorage`): `headers` (five strings) and `rows` (array of `{ id, cycleLabel, managerStrengths, managerOpportunity, personalStrengths, personalOpportunity }`).
+- **Grid model:** Six columns so each **header row** and **data row** has six cells (avoids placement bugs): five titled columns (review cycle + four markdown areas) plus an actions column. Column template matches Daily Log’s non-expanded spacing: **`110px`**, then **`repeat(4, minmax(210px, 1fr))`**, then a narrow **Remove** column (`ReviewsPlannerGrid.tsx`).
+- First column: purple day-strip–style block with centered **white** textarea for `cycleLabel` (plain text). Columns 2–5: `PlannerCodeMirrorField` in work-style cards; `fontSizePx` 10.
 
 ## Goals
 
@@ -99,7 +106,8 @@ The Planner is a first-class workspace in Metis, opened from the dedicated butto
 
 ## Markdown Toolbar in Planner
 
-- On **Weekly Review**, **Monthly Review**, **Templates**, and **Goals** tabs, the same formatting toolbar as the note editor appears above the scroll region.
+- On **Daily Log**, **Weekly Review**, **Monthly Review**, **Templates**, **Reviews**, and **Goals** tabs, the same formatting toolbar as the note editor appears above the scroll region.
+- Daily Log work cells use **`PlannerCodeMirrorField`** (CodeMirror markdown) for planned/did text so toolbar actions apply; special-day cells have no markdown editor.
 - Toolbar actions apply to whichever `PlannerCodeMirrorField` last received focus (shared `EditorView` ref).
 
 ## Monthly Review Layout

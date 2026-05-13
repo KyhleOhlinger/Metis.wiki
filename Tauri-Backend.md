@@ -24,7 +24,7 @@ All backend logic lives in `src-tauri/src/main.rs`. The Rust backend handles fil
 - `convert_vault_to_metis` — write `.metis/vault.json` marker to a foreign folder, create default subfolders, optionally back-fill minimal YAML frontmatter to existing `.md` files; emits `convert-vault-progress` events for live progress tracking
 
 ### File CRUD
-`save_note`, `get_file_content`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`
+`save_note`, `get_file_content`, **`get_file_contents_batch`** (read up to 100 vault `.md` paths in one call — used for frontmatter index enrichment; empty string per failed path), `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`
 
 ### Smart Context (AI)
 `get_file_summaries`, `get_files_content`, `get_folder_md_contents`
