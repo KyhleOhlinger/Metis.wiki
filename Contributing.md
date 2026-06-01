@@ -10,10 +10,8 @@
 
 For structural or behavior changes, update:
 
-- `specs/Architecture.md`
-- `specs/architecture.md`
-- relevant pages in `wiki/`
-- `specs/CHANGELOG.md` (new top entry)
+- **`Metis.wiki/`** — relevant pages (especially [Metis-Architecture](Metis-Architecture) for cross-cutting changes)
+- **`Metis/specs/CHANGELOG.md`** in the app repo (new top entry)
 
 ## Coding Guidelines
 

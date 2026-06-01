@@ -2,7 +2,7 @@
 
 ## Daily Maintenance
 
-- Keep `specs/Architecture.md`, `specs/architecture.md`, and `wiki/` in sync after structural changes.
+- Keep **`Metis.wiki/`** (this repository) and **`Metis/specs/CHANGELOG.md`** in sync after structural changes.
 - Record changes in `specs/CHANGELOG.md` (newest-first with timestamp).
 - Review `src-tauri/capabilities/default.json` and CSP when adding/removing external services.
 
@@ -16,7 +16,7 @@
 
 - Back up vault folders (`.md`, assets, `.metis/` marker) using normal filesystem backups.
 - Back up OS app-data if you need personas/settings portability.
-- Planner local-storage data is device-local; include browser/webview storage export strategy if needed for migration.
+- Planner local-storage data is **global across vaults** on the same app install; include webview storage export in backup strategy if needed (see [Planner Module](Planner-Module)).
 
 ## Network Operations
 

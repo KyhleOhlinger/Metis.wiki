@@ -51,7 +51,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 
 `capabilities/default.json` covers `main`, `vault_*`, and `metis-help` windows, so all dynamically-created vault windows and the help window receive the same permission set as the primary window.
 
-Current HTTP capability rules are restricted to approved domains for the HTTP plugin (default providers, explicitly allowlisted enterprise gateways such as `llm-gateway.example.invalid`, and `date.nager.at` for planner holiday import).
+Current HTTP capability rules are restricted to approved domains for the HTTP plugin: default AI provider hosts, the public holiday import API (`date.nager.at`), and any **additional hostnames** explicitly added in `src-tauri/capabilities/default.json` and matching CSP `connect-src` entries when deploying a custom provider or enterprise gateway (fork-specific).
 
 ## Spellcheck Command Hardening
 
@@ -105,4 +105,4 @@ Cross-check of preview sanitisation, IPC surface, secrets handling, dependencies
 - Keep external host allowlists minimal and periodically remove unused domains from both capabilities and CSP config.
 - Asset protocol scope in Tauri config is intentionally broad for current functionality and should be narrowed when implementation permits.
 
-See [specs/Architecture.md — Security Model](../specs/Architecture.md) for the complete security matrix.
+See [Metis Architecture](Metis-Architecture) for the full security and platform reference.

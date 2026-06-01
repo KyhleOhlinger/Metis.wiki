@@ -24,7 +24,16 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 ## Audience
 
 - The wiki is developer-focused and describes architecture, runtime behavior, and maintenance workflows.
-- End-user guidance lives in the in-app help page (`public/help.html`).
+- End-user guidance lives in the in-app help page (`public/help.html` in the Metis app repo).
+
+## Documentation Repositories
+
+| Location | Contents |
+|----------|----------|
+| **`Metis.wiki`** (this repo) | Canonical architecture wiki — sidebar order in `.order` |
+| **`Metis/specs/`** | Timestamped `CHANGELOG.md` and in-repo specs (optional for builds) |
+
+Planner, personas, and AI settings are **app-global** (not vault files). See [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault).
 
 ## Tech Stack
 

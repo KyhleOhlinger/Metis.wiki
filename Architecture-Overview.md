@@ -24,7 +24,7 @@ Related pages:
 - **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel, in-editor find/replace.
 - **Theme picker** — header color selector now stays interactive across Planner/source transitions and closes on tab/file switch to prevent stale overlay blocking.
 - **Command Center** — AI personas, scope picker, streaming responses, agent file tools, settings.
-- **Planner mode** — opened from the Planner button at the bottom of the left sidebar.
+- **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **global** (`localStorage`, cross-vault); see [Planner Module](Planner-Module).
 
 ## State Management
 
@@ -79,4 +79,4 @@ Two managed state structs, keyed by Tauri window label for multi-window isolatio
 - `CurrentVault` — vault path per window (used for boundary enforcement)
 - `WatcherState` — holds each window's FS watcher
 
-See [specs/Architecture.md](../specs/Architecture.md) for the full reference.
+See [Metis Architecture](Metis-Architecture) for the full reference.

@@ -1,6 +1,112 @@
 # Planner Module
 
-The Planner is a first-class workspace in Metis, opened from the dedicated button at the bottom of the left files sidebar.
+The Planner is a first-class workspace in Metis, opened from the dedicated button at the bottom of the left files sidebar. It does **not** require an open note.
+
+## Global scope (cross-vault)
+
+Planner data is **not stored in the vault**. It lives in the Tauri webview’s **`localStorage`** on the device, keyed by fixed string names (see [Persistence](#persistence-localstorage-keys)). That means:
+
+| Behavior | Detail |
+|----------|--------|
+| **Same data in every vault** | Opening Vault A, then Vault B, then returning to Vault A shows the **same** planner entries, templates, goals, and tracker rows. |
+| **Not in `.md` files** | Daily logs, weekly reviews, monthly reviews, PTO, and holidays are **not** written to the vault unless you export or copy them manually. |
+| **Per device / profile** | Data is tied to the installed app instance and webview storage — not synced by Metis to cloud or across machines. |
+| **Independent of `CurrentVault`** | Rust vault-boundary commands never read or write planner keys; planner is entirely frontend-owned. |
+
+By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** are vault-scoped markdown on disk. See [Data Model and Vault Contract](Data-Model-And-Vault) for the split between vault files and app-global state.
+
+Personas and AI settings follow the same **app-global** pattern (OS app-data JSON), so planner + personas persist across vault switches but remain separate from note files.
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Sidebar "Planner" button  →  useStore.editorTab = "planner"    │
+└───────────────────────────────┬─────────────────────────────────┘
+                                ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  Editor.tsx (planner branch)  →  DailyTaskGrid.tsx               │
+│    • Tab bar: Daily / Weekly / Monthly / Reviews / Goals / …     │
+│    • Shared Toolbar → last-focused PlannerCodeMirrorField        │
+│    • plannerScrollRef — scroll region for grid content           │
+└───────────────────────────────┬─────────────────────────────────┘
+                                ▼
+        ┌───────────────────────┼───────────────────────┐
+        ▼                       ▼                       ▼
+ PlannerMarkdownCell    ReviewsPlannerGrid      Tracker tables
+ PlannerCodeMirrorField  (Reviews tab)          (PTO & Events)
+        │                       │
+        └─────────── read/write localStorage (debounced) ─────────┘
+```
+
+**Primary implementation files** (in the Metis app repo):
+
+| File | Role |
+|------|------|
+| `src/components/DailyTaskGrid.tsx` | Root planner UI, manifest load/save, tabs, tracker sync engine, holiday import |
+| `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
+| `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts for planner fields |
+| `src/components/planner/ReviewsPlannerGrid.tsx` | Performance-review cycle grid |
+| `src/components/Editor.tsx` | Hosts planner when `editorTab === "planner"` |
+
+**Runtime flow:** React state in `DailyTaskGrid` hydrates from `localStorage` on mount. User edits dispatch `setState` + debounced `localStorage.setItem`. Tracker rows drive a **sync engine** that patches Daily Log cell status/banners by local calendar date (`YYYY-MM-DD` parsed as local midnight — no UTC drift).
+
+## Persistence (`localStorage` keys)
+
+All keys are versioned (`_v1`) for forward-compatible migrations on load.
+
+| Key | Contents |
+|-----|----------|
+| `metis_daily_task_view_v1` | Main **manifest**: nested year → month → daily logs, weekly reviews, monthly review, plus top-level `tracker` |
+| `metis_daily_task_templates_v1` | Recurring plan templates (cadence, interval, recurrence day, content) |
+| `metis_planner_layout_templates_v1` | Editable block labels, weekly/monthly default copy, monthly prompt list |
+| `metis_planner_goals_v1` | Goals tab sections `{ id, title, content }[]` |
+| `metis_planner_reviews_v1` | Reviews tab `{ headers, rows }` performance-review grid |
+
+Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` is loaded.
+
+### Manifest shape (`metis_daily_task_view_v1`)
+
+```json
+{
+  "tracker": {
+    "public_holidays": [],
+    "pto": [],
+    "conferences": [],
+    "office_trips": [],
+    "pto_stats": { "total_allocation": 0 }
+  },
+  "2026": {
+    "January": {
+      "daily_logs": {
+        "week_06_10": {
+          "Monday": { "status": "work", "planned": "…", "did": "…" }
+        }
+      },
+      "weekly_reviews": {
+        "week_06_10": { "content": "…" }
+      },
+      "monthly_review": {
+        "content": "…",
+        "achievements": "…",
+        "date_completed": "2026-01-31"
+      }
+    }
+  }
+}
+```
+
+- **`week_*_*` keys** — Monday/Friday day-of-month pair identifying a work week row (see `weekKey()` in `DailyTaskGrid.tsx`).
+- **Weekly Review UI** — lists Mondays inside the navigated **calendar month** (not the Daily Log’s rolling four-week window).
+- **Monthly Review UI** — single scrollable year view; opens scrolled to the **current month** when viewing the current year.
+
+### Backup and portability
+
+- Include webview/`localStorage` export in backup strategy if planner history matters.
+- Copying a vault folder **does not** copy planner data.
+- To “reset” planner for testing, clear the keys above in devtools or reinstall; vault notes are unaffected.
+
+## Visual theming
 
 - Planner visuals inherit the active editor color preset (background, cards, borders, and text).
 

@@ -24,12 +24,12 @@ This runs `tauri build` and produces platform bundles under `src-tauri/target/re
 ## Minimal Compile Repository
 
 To compile Metis, documentation folders are optional.  
-You can exclude `specs/` and `wiki/` and still build successfully as long as source/config/runtime assets are present.
+You can exclude `specs/` and the separate **`Metis.wiki`** checkout and still build successfully as long as source/config/runtime assets are present.
 
 ## Release Checklist
 
-1. Verify `specs/CHANGELOG.md` is updated.
-2. Verify `specs/Architecture.md` and `wiki/` reflect architecture changes.
+1. Verify `specs/CHANGELOG.md` is updated in the app repo.
+2. Verify **`Metis.wiki`** pages reflect architecture changes (especially [Metis-Architecture](Metis-Architecture) and [Planner-Module](Planner-Module) when relevant).
 3. Validate provider connectivity and holiday import in packaged build.
 4. Smoke-test core workflows:
    - vault open/create/convert

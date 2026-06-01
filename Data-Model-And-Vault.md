@@ -38,16 +38,31 @@ Common indexed keys:
 
 ## Planner Persistence Contract
 
-Planner data is local-storage backed (device-local):
+Planner data is **app-global** (cross-vault): it is stored in the Tauri webview’s **`localStorage`**, not in vault markdown files. Switching vaults or opening a second vault window on the same machine shows the **same** planner state.
 
-- `metis_daily_task_view_v1` — planner manifest data (daily logs, weekly reviews, monthly review state, tracker)
-- `metis_daily_task_templates_v1` — cadence templates for auto-population
-- `metis_planner_layout_templates_v1` — editable block labels/prompts/layout defaults
+| Key | Purpose |
+|-----|---------|
+| `metis_daily_task_view_v1` | Manifest: daily logs, weekly reviews, monthly review, tracker (`DailyTaskGrid.tsx`) |
+| `metis_daily_task_templates_v1` | Recurring plan templates |
+| `metis_planner_layout_templates_v1` | Editable block labels and default review copy |
+| `metis_planner_goals_v1` | Goals tab sections |
+| `metis_planner_reviews_v1` | Performance Reviews grid |
 
 Important:
 
-- Planner state does not automatically follow vault files unless exported/backed up separately.
-- Historical entries are preserved when template structure changes; new template rules apply from current date onward.
+- Planner state does **not** travel with vault backups unless you separately export webview storage.
+- Historical entries are preserved when template structure changes; new template rules apply from the current date onward.
+- Full planner architecture: **[Planner Module](Planner-Module)**.
+
+## App-Global vs Vault-Scoped Data
+
+| Data | Storage | Scoped to vault? |
+|------|---------|------------------|
+| Notes (`.md`), assets, canvases | Vault folder on disk | Yes |
+| Task Manager `summaries/todo.md` | Vault folder | Yes |
+| Planner manifest, templates, goals, reviews | `localStorage` | **No — global** |
+| Personas, AI settings, API keys | OS app-data directory | **No — global** |
+| Last opened vault path | `localStorage` (`metis_last_vault_path`) | Hint only; each window has its own `CurrentVault` |
 
 ## Personas and Settings Persistence
 

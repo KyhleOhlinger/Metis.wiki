@@ -4,7 +4,13 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 
 ## Latest Planner Notes
 
-- **Vault image folder (2026-05-28):** Per-vault default image storage in `.metis/vault.json`; sidebar folder context menu + Command Center Info dropdown; `copy_files_to_folder` for bulk image export from notes; link right-click **Open Link** in editor/preview.
+- **Command Center planner path (2026-06-01):** Info → Vault shows Metis app data directory as **Planner** path (`get_planner_storage_dir`).
+- **Search result navigation (2026-06-01):** Vault search match clicks scroll to the line and highlight the match in Source mode (`navigateEditorTo` → Editor CodeMirror dispatch).
+- **Vault image files in editor (2026-06-01):** Sidebar Files view opens `.png`/`.jpg`/etc. in `VaultImageViewer` (centered `asset://` preview). Visual preview image clicks switch to Source at the matching markdown line (inline image widget). `isVaultImageFile` in `vaultImages.ts`.
+- **Default network allowlist (2026-06-01):** Removed fork-specific enterprise gateway hostname from shipped `capabilities/default.json` and CSP `connect-src`. Stock builds allow public AI provider hosts and `date.nager.at` only; private deployments add custom gateway hostnames to both files (see [Security Model](Security-Model), [Operations](Operations)).
+- **Shared frontend utilities (2026-06-01):** `src/utils/paths.ts`, `markdownHtml.ts`, `vaultNavigation.ts`, `vaultImages.ts` — consolidated path normalization, markdown sanitization, wikilink/href navigation, and vault image resolution (used by Visual preview, planner preview, and source editor extensions).
+- **Weekly Review month scoping (2026-06-01):** Rows are all Mondays in the navigated calendar month only — no longer includes the Daily Log 4-week rolling window (which could show weeks from the next month).
+- **Live page sync after AI writes (2026-06-01):** `syncUiAfterDiskWrites` in `useStore.ts` refreshes the vault tree and updates the open Source/Visual editor when disk writes touch the active file. Task Manager scan/sync and agent **Apply** use it; **Create New Note** still opens the new file, other writes no longer force navigation away from the current page.
 - **Visual preview interactivity (2026-05-28):** Capture-phase native listeners on preview wrapper; wikilink raw HTML + `data-metis-wikilink`; image reveal via `data-image-idx` sidecar map; vault images use `data-src` post-sanitize restore; CM host `display: none` in Visual mode. **`openDomContextMenu`** dismisses only on outside mousedown (fixes menu item clicks). Source **right-click** on links/wikilinks/images via CodeMirror `contextmenu`. Command Center About icon centered in flex space below scroll content.
 - **Planner polish (2026-05-28):** Shared markdown **toolbar** lives in the planner **control panel** (not the scrollable grid). All planner tabs use **`PlannerMarkdownCell`** (rendered preview when idle, CodeMirror when editing). Preview uses compact top-left cell padding (matches CodeMirror, not full-note `preview-prose`). Theme-aware syntax via **`plannerAdaptiveHighlightStyle`**. Scrollable blocks; debounced persistence; reduced click lag on daily cells.
 - **Security (2026-05-12):** Desktop/webview audit summarized in **[Security Model](Security-Model)** — DOMPurify + `marked` preview pipeline, Tauri capabilities vs vault `invoke` boundary, API keys not in the JS bundle, dependency pins, Fuse.js vs regex ReDoS.
@@ -732,7 +738,7 @@ User drags node (pointerdown → pointermove > threshold)
 - **Spellcheck toggle:** enables/disables lint-based spellcheck using Hunspell dictionaries (spellbook) via a Tauri command; misspelled words shown with wavy underlines; hovering a misspelled word shows a tooltip with suggestions — click a suggestion to replace the word (case-preserving); dictionary language selectable in Settings → Spellcheck (en_US, en_GB); state persisted to `localStorage`; visual indicator shows active state on the toolbar button
 - Keyboard shortcuts: `Cmd+B` bold, `Cmd+I` italic, `Cmd+S` save
 - Background colour presets: Dark, Black, Slate, Purple, Pink, White, Cream — hot-swapped via CM6 `Compartment`
-- Switching workspace modes (Source / Visual / Planner) scrolls the CodeMirror viewport to the **bottom** of the document; Visual preview (`MarkdownPreview`) and Command Center tab panels scroll their primary scroll regions to the bottom on tab changes; Planner internal tab switches scroll the planner content area to the bottom
+- Switching Source ↔ Visual preserves scroll around the source cursor; Monthly Review opens on the current month row; Daily Log / other planner tabs may scroll to the end of their content region on tab change
 - Auto-save: 1 second after last keystroke
 
 ### Rich Source Mode
@@ -771,7 +777,7 @@ User drags node (pointerdown → pointermove > threshold)
 - **Scope picker:** Current File / Specific File (with vault-wide dropdown) / Folder / Full Vault
 - **Smart context:** automatic Tier 1/2/3 context assembly with status indicator
 - **Streaming responses:** output appears progressively in real-time; a spinning loading indicator with "{Persona} is thinking…" is shown between request submission and first token arrival
-- **Agent file tools:** Write, Append, Prepend, Insert at Cursor, Create New Note — with a pending-changes review step before applying
+- **Agent file tools:** Write, Append, Prepend, Insert at Cursor, Create New Note — with a pending-changes review step before applying; **Apply** refreshes the open note in place when the write targets the active file (`syncUiAfterDiskWrites`)
 - **Floating SelectionToolbar:** quick AI actions on highlighted text (Improve, Summarise, Expand, Explain, Extract action items, Ask…) — auto-opens Command Center if closed
 - **Customisable quick actions (`QuickActionsSettings`):** drag to reorder, edit label/prompt, pin a specific persona to an action, create new custom actions, delete any action except the "Ask…" fallback
 - **Model picker (`ModelPicker`):** curated model suggestions per provider (small/medium/large/reasoning tiers), free-text input, background `models.list()` refresh button
@@ -782,6 +788,7 @@ User drags node (pointerdown → pointermove > threshold)
 
 ### Task Planner (Editor — Planner Tab)
 - Access: bottom `Planner` button in the left files sidebar (not in the Source/Visual header toggle)
+- **Global scope:** all planner tabs read/write **`localStorage`** on the device — **not** vault markdown. Same planner data appears regardless of which vault is open. See [Planner Module](Planner-Module).
 - **Formatting toolbar** (Daily Log, Weekly Review, Monthly Review, Templates, Reviews, Goals tabs): same controls as the note editor (`Toolbar.tsx`), targeting the last-focused `PlannerCodeMirrorField` (`src/components/PlannerCodeMirrorField.tsx`)
 - Daily Task View grid: Monday-Friday rows and week-range columns with purple/white headers
 - Per-cell sections for planning/logging (template-editable labels; defaults are `What do I want to do` / `What did I do`)
@@ -810,7 +817,7 @@ User drags node (pointerdown → pointermove > threshold)
 - Monthly Review view: consolidated single-page year view (all 12 months visible together); columns are **Month** · **Issues Encountered** (editable markdown seeded from template prompts) · **Monthly Achievements** (right column); completion metadata (`date_completed`) still updates when either editable field changes
 - Public Holidays table supports explicit country + province/state selection before import
 - Import deduplicates by date: existing dates are not re-added; imported details are appended to that row's notes
-- Local persistence in `localStorage` as nested JSON with shared month-level storage:
+- Local persistence in `localStorage` as nested JSON with shared month-level storage (**cross-vault, app-global**):
   - `daily_logs` keyed by `week_id`
   - `weekly_reviews` keyed by `week_id`
   - `monthly_review` keyed by month/year with optional `date_completed`

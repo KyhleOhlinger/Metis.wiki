@@ -6,7 +6,7 @@ This page captures the latest full frontend/backend architecture review and docu
 
 - Frontend: `src/` (React, CodeMirror, Zustand, planner, AI UX)
 - Backend: `src-tauri/` (Tauri commands, vault boundaries, watcher, capabilities/CSP)
-- Documentation: `wiki/`, `specs/`
+- Documentation: **`Metis.wiki/`** (this repo), `Metis/specs/` in the app repo
 
 ## Strengths
 
@@ -45,7 +45,7 @@ This page captures the latest full frontend/backend architecture review and docu
 ## Documentation Actions Completed
 
 - Added runtime model, data model, build/release, operations, troubleshooting, and contributing wiki pages.
-- Reorganized `wiki/.order` for GitHub wiki readability (foundation -> platform -> features -> operations).
+- Reorganized **`Metis.wiki/.order`** for GitHub wiki readability (foundation -> platform -> features -> operations).
 - Updated `Home.md` with direct links to architecture and operations docs.
 
 ## Follow-Up Backlog

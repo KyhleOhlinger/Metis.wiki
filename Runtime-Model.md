@@ -41,9 +41,11 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 
 ## Planner Runtime Notes
 
-- Planner data is persisted in local storage keys (manifest + templates).
-- Tracker sync applies date-based overrides/banners in Daily Log views.
-- Country/region holiday imports call `date.nager.at` and merge by date.
+- Planner data is **global across vaults** — persisted in webview `localStorage` keys (see [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault)).
+- `DailyTaskGrid.tsx` hydrates React state on mount and debounces writes back to storage.
+- Tracker sync applies date-based overrides/banners in Daily Log views (tracker is source-of-truth for tracked dates).
+- Country/region holiday imports call `date.nager.at` and merge by date (requires CSP/capability allowlist).
+- Planner does not invoke vault-bound Rust commands for its core read/write path.
 
 ## Operational Guardrails
 

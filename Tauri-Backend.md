@@ -76,5 +76,5 @@ Two managed state structs keyed by Tauri window label:
 - CSP `connect-src` is allowlist-based in `src-tauri/tauri.conf.json`.
 - Current allowlist includes:
   - AI providers (`api.openai.com`, `generativelanguage.googleapis.com`, `api.groq.com`, `api.perplexity.ai`)
-  - enterprise gateway (`llm-gateway.example.invalid`)
-  - holiday import feed (`date.nager.at`)
+  - Public holiday import feed (`date.nager.at`)
+  - Optional custom provider or enterprise gateway hostnames when added to capabilities/CSP in a fork or private deployment

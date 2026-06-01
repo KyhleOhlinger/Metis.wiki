@@ -49,5 +49,6 @@ This runs `tauri build`, which type-checks TypeScript (`tsc`) and produces a nat
 | `src/hooks/` | React hooks (native menu event bridge) |
 | `src-tauri/src/main.rs` | All Tauri commands and FS watcher |
 | `public/` | Static assets served by Vite (help documentation) |
-| `specs/` | Architecture docs, changelogs, specifications |
-| `wiki/` | Developer wiki (this directory) |
+| `specs/` | Changelog and in-repo specifications (Metis app repo) |
+
+Wiki documentation lives in the separate **`Metis.wiki`** Git repository (GitHub Wiki source for this documentation set).

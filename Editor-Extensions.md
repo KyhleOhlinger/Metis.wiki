@@ -2,6 +2,19 @@
 
 All CodeMirror 6 extensions are defined in `src/components/editorExtensions.ts` and wired in `src/components/Editor.tsx`.
 
+## Shared Utilities
+
+Cross-cutting helpers live under `src/utils/`:
+
+| Module | Role |
+|--------|------|
+| `paths.ts` | POSIX path normalization, vault containment checks, path equality |
+| `markdownHtml.ts` | marked + DOMPurify pipeline, heading slugs, preview scroll helpers |
+| `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal menu label |
+| `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
+| `resolveWikilinkAsset.ts` | Obsidian-style `![[asset]]` path lookup |
+| `noteImages.ts` | Collect image paths from note markdown |
+
 ## Extension Inventory
 
 | Export | Source | Purpose |
