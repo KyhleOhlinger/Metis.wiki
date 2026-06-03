@@ -15,7 +15,9 @@ Vault-bound file I/O commands (`save_note`, `get_file_content`, `get_file_conten
 
 All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks.
 
-**Symlink traversal** is mitigated by canonicalization in primary file I/O paths and in directory-walk helpers such as `collect_md_paths` / `collect_md_summaries`. Legacy compatibility commands should be reviewed separately.
+**Symlink traversal** — `build_file_tree`, `collect_md_files` (via `collect_md_paths`), and conversion frontmatter writes only touch canonical paths inside `canon_vault(root)`.
+
+**Help window** — `metis-help` uses `capabilities/help.json` (`core:default` only). `reject_untrusted_webview()` blocks sensitive IPC from that label.
 
 ## Per-Window State Isolation
 
@@ -26,7 +28,7 @@ All target paths are first resolved via `safe_resolve()` and then validated agai
 | Command | Allowed extensions |
 |---------|--------------------|
 | `save_note` / `get_file_content` / `get_files_content` | `.md` only |
-| `save_asset` | `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp`, `svg` (max ~50 MB) |
+| `save_asset` | `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp` — **no SVG** (scriptable content); max ~50 MB |
 | `delete_path` | Applies `ALLOWED_FILE_EXTS` for file deletions |
 
 Vault root protection: `delete_path` refuses to delete the vault root directory itself.
@@ -35,23 +37,26 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 
 | Vector | Mitigation |
 |--------|-----------|
-| **URL injection** | `open_url` validates the scheme is `https://` (case-insensitive) before calling `open::that()` |
+| **URL injection** | `open_url` accepts **HTTPS only** (no `http://`) before calling `open::that()` |
+| **Gemini typosquat** | `isOfficialGeminiApiHost()` requires exact `generativelanguage.googleapis.com` before sending API keys natively |
+| **Asset URLs** | `safeConvertFileSrc()` checks vault containment before `convertFileSrc()` |
+| **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
 | **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`. Only **additive** allowlisting is used (`ADD_TAGS: ["input"]`, plus `ADD_ATTR` for task-list attributes and `data-src`). DOMPurify’s default blocklist still removes `script`, `iframe`, `object`, `embed`, and other high-risk tags unless explicitly allowed. Local images: `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards after **`resolveImageSrc`** enforces the vault boundary |
-| **JSON payload validation** | `save_personas` and `save_settings` call `serde_json::from_str` to validate the payload is well-formed JSON before writing to disk |
+| **JSON payload validation** | `save_personas` / `save_settings` validate JSON, cap size at 2 MB, and write with mode `0600` on Unix |
 | **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
 
 ## Content Security Policy (CSP)
 
 - `script-src 'self'` — prevents inline script execution and external script injection
-- `connect-src` is host-allowlisted (not wildcarded): approved AI providers, enterprise gateway, and the holiday import API
+- `connect-src` allows `https:` and localhost (for Ollama/custom providers); tighten in forked deployments if needed
 - `style-src 'unsafe-inline'` — limited to styles (no script execution risk)
 
 ## Capabilities Scope
 
-`capabilities/default.json` covers `main`, `vault_*`, and `metis-help` windows, so all dynamically-created vault windows and the help window receive the same permission set as the primary window.
+`capabilities/default.json` covers `main` and `vault_*` (HTTP plugin, dialogs, full IPC). `capabilities/help.json` covers `metis-help` with `core:default` only.
 
-Current HTTP capability rules are restricted to approved domains for the HTTP plugin: default AI provider hosts, the public holiday import API (`date.nager.at`), and any **additional hostnames** explicitly added in `src-tauri/capabilities/default.json` and matching CSP `connect-src` entries when deploying a custom provider or enterprise gateway (fork-specific).
+HTTP capability rules allow `https://**` and localhost for user-defined AI providers. The holiday import API (`date.nager.at`) is included. **Residual risk:** a compromised webview could exfiltrate data to arbitrary HTTPS endpoints — mitigate with OS keychain storage (planned) and strict provider URL validation.
 
 ## Spellcheck Command Hardening
 

@@ -2,45 +2,50 @@
 
 ## Provider Architecture
 
-All AI calls go through `src/services/aiService.ts` using the OpenAI-compatible SDK. Supported providers:
+All AI calls go through `src/services/aiService.ts`. Most endpoints use the **OpenAI-compatible SDK** (`openai` npm package). User-defined **provider profiles** in Settings supply:
 
-| Provider | Base URL |
-|----------|---------|
-| OpenAI | `https://api.openai.com/v1` |
-| Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` |
-| Groq | `https://api.groq.com/openai/v1` |
-| Perplexity | `https://api.perplexity.ai` |
+| Field | Purpose |
+|-------|---------|
+| `name` | Display label (e.g. "Anthropic", "Work Azure") |
+| `baseUrl` | API root (e.g. `https://api.anthropic.com/v1`, `http://localhost:11434/v1`) |
+| `apiKey` | Secret for the endpoint |
+| `defaultModel` | Optional — used when creating new personas |
+| `adapter` | `openai-compat` (default) or `gemini-native` for official Google host |
 
-### Gemini Native Fallback
+Shipped preset profile IDs: `preset-openai`, `preset-gemini`, `preset-groq`, `preset-perplexity`. Users can add unlimited custom profiles.
 
-`src/services/geminiNative.ts` provides a direct Gemini REST API client (`generateContent` / `streamGenerateContent`) as a fallback for when the OpenAI-compatible endpoint is unreliable (e.g. empty-body HTTP 429 on chat + tools). The native client:
+Personas reference a profile via `providerProfileId` (not a fixed provider enum). Legacy `settings.json` with `providers: { openai, gemini, … }` migrates on load (`src/utils/providerProfiles.ts`).
 
-- Uses `X-goog-api-key` header authentication
-- Leverages `@tauri-apps/plugin-http` (`tauriFetch`) in production for CORS-free requests
-- Falls back to browser `fetch` (with a Vite dev proxy) during development
-- Automatically activates when the configured base URL points to the official Google API host
+### Network / CSP
+
+- **Tauri:** `capabilities/default.json` allows `https://**`, `http://127.0.0.1:**`, and `http://localhost:**` so new provider URLs work without rebuilding the app.
+- **Webview CSP:** `connect-src` includes `https:` and localhost patterns in `tauri.conf.json`.
+- **Preflight:** `assertProfileHost` on the custom fetch wrapper ensures requests stay on the profile’s hostname (blocks stray redirects).
+
+### Gemini Native
+
+`src/services/geminiNative.ts` provides a direct Gemini REST client when the profile uses adapter `gemini-native` (official `generativelanguage.googleapis.com` host). Uses `X-goog-api-key` and `@tauri-apps/plugin-http` in the desktop app.
+
+### Dev browser
+
+`npm run vite:dev` (browser-only) still proxies a few preset hosts; custom URLs require `tauri dev` or the packaged app.
 
 ## Personas
 
-Each persona has a name, icon, system prompt, provider, and model. Two system personas ship by default:
+Each persona has a name, icon, system prompt, **provider profile**, and model. Two system personas ship by default:
 
 - **The Librarian** — scans the vault for orphaned notes (no incoming/outgoing wikilinks) and suggests connections
-- **Task Manager** — supports two actions:
-  - **Vault Task Scan**: aggregates incomplete markdown tasks (`- [ ]`, `* [ ]`, `+ [ ]`, `1. [ ]`) across all notes into `summaries/todo.md`, with source-note wikilinks
-  - **Vault Task Sync**: bi-directionally syncs checkbox state between `summaries/todo.md` and source notes, then rebuilds `summaries/todo.md` from current vault task state
-- Task items can include an optional inline due date marker: `(due: YYYY-MM-DD)`.
+- **Task Manager** — vault task scan/sync into `summaries/todo.md`
 
 Custom personas are fully user-configurable. Personas can be individually enabled/disabled — disabled personas are hidden from the AI tab chip bar but remain in the store.
 
 ## Model Picker
 
-`ModelPicker.tsx` is a combobox for selecting AI models:
+`ModelPicker.tsx` is a combobox keyed by **profile id**:
 
-- Shows up to 5 curated suggestions per provider on focus (organised by tier: small, medium, large, reasoning)
-- Filters from the full fetched model list as the user types (max 8 results)
-- Refresh button triggers a background `models.list()` API call to fetch the latest available models
-- Free-text input always available — users can type any model name manually
-- Curated defaults in `PROVIDER_PREFERRED_MODELS` (in `aiService.ts`) serve as fallback when the provider's model list endpoint returns 404
+- Curated suggestions per preset (`curatedModelsForProfile` in `aiService.ts`); generic list for custom profiles
+- Refresh calls `fetchModelsForProfile` → OpenAI `models.list()` or Gemini native list
+- Free-text input always available
 
 ## Context Builder
 
@@ -50,48 +55,26 @@ Custom personas are fully user-configurable. Personas can be individually enable
 2. **TF-IDF** — score files against the query; send only top-ranked files
 3. **Scout** — for very large vaults; pre-filter with TF-IDF, then ask the LLM to pick which files it needs from summaries
 
-Model context limits are maintained in a lookup table. Unknown models currently fall back to 32k tokens. The budget reserves 25% for response and system-prompt overhead.
+Scout uses `curatedSmallModelId(profile)` for cost control.
 
 ## Quick Actions (Selection Toolbar)
 
-The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Default actions:
+The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run.
 
-- **Improve** — rewrite for clarity and flow
-- **Summarise** — condense into key points
-- **Expand** — elaborate with more detail
-- **Explain** — explain in plain language
-- **Actions** — extract action items as a bullet list
-- **Ask…** — free-text prompt input
-
-`QuickActionsSettings.tsx` (in the Settings tab) lets users:
-- Drag to reorder actions
-- Edit label and prompt template for any action
-- Pin a specific persona to an action (overrides the active persona)
-- Create new custom actions
-- Delete any action except the built-in "Ask…" fallback
-
-Quick actions are persisted in `settings.json` via the `quickActions` field in the `Settings` type.
+`QuickActionsSettings.tsx` (Settings tab) manages labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`.
 
 ## Thinking Indicator
 
 When a request is submitted and the LLM has not yet returned its first token, a spinning loading indicator with "{Persona name} is thinking…" is displayed in the response area.
 
+## Handwriting OCR
+
+- **Space:** `handwritten/` — created with new/existing vaults; pinned under **Spaces** in the sidebar.
+- **Persona:** `persona-handwriting-ocr` (**Handwriting OCR**) — uses a **vision-capable** model on the persona’s provider profile.
+- **Flow:** Drop images (png, jpg, webp, …) into `handwritten/` → Command Center → select Handwriting OCR → **Transcribe new** (images without a matching `.md`) or **Re-transcribe all**. Confirms before writing; max 25 images per run.
+- **Output:** `handwritten/scan.jpg` → `handwritten/scan.md` with frontmatter (`source_image`, `transcribed_at`, `type: handwriting`), image embed, and `## Transcription` body.
+- **Code:** `src/services/ocrService.ts`, `src/utils/handwriting.ts`, Tauri `read_vault_image_base64`, Gemini `geminiNativeTranscribeImage` for native Google profiles.
+
 ## Agent File Tools
 
-The AI can propose file changes via five tools: `write_to_current_file`, `append_to_current_file`, `prepend_to_current_file`, `insert_at_cursor`, `create_new_note`. All changes go through a pending-review step before being applied (except Task Manager's `todo.md` auto-write).
-
-For `append`/`prepend`/`insert_at_cursor`, the agent sends only the new chunk — the frontend handles merging with existing content, reducing token cost.
-
-## Settings
-
-The `Settings` type (`src/types/persona.ts`) includes:
-
-| Field | Purpose |
-|-------|---------|
-| `providers` | Per-provider API keys and configuration |
-| `defaultProvider` | Provider selected by default for new personas |
-| `quickActions` | Customised selection-toolbar actions |
-| `storeAiHistory` | Toggle for appending new AI runs to history |
-| `aiHistoryMaxResponseChars` | Per-entry cap on stored response text (default 32,000; 0 = no limit) |
-
-Settings are persisted to `settings.json` in the OS app-data directory, shared across all vaults.
+See architecture doc §4.5 — tool definitions live in `aiService.ts` (`AGENT_FILE_TOOLS`). Only task-scoped note content is sent to the cloud; the full vault is never uploaded in one payload.
