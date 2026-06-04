@@ -34,20 +34,23 @@ This runs `tauri build`, which type-checks TypeScript (`tsc`) and produces a nat
 | `npm run build` | Production build (native bundle) |
 | `npm run preview` | Preview the Vite build output in a browser |
 | `npm run vite:dev` | Vite dev server only (no Tauri shell) |
-| `npm run vite:build` | TypeScript check + Vite production build (no Tauri packaging) |
+| `npm run vite:build` | Import path verify + TypeScript check + Vite production build (no Tauri packaging) |
+| `npm run verify:imports` | Resolve every relative/`@/` import under `src/` (runs before `vite:build`) |
 
 ## Project Layout
 
 | Directory | Purpose |
 |-----------|---------|
 | `src/` | React/TypeScript frontend |
-| `src/components/` | UI components (Editor, Sidebar, CommandCenter, SearchPanel, etc.) |
+| `src/components/` | UI components (Editor, Sidebar, commandCenter/, SearchPanel, etc.) |
+| `src/planner/` | Planner persistence (`plannerStorage.ts`, `plannerFieldHeights.ts`) |
+| `src/constants/` | Shared constants (`vaultSpaces.ts` pinned spaces) |
 | `src/store/` | Zustand state stores (`useStore`, `usePersonaStore`) |
 | `src/services/` | AI service layer (`aiService`, `contextBuilder`, `geminiNative`) |
 | `src/types/` | TypeScript type definitions (`Persona`, `Settings`, `QuickAction`, etc.) |
 | `src/utils/` | Utility functions (file tree helpers, wikilink asset resolution) |
 | `src/hooks/` | React hooks (native menu event bridge) |
-| `src-tauri/src/main.rs` | All Tauri commands and FS watcher |
+| `src-tauri/src/` | `lib.rs` + modules (`vault_fs/`, `settings`, `search`, `watcher`, …); `main.rs` is thin entry |
 | `public/` | Static assets served by Vite (help documentation) |
 | `specs/` | Changelog and in-repo specifications (Metis app repo) |
 

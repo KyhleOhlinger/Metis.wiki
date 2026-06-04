@@ -5,7 +5,7 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 ## Process Boundaries
 
 - Frontend (`src/`): React UI, CodeMirror editor, planner UI, AI orchestration.
-- Backend (`src-tauri/src/main.rs`): filesystem commands, watcher, OS dialogs, secure path validation, persistence helpers.
+- Backend (`src-tauri/src/lib.rs` + modules): filesystem commands (`vault_fs/`), watcher, OS dialogs, secure path validation, persistence helpers (`settings.rs`).
 - Network egress:
   - Webview `fetch` (CSP-controlled)
   - `tauri-plugin-http` (capability allowlist-controlled)
@@ -42,7 +42,7 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 ## Planner Runtime Notes
 
 - Planner data is **global across vaults** — persisted in webview `localStorage` keys (see [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault)).
-- `DailyTaskGrid.tsx` hydrates React state on mount and debounces writes back to storage.
+- `DailyTaskGrid.tsx` hydrates React state on mount; `planner/plannerStorage.ts` owns manifest types and `localStorage` read/write helpers; debounced saves persist planner data.
 - Tracker sync applies date-based overrides/banners in Daily Log views (tracker is source-of-truth for tracked dates).
 - Country/region holiday imports call `date.nager.at` and merge by date (requires CSP/capability allowlist).
 - Planner does not invoke vault-bound Rust commands for its core read/write path.

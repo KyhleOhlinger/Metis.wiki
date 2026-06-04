@@ -4,6 +4,14 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 
 ## Latest Planner Notes
 
+- **Wiki sync (2026-06-01):** Removed stale `Architecture-Review-2026-05` page (findings largely implemented). Updated Home, Overview, Tauri, Planner, Editor, Runtime, Getting Started; expanded `.order` sidebar.
+- **High-priority refactors (2026-06-01):** `src/planner/plannerStorage.ts` (~1.1k) — types/persistence/helpers extracted from `DailyTaskGrid.tsx` (~1.8k UI host). `editor/extensions/highlightStyles.ts` + `editorPlugins.ts` via `editorExtensions.ts` barrel. `commandCenter/ai/hooks/useAgentRun.ts`, `useSystemPersonaRuns.ts`. Rust `vault_fs/{mod,meta,commands}.rs`. Planner tab JSX still in `DailyTaskGrid` (next: `planner/tabs/*`).
+- **Frontend import hygiene (2026-06-01):** `tsconfig` + Vite alias `@/` → `src/`. Command Center modules import app code via `@/store/…`, `@/services/…`, etc. (sibling-only `../` for `commandCenter/*` and `components/*`). Static UI assets live in `src/assets/` (e.g. `metis_icon.png`) — use `import url from "@/assets/…"`, not `new URL("../../../../…")` outside `src/`. `npm run verify:imports` resolves every relative/`@/` import before `vite:build`.
+- **Monolithic split (2026-06-01):** Frontend Command Center → `src/components/commandCenter/` (shell, Info, AI, Settings, agent writes); system persona context in `src/systemPersonas/`; Editor themes in `src/components/editor/bgPresets.ts`. Rust backend → `src-tauri/src/lib.rs` + modules (`vault_fs`, `settings`, `ai_context`, `search`, `spellcheck`, `security`, `shell`, `watcher`, `conversion`, `menu`, `types`, `state`). `DailyTaskGrid.tsx` remains the planner UI host (tab panels inline — next split candidate).
+- **System persona pattern (2026-06-01):** `src/systemPersonas/registry.ts` + `SystemPersonaPanels.tsx` — single `SYSTEM_PERSONA_IDS` / `isSystemPersona()`; Command Center AITab imports panels instead of inline Librarian/Task/OCR UI.
+- **Pinned Spaces SSOT (2026-06-01):** `src/constants/vaultSpaces.ts` (`PINNED_SPACE_NAMES`, `isPinnedSpaceName`) used by Sidebar; Rust `DEFAULT_VAULT_DIRS` + `ensure_default_vault_dirs()` in `vault_fs/meta.rs`.
+- **Egress transparency (2026-06-01):** `estimateContextEgress` / `egressEstimateSummary` in `contextBuilder.ts`; live **Data sent to AI** banner + confirm-before-run for folder/vault scopes (`EgressTransparency.tsx`).
+- **Help window (2026-06-01):** `public/help.html` documents Spaces, provider profiles, Handwriting OCR, egress; notes `metis-help` capability-restricted window.
 - **Security hardening (2026-06-02):** Symlink-safe vault tree/conversion, help-window capability split, HTTPS-only external links, Gemini exact-host check, SVG upload blocked, settings `0600`, DOMPurify/preview image hardening. See [Security Model](Security-Model).
 - **Handwriting OCR (2026-06-01):** Vault Space `handwritten/` for scan photos; **Handwriting OCR** persona (vision model) batch-transcribes to `handwritten/<name>.md` with embedded image + YAML frontmatter. See [AI Subsystem](AI-Subsystem).
 - **Flexible AI providers (2026-06-01):** Settings → API Providers uses unlimited **provider profiles** (display name, base URL, API key, optional default model). Personas bind via `providerProfileId` (presets: OpenAI, Gemini, Groq, Perplexity). OpenAI-compatible endpoints (Anthropic `/v1`, Azure, Ollama, LiteLLM, etc.) use the OpenAI SDK; official Google host uses optional Gemini native path. CSP + HTTP capabilities allow `https://**` and localhost so new URLs work without rebuild; `assertProfileHost` still blocks cross-host redirects. See [AI Subsystem](AI-Subsystem).
@@ -15,6 +23,7 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 - **Weekly Review month scoping (2026-06-01):** Rows are all Mondays in the navigated calendar month only — no longer includes the Daily Log 4-week rolling window (which could show weeks from the next month).
 - **Live page sync after AI writes (2026-06-01):** `syncUiAfterDiskWrites` in `useStore.ts` refreshes the vault tree and updates the open Source/Visual editor when disk writes touch the active file. Task Manager scan/sync and agent **Apply** use it; **Create New Note** still opens the new file, other writes no longer force navigation away from the current page.
 - **Visual preview interactivity (2026-05-28):** Capture-phase native listeners on preview wrapper; wikilink raw HTML + `data-metis-wikilink`; image reveal via `data-image-idx` sidecar map; vault images use `data-src` post-sanitize restore; CM host `display: none` in Visual mode. **`openDomContextMenu`** dismisses only on outside mousedown (fixes menu item clicks). Source **right-click** on links/wikilinks/images via CodeMirror `contextmenu`. Command Center About icon centered in flex space below scroll content.
+- **Planner field resize (2026-06-01):** Active `PlannerMarkdownCell` editors use `resize: vertical` + `PlannerResizableEditorShell`; heights keyed by `fieldKey` / `resizeStorageKey` in `metis_planner_field_heights_v1` (`src/planner/plannerFieldHeights.ts`). Daily Log passes `${week}_${day}-planned|did` with taller default when cell expanded.
 - **Planner polish (2026-05-28):** Shared markdown **toolbar** lives in the planner **control panel** (not the scrollable grid). All planner tabs use **`PlannerMarkdownCell`** (rendered preview when idle, CodeMirror when editing). Preview uses compact top-left cell padding (matches CodeMirror, not full-note `preview-prose`). Theme-aware syntax via **`plannerAdaptiveHighlightStyle`**. Scrollable blocks; debounced persistence; reduced click lag on daily cells.
 - **Security (2026-05-12):** Desktop/webview audit summarized in **[Security Model](Security-Model)** — DOMPurify + `marked` preview pipeline, Tauri capabilities vs vault `invoke` boundary, API keys not in the JS bundle, dependency pins, Fuse.js vs regex ReDoS.
 - Daily Log active cell: weighted **`grid-template-columns` / `grid-template-rows`** (`4fr` / `3fr` on the active week column and weekday row vs `1fr` neighbors) so the focused cell uses ~¼ of the grid area while others shrink; grid fills planner pane height while expanded. Workday cells use **`PlannerCodeMirrorField`** with the shared planner markdown toolbar.
@@ -24,7 +33,6 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 - **IPC / enrichment:** Rust **`get_file_contents_batch`** reads up to 100 vault `.md` files per invoke for **`enrichNoteIndex`** (wiki: **[Performance and IPC](Performance-and-IPC)**).
 - Conversion progress events are now emitted to the calling window scope (not app-wide broadcast).
 - Build/upload guidance now distinguishes compile-critical source/config/runtime assets from optional wiki documentation (**Metis.wiki**).
-- Full code/architecture review completed (May 2026) with findings documented in **[Architecture-Review-2026-05](Architecture-Review-2026-05)**.
 - Wiki navigation expanded for GitHub wiki usage with runtime, data model, operations, troubleshooting, build/release, and contributing pages.
 - Backend docs corrected to remove stale `walkdir` crate reference and clarify conversion-command trust-boundary review expectations.
 - Planner can be opened from the sidebar even when no note is currently selected.
@@ -42,7 +50,7 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 - Planner cards/inputs/text now inherit active editor color presets (not only outer background).
 # Metis — Architecture & Feature Reference
 
-> Last updated: April 2026
+> Last updated: June 2026
 
 ---
 
@@ -95,7 +103,7 @@ Metis is a **local-first, AI-augmented personal knowledge base** built with Taur
 │  └──────────┘                                                        │
 │                                                                      │
 │  ┌──────────────────────────────────────────────────────────────┐   │
-│  │              Rust backend  (src-tauri/src/main.rs)           │   │
+│  │         Rust backend  (src-tauri/src/lib.rs + modules)       │   │
 │  │  open_vault · save_note · create_note · move_path            │   │
 │  │  agent_write_note · get_file_summaries · get_files_content   │   │
 │  │  search_vault · replace_in_vault                             │   │
@@ -138,23 +146,40 @@ Metis/
 │   │
 │   ├── components/
 │   │   ├── Editor.tsx                # CodeMirror host, header bar, theme picker
-│   │   ├── editorExtensions.ts       # All CM6 extensions (~1 300 lines)
+│   │   ├── editorExtensions.ts       # Barrel re-exporting CM6 extensions
+│   │   ├── editor/extensions/        # highlightStyles.ts, editorPlugins.ts
 │   │   ├── Toolbar.tsx               # Markdown formatting toolbar + spellcheck toggle
 │   │   ├── spellcheck.ts            # CM6 lint-based spellcheck (IPC to Rust OS dictionary)
 │   │   ├── MarkdownPreview.tsx       # HTML visual preview tab
 │   │   ├── MetadataPanel.tsx         # YAML frontmatter panel inside editor pane
 │   │   ├── SelectionToolbar.tsx      # Floating AI toolbar on text selection
 │   │   ├── Sidebar.tsx               # File tree + drag-and-drop + persona sidebar
-│   │   ├── CommandCenter.tsx         # Right panel (Info / AI / Settings tabs)
+│   │   ├── commandCenter/            # Right panel (Info / AI / Settings)
+│   │   │   ├── CommandCenterShell.tsx
+│   │   │   ├── ai/AITab.tsx + hooks/   # useAgentRun, useSystemPersonaRuns
+│   │   │   ├── settings/SettingsTab.tsx
+│   │   │   ├── info/InfoTab.tsx
+│   │   │   └── agent/                # Pending write cards + content merge
+│   │   ├── planner/                  # PlannerMarkdownCell, PlannerCodeMirrorField, PlannerResizableEditorShell
+│   │   ├── EgressTransparency.tsx    # Pre-run data egress estimate (AI tab)
 │   │   ├── PersonaCreator.tsx        # Modal for creating / editing personas
 │   │   ├── ModelPicker.tsx           # Combobox for AI model selection (curated + free-text)
 │   │   ├── QuickActionsSettings.tsx  # Selection toolbar action customisation panel
-│   │   ├── EditorFindBar.tsx          # Custom in-editor find & replace bar (React-based, replaces CM6 built-in panel)
+│   │   ├── EditorFindBar.tsx         # Custom in-editor find & replace bar (React-based, replaces CM6 built-in panel)
 │   │   ├── SearchPanel.tsx           # Vault-wide full-text search & replace panel
 │   │   ├── CommandPalette.tsx        # Cmd+P fuzzy note switcher
 │   │   ├── ContextMenu.tsx           # Right-click context menu
 │   │   ├── ConvertVaultModal.tsx     # Foreign vault → Metis vault conversion dialog
 │   │   └── CreateVaultModal.tsx      # New vault dialog
+│   │
+│   ├── planner/
+│   │   ├── plannerStorage.ts         # Types, localStorage, manifest helpers (extracted from DailyTaskGrid)
+│   │   └── plannerFieldHeights.ts    # Resizable planner field height persistence
+│   │
+│   ├── constants/
+│   │   └── vaultSpaces.ts            # Pinned sidebar space names (TS SSOT)
+│   ├── assets/                       # Bundled static images (Command Center About icon, etc.)
+│   ├── systemPersonas/               # Registry, panels, librarian/task context builders
 │   │
 │   ├── hooks/
 │   │   └── useMenuEvents.ts          # Native menu-bar event bridge
@@ -177,7 +202,12 @@ Metis/
 │
 ├── src-tauri/
 │   ├── src/
-│   │   └── main.rs                   # All Tauri commands + FS watcher
+│   │   ├── lib.rs                    # Tauri builder + command registration
+│   │   ├── main.rs                   # Thin entry (`metis::run()`)
+│   │   ├── vault_fs/                 # meta.rs (defaults), commands.rs (CRUD/tree)
+│   │   ├── settings.rs, ai_context.rs, search.rs, spellcheck.rs
+│   │   ├── security.rs, shell.rs, watcher.rs, conversion.rs, menu.rs
+│   │   └── types.rs, state.rs
 │   ├── Cargo.toml
 │   ├── tauri.conf.json               # App config, CSP, asset protocol
 │   └── capabilities/
@@ -299,7 +329,7 @@ AppErrorBoundary
 
 ### 3.3 Editor Subsystem
 
-`editorExtensions.ts` contains all CodeMirror 6 extensions, organized into sections:
+`editorExtensions.ts` is a barrel that re-exports from `editor/extensions/highlightStyles.ts` and `editor/extensions/editorPlugins.ts`. Key exports:
 
 | Export | Purpose |
 |--------|---------|
@@ -362,7 +392,7 @@ The **File scope** dropdown lets users pick any `.md` file in the vault. Selecti
 
 ### 4.2 System Personas
 
-Two **System Default** personas ship with the app and cannot be edited or deleted:
+Three **System Default** personas ship with the app. IDs and membership live in `src/systemPersonas/registry.ts` (`SYSTEM_PERSONA_IDS`, `isSystemPersona()`). Dedicated UI is in `src/systemPersonas/SystemPersonaPanels.tsx`; run handlers live in `commandCenter/ai/hooks/useSystemPersonaRuns.ts` and are wired from `AITab.tsx`.
 
 #### The Librarian (`persona-librarian`)
 - Scans the in-memory `noteIndex` for **orphaned notes** — notes with no incoming or outgoing `[[wikilinks]]`.
@@ -379,6 +409,11 @@ Two **System Default** personas ship with the app and cannot be edited or delete
 - Has a dedicated "Scan & Update todo.md" button in the AI tab.
 - `todo.md` is always sorted to the top of the folder it lives in (`summaries/` by default).
 
+#### Handwriting OCR (`persona-handwriting-ocr`)
+- Batch-transcribes images in the `handwritten/` Space to sibling `.md` notes via vision LLM (`ocrService.ts`, Rust `read_vault_image_base64`).
+- Panel buttons: **Transcribe new** / **Re-transcribe all** (max 25 images per batch); confirm before overwrite.
+- Requires a vision-capable model on the persona's provider profile.
+
 **System persona rules:**
 - Displayed in their own "System" group in the AI tab chip bar and "System Default" group in the Settings personas list.
 - Cannot be expanded for editing; the generic Ask input and Run button are greyed out when a system persona is active.
@@ -388,7 +423,9 @@ Two **System Default** personas ship with the app and cannot be edited or delete
 
 ### 4.3 Context Builder
 
-`src/services/contextBuilder.ts` assembles the context string sent to the AI using a **three-tier strategy** to stay within the model's token limit:
+`src/services/contextBuilder.ts` assembles the context string sent to the AI using a **three-tier strategy** to stay within the model's token limit.
+
+**Egress transparency:** `estimateContextEgress()` mirrors tier selection using `get_file_summaries` only (no full bodies). The AI tab shows a live **Data sent to AI** banner for folder/vault scope; `confirmEgressBeforeRun()` prompts before generic persona runs.
 
 ```
 Tier 1 — DIRECT
@@ -498,7 +535,24 @@ interface NoteMetadata {
 
 ## 6. Backend Architecture (Rust / Tauri)
 
-All backend logic lives in `src-tauri/src/main.rs`. Rust crates used:
+Backend logic is split across `src-tauri/src/lib.rs` (app builder + `generate_handler!`) and modules:
+
+| Module | Responsibility |
+|--------|----------------|
+| `state.rs` | `WatcherState`, `CurrentVault` per-window maps |
+| `types.rs` | Serde DTOs shared with the frontend |
+| `security.rs` | Path normalization, vault canonicalization, `reject_untrusted_webview`, private JSON writes |
+| `vault_fs/` | `meta.rs` (defaults, frontmatter helpers), `commands.rs` (vault CRUD, tree, assets, agent writes) |
+| `settings.rs` | Personas/settings persistence, planner storage path |
+| `ai_context.rs` | `get_file_summaries`, `get_files_content`, folder contents |
+| `search.rs` | Vault search & replace |
+| `spellcheck.rs` | Hunspell via `spellbook` |
+| `shell.rs` | Folder picker, reveal, URLs, multi-window, image folder |
+| `watcher.rs` | `vault-changed` events |
+| `conversion.rs` | Foreign vault → Metis conversion |
+| `menu.rs` | Native menu + `menu-event` bridge |
+
+`src-tauri/src/main.rs` is a thin binary entry (`metis::run()`). Rust crates used:
 
 | Crate | Purpose |
 |-------|---------|
@@ -506,7 +560,6 @@ All backend logic lives in `src-tauri/src/main.rs`. Rust crates used:
 | `tauri-plugin-dialog` | Native file/folder picker dialogs |
 | `tauri-plugin-http` | CORS-free HTTP fetch for native Gemini API calls in production builds |
 | `serde` + `serde_json` | Serialise structs to JSON for IPC + validate JSON payloads before writing |
-| `walkdir` | Ergonomic recursive directory walking |
 | `notify` v6 | Cross-platform recursive file-system event watcher |
 | `base64` | Decode clipboard image data for `save_asset` |
 | `regex` | Pattern matching for vault-wide search and replace |
@@ -854,37 +907,37 @@ User drags node (pointerdown → pointermove > threshold)
 
 ## 9. Extension Points
 
-### Adding a new AI provider
-1. Add the provider name to the `AIProvider` union in `src/types/persona.ts`.
-2. Add its base URL to `PROVIDER_BASE_URLS` in `src/services/aiService.ts`.
-3. Add curated models to `PROVIDER_PREFERRED_MODELS` in `src/services/aiService.ts`.
-4. Add its model context limits to `MODEL_CONTEXT_TOKENS` in `src/services/contextBuilder.ts`.
-5. Add provider config UI to the Settings tab in `CommandCenter.tsx`.
+### Adding a new AI provider (profile)
+1. Users add **provider profiles** in Settings → API Providers (name, base URL, API key, optional default model). Optional: add a preset in `src/utils/providerProfiles.ts`.
+2. Ensure CSP/capabilities allow the host if it is not already covered by `https://**` / localhost.
+3. Add model context hints to `MODEL_CONTEXT_TOKENS` or `inferContextTokens` in `src/services/contextBuilder.ts` if the model id is novel.
+4. Personas bind via `providerProfileId`; `aiService.ts` routes OpenAI-compatible vs Gemini native from the profile URL.
 
 ### Adding a new System Default persona
 1. Add a constant ID (e.g. `MYPERSONA_ID`) and persona object to `DEFAULT_PERSONAS` in `src/types/persona.ts`.
-2. Add the ID to `SYSTEM_DEFAULT_IDS` in `CommandCenter.tsx`.
-3. Implement any client-side data scanning logic in `CommandCenter.tsx`'s `AITab` (see `buildOrphanReport` / `buildTaskContext` as patterns).
-4. Add a dedicated UI panel (rendered when `activePersona?.id === MYPERSONA_ID`) with its own run button.
+2. Register the ID in `SYSTEM_PERSONA_IDS` in `src/systemPersonas/registry.ts`.
+3. Add a panel branch in `src/systemPersonas/SystemPersonaPanels.tsx`.
+4. Implement run handlers in `commandCenter/ai/hooks/useSystemPersonaRuns.ts` (or extend `SystemPersonaPanels.tsx` wiring in `AITab.tsx`).
 
 ### Adding new Tauri commands
-1. Implement the function in `src-tauri/src/main.rs`.
-2. Add it to `tauri::generate_handler![...]`.
+1. Implement the `#[tauri::command]` in the appropriate module (`vault_fs/commands.rs`, `settings.rs`, etc.).
+2. Register it in `tauri::generate_handler![...]` inside `lib.rs`.
 3. Call `invoke("command_name", { params })` from TypeScript.
 4. If the command writes or reads files, enforce the vault boundary against `CurrentVault`.
 
 ### Adding new agent file tools
 1. Add a new tool definition to `AGENT_FILE_TOOLS` in `src/services/aiService.ts`.
-2. Handle the new `toolCall.name` case in the `onDone` callback inside `CommandCenter.tsx`'s `AITab`.
+2. Handle the new `toolCall.name` case in `commandCenter/ai/hooks/useAgentRun.ts` (or the `onDone` path in `AITab.tsx`).
 
 ### Adding new CodeMirror extensions
-1. Export from `editorExtensions.ts`.
+1. Export from `editor/extensions/editorPlugins.ts` (re-export via `editorExtensions.ts` barrel if needed).
 2. Include in the `extensions` array in `Editor.tsx`.
 3. Use the `bgCompartment` / `Compartment` pattern for any extension that needs hot-swappable configuration.
 
 ### Extending the pinned sidebar sections
-1. Add the folder name to `PINNED_NAMES` in `Sidebar.tsx`.
-2. Add the corresponding default folder creation call in both `open_vault` and `create_vault` in `main.rs`.
+1. Add the folder name to `PINNED_SPACE_NAMES` in `src/constants/vaultSpaces.ts`.
+2. Add the same name to `DEFAULT_VAULT_DIRS` in `src-tauri/src/vault_fs/meta.rs` (keep TS and Rust lists in sync).
+3. Sidebar uses `isPinnedSpaceName()` — no separate pinned list in `Sidebar.tsx`.
 
 ### Adding YAML frontmatter fields
 `MetadataPanel.tsx` reads and writes YAML frontmatter from the active note's content. To add a dedicated control:

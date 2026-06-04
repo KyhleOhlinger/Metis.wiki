@@ -34,22 +34,26 @@ Personas and AI settings follow the same **app-global** pattern (OS app-data JSO
         ┌───────────────────────┼───────────────────────┐
         ▼                       ▼                       ▼
  PlannerMarkdownCell    ReviewsPlannerGrid      Tracker tables
- PlannerCodeMirrorField  (Reviews tab)          (PTO & Events)
+ PlannerResizableEditorShell (active cells)       (PTO & Events)
+ PlannerCodeMirrorField  (Reviews tab)
         │                       │
-        └─────────── read/write localStorage (debounced) ─────────┘
+        └─ plannerStorage.ts ─ read/write localStorage (debounced) ─┘
 ```
 
 **Primary implementation files** (in the Metis app repo):
 
 | File | Role |
 |------|------|
-| `src/components/DailyTaskGrid.tsx` | Root planner UI, manifest load/save, tabs, tracker sync engine, holiday import |
+| `src/components/DailyTaskGrid.tsx` | Planner UI host: tabs, tracker sync engine, holiday import |
+| `src/planner/plannerStorage.ts` | Types, manifest load/save/migration, template helpers |
+| `src/planner/plannerFieldHeights.ts` | Per-field resize heights (`metis_planner_field_heights_v1`) |
 | `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
-| `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts for planner fields |
+| `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts; optional `resizable` mode |
+| `src/components/planner/PlannerResizableEditorShell.tsx` | Drag handle + height persistence for active cells |
 | `src/components/planner/ReviewsPlannerGrid.tsx` | Performance-review cycle grid |
 | `src/components/Editor.tsx` | Hosts planner when `editorTab === "planner"` |
 
-**Runtime flow:** React state in `DailyTaskGrid` hydrates from `localStorage` on mount. User edits dispatch `setState` + debounced `localStorage.setItem`. Tracker rows drive a **sync engine** that patches Daily Log cell status/banners by local calendar date (`YYYY-MM-DD` parsed as local midnight — no UTC drift).
+**Runtime flow:** React state in `DailyTaskGrid` hydrates via `plannerStorage.ts` on mount. User edits dispatch `setState` + debounced persistence. Active markdown cells (daily planned/did, weekly, monthly, templates, goals, reviews) can be **vertically resized**; heights persist in `metis_planner_field_heights_v1`. Tracker rows drive a **sync engine** that patches Daily Log cell status/banners by local calendar date (`YYYY-MM-DD` parsed as local midnight — no UTC drift).
 
 ## Persistence (`localStorage` keys)
 
@@ -62,6 +66,7 @@ All keys are versioned (`_v1`) for forward-compatible migrations on load.
 | `metis_planner_layout_templates_v1` | Editable block labels, weekly/monthly default copy, monthly prompt list |
 | `metis_planner_goals_v1` | Goals tab sections `{ id, title, content }[]` |
 | `metis_planner_reviews_v1` | Reviews tab `{ headers, rows }` performance-review grid |
+| `metis_planner_field_heights_v1` | Per-field pixel heights for resizable active planner editors |
 
 Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` is loaded.
 

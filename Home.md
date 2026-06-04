@@ -6,7 +6,6 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 
 - [Getting Started](Getting-Started)
 - [Architecture Overview](Architecture-Overview)
-- [Architecture Review (May 2026)](Architecture-Review-2026-05)
 - [Runtime Model](Runtime-Model)
 - [Data Model and Vault Contract](Data-Model-And-Vault)
 - [Tauri Backend](Tauri-Backend)
@@ -57,9 +56,10 @@ Metis/
 ├── src/                              # React/TypeScript frontend
 │   ├── components/                   # UI components
 │   │   ├── Editor.tsx                # CodeMirror host, header bar, theme picker
-│   │   ├── editorExtensions.ts       # All CM6 extensions
+│   │   ├── editorExtensions.ts       # Barrel → editor/extensions/*
+│   │   ├── commandCenter/            # Right panel (Info / AI / Settings)
+│   │   ├── planner/                  # PlannerCodeMirrorField, resizable cells
 │   │   ├── Sidebar.tsx               # File tree, drag-and-drop, persona sidebar
-│   │   ├── CommandCenter.tsx         # Right panel (Info / AI / Settings tabs)
 │   │   ├── EditorFindBar.tsx         # Custom in-editor find & replace bar (Cmd+F / Cmd+R)
 │   │   ├── SearchPanel.tsx           # Vault-wide search & replace
 │   │   ├── CommandPalette.tsx        # Cmd+P fuzzy note switcher
@@ -71,7 +71,8 @@ Metis/
 │   │   ├── Toolbar.tsx               # Markdown formatting toolbar
 │   │   ├── spellcheck.ts             # CM6 lint-based spellcheck integration
 │   │   ├── MarkdownPreview.tsx       # HTML visual preview tab
-│   │   ├── DailyTaskGrid.tsx         # Planner mode (daily/weekly/monthly/templates/tracker)
+│   ├── planner/plannerStorage.ts     # Planner persistence + manifest helpers
+│   │   ├── DailyTaskGrid.tsx         # Planner UI host (tabs, tracker sync)
 │   │   ├── MetadataPanel.tsx         # YAML frontmatter panel
 │   │   ├── ContextMenu.tsx           # Right-click context menu
 │   │   └── CreateVaultModal.tsx      # New vault dialog
@@ -90,7 +91,8 @@ Metis/
 │   └── hooks/
 │       └── useMenuEvents.ts          # Native menu-bar event bridge
 ├── src-tauri/                        # Tauri/Rust backend
-│   ├── src/main.rs                   # All Tauri commands + FS watcher
+│   ├── src/lib.rs + modules/         # vault_fs/, settings, search, watcher, …
+│   ├── src/main.rs                   # Thin binary entry
 │   ├── Cargo.toml
 │   ├── tauri.conf.json               # App config, CSP, asset protocol
 │   └── capabilities/default.json     # Tauri v2 permission grants

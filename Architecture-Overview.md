@@ -4,7 +4,6 @@ Metis is a three-pane desktop application built on Tauri v2. The frontend is a R
 
 Related pages:
 
-- [Architecture Review — May 2026](Architecture-Review-2026-05)
 - [Runtime Model](Runtime-Model)
 - [Data Model and Vault Contract](Data-Model-And-Vault)
 - [Security Model](Security-Model)
@@ -39,12 +38,13 @@ Two Zustand stores:
 |-----------|---------------|
 | `Editor.tsx` | CodeMirror host, header bar, theme picker, source/visual toggle |
 | `Sidebar.tsx` | File tree, drag-and-drop, persona sidebar, search toggle, and bottom Planner entry button |
-| `editorExtensions.ts` | All CM6 extensions (~1 300 lines) |
+| `editorExtensions.ts` | Barrel re-exporting `editor/extensions/*` (highlight styles + plugins) |
 | `Toolbar.tsx` | Formatting toolbar + spellcheck toggle |
 | `spellcheck.ts` | Lint-based spellcheck extension and suggestion actions |
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
-| `CommandCenter.tsx` | Right panel (Info / AI / Settings tabs) |
-| `DailyTaskGrid.tsx` | Planner workspace with tabbed Daily Log/Weekly Review/Monthly Review/Templates/PTO & Events; no-file planner access; editable cadence templates; country+region holiday import (date-deduped); PTO counter; tracker sync overrides Daily Log special-day states (local calendar parsing); Weekly/Monthly/Templates tabs expose `PlannerCodeMirrorField` + shared markdown toolbar |
+| `commandCenter/` | Right panel shell + Info / AI / Settings tabs (`useAgentRun`, `useSystemPersonaRuns`) |
+| `DailyTaskGrid.tsx` | Planner UI host (tabs, tracker sync); persistence in `planner/plannerStorage.ts` |
+| `planner/plannerStorage.ts` | Planner types, `localStorage` manifest, migration helpers |
 | `PersonaCreator.tsx` | Modal for creating/editing personas |
 | `ModelPicker.tsx` | Combobox for selecting AI models (curated suggestions + free-text) |
 | `QuickActionsSettings.tsx` | Drag-to-reorder, edit, and create selection toolbar actions |
@@ -65,7 +65,7 @@ Two Zustand stores:
 
 ## Backend (Rust)
 
-All IPC commands live in `src-tauri/src/main.rs`. Key responsibilities:
+IPC commands are registered in `src-tauri/src/lib.rs` and implemented across modules (`vault_fs/`, `settings.rs`, `search.rs`, etc.); `main.rs` is a thin entry. Key responsibilities:
 
 - Vault lifecycle (open, create, convert foreign vaults)
 - File CRUD (save, read, create, delete, rename, move)

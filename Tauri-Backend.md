@@ -1,6 +1,25 @@
 # Tauri Backend
 
-All backend logic lives in `src-tauri/src/main.rs`. The Rust backend handles file system operations, vault lifecycle, search, and persistence.
+Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`metis::run()`); commands are registered in `lib.rs` and implemented in feature modules.
+
+## Module Layout
+
+| Module | Responsibility |
+|--------|----------------|
+| `lib.rs` | Tauri builder, plugin setup, `generate_handler![…]` |
+| `vault_fs/meta.rs` | `DEFAULT_VAULT_DIRS`, `ensure_default_vault_dirs()`, frontmatter helpers |
+| `vault_fs/commands.rs` | Vault open/create, file CRUD, tree walk, assets, `agent_write_note` |
+| `settings.rs` | Personas/settings persistence (OS app-data directory) |
+| `ai_context.rs` | `get_file_summaries`, `get_files_content`, folder MD reads |
+| `search.rs` | Vault-wide search and replace |
+| `spellcheck.rs` | Hunspell via `spellbook` (`check_spelling`, `suggest_spelling`, `list_dictionaries`) |
+| `security.rs` | Path normalization, vault canonicalization, trusted webview checks |
+| `shell.rs` | Folder picker, reveal in Finder, URLs, multi-window spawn |
+| `watcher.rs` | Recursive FS watcher → `vault-changed` events |
+| `conversion.rs` | Foreign vault → Metis conversion + progress events |
+| `menu.rs` | Native menu + `menu-event` bridge |
+| `types.rs` | Serde DTOs shared with the frontend |
+| `state.rs` | `CurrentVault`, `WatcherState` per-window maps |
 
 ## Rust Crates
 

@@ -1,6 +1,6 @@
 # Editor Extensions
 
-All CodeMirror 6 extensions are defined in `src/components/editorExtensions.ts` and wired in `src/components/Editor.tsx`.
+CodeMirror 6 extensions live in `src/components/editor/extensions/` (`highlightStyles.ts`, `editorPlugins.ts`) and are re-exported through the `src/components/editorExtensions.ts` barrel. `Editor.tsx` wires the extension array; background presets live in `src/components/editor/bgPresets.ts`.
 
 ## Shared Utilities
 
@@ -19,22 +19,22 @@ Cross-cutting helpers live under `src/utils/`:
 
 | Export | Source | Purpose |
 |--------|--------|---------|
-| `metisHighlightStyleDark` | editorExtensions.ts | GFM syntax highlighting (dark themes) |
-| `metisHighlightStyleLight` | editorExtensions.ts | GFM syntax highlighting (light themes) |
-| `metisHighlightStyle` | editorExtensions.ts | Re-export — alias for the dark variant (backward compat) |
-| `metisLineNumbers` | editorExtensions.ts | Custom gutter line numbers styled to match active theme |
-| `codeBlockPlugin` | editorExtensions.ts | Background + left-border decoration on fenced code blocks |
-| `copyButtonPlugin` | editorExtensions.ts | Language badge + hover Copy button on code fence opening line |
-| `calloutPlugin` | editorExtensions.ts | Obsidian-style `> [!TYPE]` callout blocks with coloured left borders |
-| `wikilinkExtensions` | editorExtensions.ts | `[[` autocomplete (names + aliases), `/` slash menu, decorations, Cmd+Click handler |
-| `markdownLinkCollapseExtension` | editorExtensions.ts | Collapses `[Display](url)` to a display-name token with `data-md-link-href` for Cmd/Ctrl+click in source mode; auto-expands on cursor entry for editing |
-| `taskListClickExtension` | editorExtensions.ts | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
-| `listContinuationKeymap` | editorExtensions.ts | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
-| `makeInlinePreviewExtension` | editorExtensions.ts | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); Cmd/Ctrl+click link following |
-| `smartPasteExtension` | editorExtensions.ts | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
-| `markdownAutoComplete` | editorExtensions.ts | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
-| `hideFrontmatterField` | editorExtensions.ts | Decorates YAML frontmatter fields for MetadataPanel integration |
-| `createVisualModePlugin` | editorExtensions.ts | Factory function for the visual mode ViewPlugin (handles preview overlay coordination) |
+| `metisHighlightStyleDark` | `editor/extensions/highlightStyles.ts` | GFM syntax highlighting (dark themes) |
+| `metisHighlightStyleLight` | `editor/extensions/highlightStyles.ts` | GFM syntax highlighting (light themes) |
+| `metisHighlightStyle` | barrel | Re-export — alias for the dark variant (backward compat) |
+| `metisLineNumbers` | `editor/extensions/editorPlugins.ts` | Custom gutter line numbers styled to match active theme |
+| `codeBlockPlugin` | `editor/extensions/editorPlugins.ts` | Background + left-border decoration on fenced code blocks |
+| `copyButtonPlugin` | `editor/extensions/editorPlugins.ts` | Language badge + hover Copy button on code fence opening line |
+| `calloutPlugin` | `editor/extensions/editorPlugins.ts` | Obsidian-style `> [!TYPE]` callout blocks with coloured left borders |
+| `wikilinkExtensions` | `editor/extensions/editorPlugins.ts` | `[[` autocomplete (names + aliases), `/` slash menu, decorations, Cmd+Click handler |
+| `markdownLinkCollapseExtension` | `editor/extensions/editorPlugins.ts` | Collapses `[Display](url)` to a display-name token with `data-md-link-href` for Cmd/Ctrl+click in source mode; auto-expands on cursor entry for editing |
+| `taskListClickExtension` | `editor/extensions/editorPlugins.ts` | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
+| `listContinuationKeymap` | `editor/extensions/editorPlugins.ts` | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
+| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); Cmd/Ctrl+click link following |
+| `smartPasteExtension` | `editor/extensions/editorPlugins.ts` | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
+| `markdownAutoComplete` | `editor/extensions/editorPlugins.ts` | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
+| `hideFrontmatterField` | `editor/extensions/editorPlugins.ts` | Decorates YAML frontmatter fields for MetadataPanel integration |
+| `createVisualModePlugin` | `editor/extensions/editorPlugins.ts` | Factory function for the visual mode ViewPlugin (handles preview overlay coordination) |
 | `search()` | @codemirror/search | Provides match highlighting state; the built-in panel is replaced by `EditorFindBar.tsx` (Cmd+F / Cmd+R) |
 
 ## Dynamic Theming
@@ -90,7 +90,7 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 - **Root-level list item, cursor past column 0 with content:** Consumes the keypress but does nothing (already at minimum indent). If the line is empty (just the marker with no content after it), the marker is still removed regardless of cursor position.
 - **Non-list line:** Removes up to 4 leading spaces from all touched lines (generic outdent).
 
-### Enter Key (`listContinuationKeymap` in `editorExtensions.ts`)
+### Enter Key (`listContinuationKeymap` in `editor/extensions/editorPlugins.ts`)
 - **List item:** Continues the list prefix on the new line (bullet, task checkbox, or incremented ordered number). If the item is empty (only the marker): outdents by one level if indented; removes the marker entirely at root level.
 - **Non-list line:** Inserts a plain newline with cursor at column 0 — does not inherit indentation from the previous line.
 
@@ -98,12 +98,12 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 - Task items support an optional due date marker in plain markdown text: `(due: YYYY-MM-DD)`.
 - Slash menu includes `Task List (with Due Date)` to insert a task scaffold quickly.
 
-### Task Marker Click (`taskListClickExtension` in `editorExtensions.ts`)
+### Task Marker Click (`taskListClickExtension` in `editor/extensions/editorPlugins.ts`)
 - Task markers are decorated with a `data-task-checkbox` attribute in the visible viewport.
 - Clicking a marker toggles the checkbox character in-place (`[ ]` ↔ `[x]`) using a single CodeMirror transaction.
 - Works for both unordered (`-`, `*`, `+`) and ordered (`1.`) Markdown list prefixes.
 
-### Collapsed Markdown Links (`markdownLinkCollapseExtension` in `editorExtensions.ts`)
+### Collapsed Markdown Links (`markdownLinkCollapseExtension` in `editor/extensions/editorPlugins.ts`)
 - Standard markdown links (`[Display Name](URL)`) are rendered as a compact token that shows only `Display Name`.
 - The rendered token is styled with a single blue underline.
 - The URL and markdown brackets are hidden only at render time; underlying source text is unchanged.
@@ -115,6 +115,6 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 
 ## Adding New Extensions
 
-1. Export from `editorExtensions.ts`
+1. Export from `editor/extensions/editorPlugins.ts` (re-export via `editorExtensions.ts` if the symbol is part of the public barrel)
 2. Include in the `extensions` array in `Editor.tsx`
 3. Use the `Compartment` pattern for any extension that needs hot-swappable configuration
