@@ -113,6 +113,55 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 ### Toolbar List Toggles (`Toolbar.tsx`)
 - **Bullet / Ordered / Task list icons:** Use prefix-only `ChangeSpec` operations (insert or delete at line start) rather than full-line replacements. This ensures `ChangeSet.mapPos` correctly positions the cursor after the new prefix. `dispatchListChanges` uses `mapPos(pos, 1)` (forward association) so the cursor lands after the marker, not at position 0.
 
+## Sticky Notes
+
+Floating sticky cards embedded in vault `.md` notes — same dual-render pattern as GFM tables and inline images.
+
+### Syntax (stored in the note file)
+
+```markdown
+:::sticky {float="right" width="12rem" color="amber"}
+Follow up with Alex before Friday.
+:::
+```
+
+| Attribute | Values | Default |
+|-----------|--------|---------|
+| `float` | `left`, `right`, `none` | `right` |
+| `width` | CSS length (e.g. `12rem`, `200px`) | `12rem` |
+| `color` | `amber`, `yellow`, `pink`, `blue`, `green`, `purple`, `slate` | `amber` |
+
+Body supports normal markdown (bold, lists, links, etc.).
+
+### Insertion
+
+| Method | Location |
+|--------|----------|
+| Toolbar sticky dropdown | `Toolbar.tsx` `StickyNoteDropdown` — pick a colour (amber, yellow, pink, blue, green, purple, slate); **click** to insert or **drag** a swatch into the editor |
+| Slash menu | `/Sticky Note` in `editorPlugins.ts` `SLASH_ITEMS` (default amber) |
+| Drag MIME | `application/x-metis-sticky` (`src/utils/stickyNotes.ts`) |
+
+Default placeholder body: `Jot something down…` (selected on insert). Sticky text uses a system handwriting font stack and a slight rotation in `index.css`.
+
+Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same pattern as Sidebar file-tree drag) because WKWebView does not reliably fire HTML5 `dragstart` from toolbar buttons. Press a colour swatch, move past a 5px threshold, release over the CodeMirror editor to insert at that position. **Click** still inserts at the current line.
+
+### Source mode
+
+- Implemented in `makeInlinePreviewExtension()` via `makeStickyCollapseField()`.
+- When the caret is **outside** the sticky block, raw `:::sticky` fences are **replaced** by a colored preview widget (`StickyNotePreviewWidget`); click the widget to jump the caret into the block for editing.
+- When the caret is **inside** the block, raw markdown is shown (same UX as collapsed GFM tables).
+- Atomic cursor ranges include sticky spans alongside tables and image lines.
+
+### Visual mode
+
+- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse`.
+- Sticky fences become `<aside class="metis-sticky …">` HTML; DOMPurify allowlists `aside` + `class`/`style` via `sanitizeMarkdownHtml({ stickyNotes: true })`.
+- CSS in `index.css`: `.preview-prose .metis-sticky--left|right` use `float` so body text wraps around the card; `::after` clearfix on `.preview-prose`.
+
+### Shared utilities
+
+`src/utils/stickyNotes.ts` — parse blocks, build markdown, render preview HTML, drag payload helpers.
+
 ## Adding New Extensions
 
 1. Export from `editor/extensions/editorPlugins.ts` (re-export via `editorExtensions.ts` if the symbol is part of the public barrel)

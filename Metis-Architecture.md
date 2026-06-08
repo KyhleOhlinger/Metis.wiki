@@ -4,6 +4,7 @@ Maintained in the **`Metis.wiki`** Git repository (GitHub Wiki). Do not duplicat
 
 ## Latest Planner Notes
 
+- **Sticky notes (2026-06-02):** `:::sticky {float width color}` fences; colour dropdown in toolbar (`StickyNoteDropdown`, `STICKY_COLOR_PRESETS`); handwriting placeholder `Jot something down…` + cursive font stack; Source/Visual preview per [Editor Extensions](Editor-Extensions#sticky-notes).
 - **Wiki sync (2026-06-01):** Removed stale `Architecture-Review-2026-05` page (findings largely implemented). Updated Home, Overview, Tauri, Planner, Editor, Runtime, Getting Started; expanded `.order` sidebar.
 - **High-priority refactors (2026-06-01):** `src/planner/plannerStorage.ts` (~1.1k) — types/persistence/helpers extracted from `DailyTaskGrid.tsx` (~1.8k UI host). `editor/extensions/highlightStyles.ts` + `editorPlugins.ts` via `editorExtensions.ts` barrel. `commandCenter/ai/hooks/useAgentRun.ts`, `useSystemPersonaRuns.ts`. Rust `vault_fs/{mod,meta,commands}.rs`. Planner tab JSX still in `DailyTaskGrid` (next: `planner/tabs/*`).
 - **Frontend import hygiene (2026-06-01):** `tsconfig` + Vite alias `@/` → `src/`. Command Center modules import app code via `@/store/…`, `@/services/…`, etc. (sibling-only `../` for `commandCenter/*` and `components/*`). Static UI assets live in `src/assets/` (e.g. `metis_icon.png`) — use `import url from "@/assets/…"`, not `new URL("../../../../…")` outside `src/`. `npm run verify:imports` resolves every relative/`@/` import before `vite:build`.
