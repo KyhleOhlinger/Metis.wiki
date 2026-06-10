@@ -1,0 +1,21 @@
+# Glossary
+
+Terms used across Metis documentation. For implementation detail, follow the linked pages.
+
+| Term | Meaning |
+|------|---------|
+| **Vault** | A folder on disk holding `.md` notes, assets, and `.metis/vault.json`. All note content is plain markdown files you own. |
+| **Space** | A pinned sidebar section (`daily`, `meetings`, `summaries`, `assets`, `handwritten`, …). Created by vault setup; not a separate database. |
+| **Source mode** | Raw markdown in CodeMirror — full syntax, toolbar, spellcheck, collapsed link/sticky previews. |
+| **Visual mode** | HTML preview overlay (`marked` + DOMPurify). Wikilinks, external URLs, task checkboxes, and sticky wrap layout render here. |
+| **Wikilink** | `[[Note Title]]` or `[[path/note]]` — navigates to another vault note; aliases resolve via frontmatter. |
+| **Sticky note** | `:::sticky {…} … :::` fence — floated card in the note; optional text wrap beside it in Visual. See [Editor Extensions](Editor-Extensions#sticky-notes). |
+| **Wrap zone** | Lines after a sticky fence that flow beside the card in **Visual** when `wrap="true"`. In **Source**, those lines stay normal editable markdown. |
+| **Command Center** | Right panel: **Info**, **AI ✦**, **⚙**. See [Command Center](Command-Center). |
+| **Persona** | AI assistant profile (system prompt, model, provider). System personas (Librarian, Task Manager, Handwriting OCR) ship with the app. |
+| **Provider profile** | AI API endpoint config (name, base URL, API key, model). Unlimited custom profiles; personas bind via `providerProfileId`. |
+| **Planner** | Task planner UI from the sidebar — data in webview **`localStorage`**, **not** vault files. Global across vaults on one install. |
+| **settings.json** | App preferences and API keys in the OS app-data directory (outside the vault). See [Settings and Preferences](Settings-And-Preferences). |
+| **personas.json** | Persona definitions in the same app-data directory as `settings.json`. |
+| **IPC** | Tauri `invoke` calls from the React frontend to Rust commands (`save_note`, `check_spelling`, …). |
+| **Scope** | AI context range: current file, specific file, folder, or full vault. Larger scopes show an egress estimate before run. |

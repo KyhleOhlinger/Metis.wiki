@@ -1,5 +1,56 @@
 # Troubleshooting
 
+## External links do not open
+
+Symptoms:
+
+- Clicking `https://…` in Visual or Source does nothing, or the URL is stripped in preview.
+
+Checks:
+
+1. URL must start with `http://` or `https://` (bare `www.` may not work).
+2. Visual preview: confirm href survives sanitization ([Editor Extensions](Editor-Extensions) — `markdownHtml.ts` allowlist).
+3. Packaged app: Rust `open_url` only allows `http://` and `https://` schemes.
+4. Try plain click on collapsed link token in Source; Cmd/Ctrl+click on raw markdown links.
+
+## Wikilinks or vault paths fail
+
+Symptoms:
+
+- `[[Note]]` or relative paths do not navigate.
+
+Checks:
+
+1. Target note exists in the vault (wikilinks resolve names and aliases).
+2. Use Source mode if Visual click seems unresponsive — both modes share `vaultNavigation.ts`.
+3. For assets, use vault-local paths; see [Data Model and Vault Contract](Data-Model-And-Vault).
+
+## Sticky notes — wrap or sizing wrong
+
+Symptoms:
+
+- Text beside sticky in Visual but not Source (or the reverse); unexpected blank lines.
+
+Expected behavior (v0.8.1):
+
+- **Visual:** with `wrap="true"` and `float` left/right, the next N lines (N = rendered sticky height) flow beside the card.
+- **Source:** collapsed preview shows the sticky card only; wrap lines stay as editable markdown below.
+- Set `wrap="false"` on the fence or change defaults in **Settings → Sticky notes**.
+
+See [Editor Extensions — Sticky Notes](Editor-Extensions#sticky-notes).
+
+## Settings not saving
+
+Symptoms:
+
+- API keys, spellcheck, or sticky defaults reset after restart.
+
+Checks:
+
+1. Confirm writes to OS app-data `settings.json` (not the vault). See [Settings and Preferences](Settings-And-Preferences).
+2. Debug builds use `…/com.metis.app/dev/settings.json`; release uses `…/com.metis.app/settings.json`.
+3. Spellcheck: use toolbar or Settings → Editor — not legacy `localStorage` keys.
+
 ## Holiday Import Fails
 
 Symptoms:
@@ -22,9 +73,10 @@ Symptoms:
 
 Checks:
 
-1. Validate provider/API key in Settings.
-2. Confirm host allowlists include your provider gateway.
+1. Validate provider profile and API key in **Settings…** (⌘,) or Command Center **⚙**.
+2. Custom provider base URLs use `https://**` allow policy in packaged builds; localhost works for Ollama.
 3. For enterprise TLS chains, confirm OS trust store includes required CA certs (`native-tls` is used).
+4. Run connection test in Settings → AI.
 
 ## Planner Button or Mode Issues
 
@@ -37,6 +89,7 @@ Checks:
 1. Use the sidebar Planner button (bottom of left panel).
 2. Confirm store/editor state is not blocked by stale overlays.
 3. Verify color picker is closed when switching modes/files (latest behavior should auto-close).
+4. Planner data is global `localStorage` — not per-vault. See [Planner Module](Planner-Module).
 
 ## Duplicate Holiday Entries
 

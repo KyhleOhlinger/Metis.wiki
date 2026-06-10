@@ -2,7 +2,7 @@
 
 ## Provider Architecture
 
-All AI calls go through `src/services/aiService.ts`. Most endpoints use the **OpenAI-compatible SDK** (`openai` npm package). User-defined **provider profiles** in Settings supply:
+All AI calls go through `src/services/aiService.ts`. Most endpoints use the **OpenAI-compatible SDK** (`openai` npm package). User-defined **provider profiles** (configured in **Settings…** ⌘, or Command Center **⚙** tab) supply:
 
 | Field | Purpose |
 |-------|---------|
@@ -61,7 +61,7 @@ Scout uses `curatedSmallModelId(profile)` for cost control.
 
 The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run.
 
-`QuickActionsSettings.tsx` (Settings tab) manages labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`.
+`QuickActionsSettings.tsx` (Command Center **⚙** tab or Settings modal) manages labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`. See [Settings and Preferences](Settings-And-Preferences).
 
 ## Thinking Indicator
 
@@ -77,4 +77,16 @@ When a request is submitted and the LLM has not yet returned its first token, a 
 
 ## Agent File Tools
 
-See architecture doc §4.5 — tool definitions live in `aiService.ts` (`AGENT_FILE_TOOLS`). Only task-scoped note content is sent to the cloud; the full vault is never uploaded in one payload.
+Tool definitions live in `aiService.ts` (`AGENT_FILE_TOOLS`). For folder/vault scopes the model may call:
+
+| Tool | Behaviour |
+|------|-----------|
+| `write_to_current_file` | Full overwrite of active note |
+| `append_to_current_file` | Append section at end |
+| `prepend_to_current_file` | Insert after YAML frontmatter |
+| `insert_at_cursor` | Insert at editor cursor |
+| `create_new_note` | New `.md` at vault-relative path |
+
+Append/prepend/insert send **only the new chunk** — the frontend merges with existing content. Writes go through `agent_write_note` (vault boundary on Rust side). Only scoped context is sent to the cloud; the full vault is never uploaded in one payload.
+
+→ [Extension Guide](Extension-Guide#adding-agent-file-tools)

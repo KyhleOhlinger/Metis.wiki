@@ -37,7 +37,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 
 | Vector | Mitigation |
 |--------|-----------|
-| **URL injection** | `open_url` accepts **HTTPS only** (no `http://`) before calling `open::that()` |
+| **URL injection** | `open_url` accepts **http(s) only** before calling `open::that()`; preview `ALLOWED_URI_REGEXP` preserves full `http(s)://` hrefs while blocking `javascript:` / `data:` schemes |
 | **Gemini typosquat** | `isOfficialGeminiApiHost()` requires exact `generativelanguage.googleapis.com` before sending API keys natively |
 | **Asset URLs** | `safeConvertFileSrc()` checks vault containment before `convertFileSrc()` |
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
@@ -110,4 +110,4 @@ Cross-check of preview sanitisation, IPC surface, secrets handling, dependencies
 - Keep external host allowlists minimal and periodically remove unused domains from both capabilities and CSP config.
 - Asset protocol scope in Tauri config is intentionally broad for current functionality and should be narrowed when implementation permits.
 
-See [Metis Architecture](Metis-Architecture) for the full security and platform reference.
+See [Metis Architecture](Metis-Architecture) for the documentation hub; [Tauri Backend](Tauri-Backend) for IPC command boundaries.

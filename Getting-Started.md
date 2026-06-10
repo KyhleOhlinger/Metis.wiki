@@ -42,16 +42,23 @@ This runs `tauri build`, which type-checks TypeScript (`tsc`) and produces a nat
 | Directory | Purpose |
 |-----------|---------|
 | `src/` | React/TypeScript frontend |
-| `src/components/` | UI components (Editor, Sidebar, commandCenter/, SearchPanel, etc.) |
+| `src/components/` | UI components (Editor, Sidebar, `commandCenter/`, `settings/SettingsModal`, SearchPanel, etc.) |
 | `src/planner/` | Planner persistence (`plannerStorage.ts`, `plannerFieldHeights.ts`) |
 | `src/constants/` | Shared constants (`vaultSpaces.ts` pinned spaces) |
 | `src/store/` | Zustand state stores (`useStore`, `usePersonaStore`) |
 | `src/services/` | AI service layer (`aiService`, `contextBuilder`, `geminiNative`) |
 | `src/types/` | TypeScript type definitions (`Persona`, `Settings`, `QuickAction`, etc.) |
-| `src/utils/` | Utility functions (file tree helpers, wikilink asset resolution) |
+| `src/utils/` | Shared helpers (`paths`, `markdownHtml`, `vaultNavigation`, `stickyNotes`, `vaultImages`, …) |
 | `src/hooks/` | React hooks (native menu event bridge) |
 | `src-tauri/src/` | `lib.rs` + modules (`vault_fs/`, `settings`, `search`, `watcher`, …); `main.rs` is thin entry |
 | `public/` | Static assets served by Vite (help documentation) |
 | `specs/` | Changelog and in-repo specifications (Metis app repo) |
 
 Wiki documentation lives in the separate **`Metis.wiki`** Git repository (GitHub Wiki source for this documentation set).
+
+## Next steps
+
+- [Architecture Overview](Architecture-Overview) — three-pane layout and key components
+- [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences) — v0.8.1 UX
+- [Glossary](Glossary) — vault, persona, sticky, planner terms
+- [Contributing](Contributing) — docs sync and PR expectations

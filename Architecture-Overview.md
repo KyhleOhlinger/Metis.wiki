@@ -15,14 +15,14 @@ Related pages:
 │ Sidebar  │         Editor           │   Command    │
 │ (files / │   CodeMirror 6 host      │   Center     │
 │  search) │   Source / Visual        │  Info/AI/    │
-│          │                          │  Settings    │
+│          │                          │  Info/AI/⚙   │
 └──────────┴──────────────────────────┴──────────────┘
 ```
 
 - **Sidebar** — File tree (with pinned sections), vault-wide search panel, drag-and-drop, context menu.
 - **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel, in-editor find/replace.
 - **Theme picker** — header color selector now stays interactive across Planner/source transitions and closes on tab/file switch to prevent stale overlay blocking.
-- **Command Center** — AI personas, scope picker, streaming responses, agent file tools, settings.
+- **Command Center** — **Info** (vault/planner stats), **AI ✦** (personas, scope, streaming, agent tools), **⚙** (AI-focused settings subset). App-wide **Settings…** (⌘,) opens `SettingsModal` separately — see [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences).
 - **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **global** (`localStorage`, cross-vault); see [Planner Module](Planner-Module).
 
 ## State Management
@@ -42,7 +42,8 @@ Two Zustand stores:
 | `Toolbar.tsx` | Formatting toolbar + spellcheck toggle |
 | `spellcheck.ts` | Lint-based spellcheck extension and suggestion actions |
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
-| `commandCenter/` | Right panel shell + Info / AI / Settings tabs (`useAgentRun`, `useSystemPersonaRuns`) |
+| `commandCenter/` | Right panel shell + Info / AI / ⚙ tabs (`useAgentRun`, `useSystemPersonaRuns`) |
+| `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, Editor, Sticky, Hotkeys, AI, Personas, About |
 | `DailyTaskGrid.tsx` | Planner UI host (tabs, tracker sync); persistence in `planner/plannerStorage.ts` |
 | `planner/plannerStorage.ts` | Planner types, `localStorage` manifest, migration helpers |
 | `PersonaCreator.tsx` | Modal for creating/editing personas |
@@ -79,4 +80,4 @@ Two managed state structs, keyed by Tauri window label for multi-window isolatio
 - `CurrentVault` — vault path per window (used for boundary enforcement)
 - `WatcherState` — holds each window's FS watcher
 
-See [Metis Architecture](Metis-Architecture) for the full reference.
+See [Metis Architecture](Metis-Architecture) for the documentation hub and links to all topic pages.

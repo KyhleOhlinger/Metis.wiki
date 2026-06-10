@@ -1,6 +1,18 @@
 # Editor Extensions
 
-CodeMirror 6 extensions live in `src/components/editor/extensions/` (`highlightStyles.ts`, `editorPlugins.ts`) and are re-exported through the `src/components/editorExtensions.ts` barrel. `Editor.tsx` wires the extension array; background presets live in `src/components/editor/bgPresets.ts`.
+## For note authors
+
+| Feature | Quick reference |
+|---------|-----------------|
+| **Modes** | **Source** — edit raw markdown. **Visual** — rendered preview; switch from the editor header. |
+| **Code blocks** | Fenced blocks with a language tag (e.g. ` ```python `) get syntax highlighting in **Visual** via highlight.js (`markedHighlight.ts`), matching Source colours. |
+| **Links** | `[label](https://example.com)` opens in the system browser. `[[wikilink]]` jumps to vault notes. Plain click works on collapsed links in Source. |
+| **Stickies** | `:::sticky {float="right" width="12rem" color="amber" wrap="true"}` … `:::` — toolbar colour dropdown or `/Sticky Note`. Defaults: **Settings → Sticky notes**. |
+| **Wrap** | With `wrap="true"`, Visual flows the next lines beside the sticky; Source keeps wrap lines as normal markdown under the collapsed card. |
+| **Spellcheck** | Toolbar toggle or **Settings → Editor**; dictionary `en_US` / `en_GB`. |
+| **Tasks** | `- [ ]` / `- [x]` — click the checkbox in Source or Visual. Optional `(due: YYYY-MM-DD)`. |
+
+Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` (`highlightStyles.ts`, `editorPlugins.ts`) and are re-exported through the `src/components/editorExtensions.ts` barrel. `Editor.tsx` wires the extension array; background presets live in `src/components/editor/bgPresets.ts`.
 
 ## Shared Utilities
 
@@ -10,6 +22,7 @@ Cross-cutting helpers live under `src/utils/`:
 |--------|------|
 | `paths.ts` | POSIX path normalization, vault containment checks, path equality |
 | `markdownHtml.ts` | marked + DOMPurify pipeline, heading slugs, preview scroll helpers |
+| `markedHighlight.ts` | marked renderer hook + highlight.js for Visual/planner fenced code |
 | `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal menu label |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
 | `resolveWikilinkAsset.ts` | Obsidian-style `![[asset]]` path lookup |
@@ -26,11 +39,11 @@ Cross-cutting helpers live under `src/utils/`:
 | `codeBlockPlugin` | `editor/extensions/editorPlugins.ts` | Background + left-border decoration on fenced code blocks |
 | `copyButtonPlugin` | `editor/extensions/editorPlugins.ts` | Language badge + hover Copy button on code fence opening line |
 | `calloutPlugin` | `editor/extensions/editorPlugins.ts` | Obsidian-style `> [!TYPE]` callout blocks with coloured left borders |
-| `wikilinkExtensions` | `editor/extensions/editorPlugins.ts` | `[[` autocomplete (names + aliases), `/` slash menu, decorations, Cmd+Click handler |
-| `markdownLinkCollapseExtension` | `editor/extensions/editorPlugins.ts` | Collapses `[Display](url)` to a display-name token with `data-md-link-href` for Cmd/Ctrl+click in source mode; auto-expands on cursor entry for editing |
+| `wikilinkExtensions` | `editor/extensions/editorPlugins.ts` | `[[` autocomplete (names + aliases), `/` slash menu, decorations, click handler (resolves aliases via `findNoteByWikilinkName`) |
+| `markdownLinkCollapseExtension` | `editor/extensions/editorPlugins.ts` | Collapses `[Display](url)` to a display-name token with `data-md-link-href`; plain click follows the link; auto-expands on cursor entry for editing |
 | `taskListClickExtension` | `editor/extensions/editorPlugins.ts` | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
 | `listContinuationKeymap` | `editor/extensions/editorPlugins.ts` | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
-| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); Cmd/Ctrl+click link following |
+| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); click collapsed links / Cmd+Ctrl+click raw markdown links |
 | `smartPasteExtension` | `editor/extensions/editorPlugins.ts` | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
 | `markdownAutoComplete` | `editor/extensions/editorPlugins.ts` | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
 | `hideFrontmatterField` | `editor/extensions/editorPlugins.ts` | Decorates YAML frontmatter fields for MetadataPanel integration |
@@ -45,7 +58,7 @@ The highlight style is also theme-aware: `metisHighlightStyleDark` is used for d
 
 ## Spellcheck
 
-Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered by `spellbook` (a pure Rust Hunspell-compatible library from the Helix editor team). It is toggled via `spellcheckCompartment` in `Editor.tsx`. The toggle button lives in the formatting Toolbar and persists its state to `localStorage` (`metis_spellcheck`).
+Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered by `spellbook` (a pure Rust Hunspell-compatible library from the Helix editor team). It is toggled via `spellcheckCompartment` in `Editor.tsx`. The toolbar button and **Settings → Editor** both update `spellcheckEnabled` in `settings.json` (legacy `localStorage` key `metis_spellcheck` migrates on first load).
 
 **Architecture:**
 - `src/components/spellcheck.ts` exports `spellcheckLinter(language)` — a CM6 async linter
@@ -65,8 +78,8 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 - Suggestions are cached per-language in a `suggestionCache` map on the client side; the cache resets when the dictionary language changes
 
 **Dictionary selection:**
-- Users choose their dictionary in Settings → Spellcheck (en_US or en_GB)
-- The setting is persisted in `settings.json` as `spellcheckLanguage`
+- Users choose their dictionary in **Settings → Editor** (`en_US` or `en_GB`)
+- Persisted in `settings.json` as `spellcheckLanguage`; on/off as `spellcheckEnabled`
 - Dictionaries ship as bundled Tauri resources in `src-tauri/resources/dictionaries/`
 - The `list_dictionaries` Tauri command scans available dictionary directories
 
@@ -107,6 +120,7 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 - Standard markdown links (`[Display Name](URL)`) are rendered as a compact token that shows only `Display Name`.
 - The rendered token is styled with a single blue underline.
 - The URL and markdown brackets are hidden only at render time; underlying source text is unchanged.
+- **Plain click** on the collapsed token follows the link via `followVaultHref` (external URLs, vault paths, wikilink names, and aliases).
 - When the cursor/selection enters the link range, collapse is disabled so the full markdown syntax appears for manual edits.
 - Image markdown (`![alt](src)`) is excluded from this collapse behavior.
 
@@ -120,9 +134,10 @@ Floating sticky cards embedded in vault `.md` notes — same dual-render pattern
 ### Syntax (stored in the note file)
 
 ```markdown
-:::sticky {float="right" width="12rem" color="amber"}
+:::sticky {float="right" width="12rem" color="amber" wrap="true"}
 Follow up with Alex before Friday.
 :::
+Next line may sit beside the sticky (same for blank lines).
 ```
 
 | Attribute | Values | Default |
@@ -130,8 +145,11 @@ Follow up with Alex before Friday.
 | `float` | `left`, `right`, `none` | `right` |
 | `width` | CSS length (e.g. `12rem`, `200px`) | `12rem` |
 | `color` | `amber`, `yellow`, `pink`, `blue`, `green`, `purple`, `slate` | `amber` |
+| `wrap` | `true`, `false` | `true` (Settings → Sticky notes) |
 
 Body supports normal markdown (bold, lists, links, etc.).
+
+**Wrap behaviour:** **Visual:** when `wrap="true"` and `float` is `left` or `right`, the next **N** document lines after `:::` render beside the sticky, where **N** = rendered sticky height (`stickyRenderedLineCount`). Blank wrap lines count. **Source** collapsed preview shows the sticky card only; wrap lines stay as normal editable markdown. Set `wrap="false"` (or disable the Settings default) to keep all following text full-width below the card in Visual.
 
 ### Insertion
 
@@ -154,9 +172,9 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 ### Visual mode
 
-- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse`.
+- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse` (consumes wrap-zone lines into the floated layout when `wrap="true"`).
 - Sticky fences become `<aside class="metis-sticky …">` HTML; DOMPurify allowlists `aside` + `class`/`style` via `sanitizeMarkdownHtml({ stickyNotes: true })`.
-- CSS in `index.css`: `.preview-prose .metis-sticky--left|right` use `float` so body text wraps around the card; `::after` clearfix on `.preview-prose`.
+- CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`) so Source collapsed widgets match Visual cards. `.metis-sticky--left|right` float in both modes; `--nofloat` for `float="none"`. `.cm-sticky-preview` uses `display: flow-root` + clearfix; `.preview-prose::after` clearfix for Visual.
 
 ### Shared utilities
 

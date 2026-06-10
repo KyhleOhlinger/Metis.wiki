@@ -25,12 +25,33 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 4. Frontend hydrates store and starts watcher via `set_vault_watch`.
 5. `vault-changed` events trigger debounced refresh in frontend.
 
+### Open vault (sequence)
+
+```
+User → pick_folder (async dialog)
+     → open_vault(path)
+         Rust: CurrentVault[window], build_file_tree → VaultData
+     → useStore.setVault → noteIndex (names/paths), enrichNoteIndex (background)
+     → set_vault_watch → vault-changed on structural FS events
+
+Multi-window: File › Open Vault → open_vault_window → new window ?vault=…
+```
+
+Last vault path hint: `localStorage` `metis_last_vault_path` (per-window `CurrentVault` is authoritative).
+
 ## Editor and Save Lifecycle
 
 1. User edits note in CodeMirror.
 2. Frontend updates `activeFileContent` and metadata-derived indexes.
 3. Debounced save invokes `save_note`.
 4. Backend enforces vault boundary and writes to disk.
+
+```
+CodeMirror update → setActiveFileContent → isDirty, noteIndex refresh
+                 → 1 s debounce → save_note → markSaved
+```
+
+Watcher ignores `Modify(Data)` so auto-save does not refresh the sidebar tree.
 
 ## AI Run Lifecycle
 
@@ -39,6 +60,16 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 3. Tool calls route through validated write paths (`agent_write_note` or guarded local merges + save).
 4. Responses/history are persisted per current settings.
 
+```
+Run → buildSmartContext (summaries → tier pick → get_files_content)
+    → streamResponse → onChunk / onDone
+    → toolCalls? → agent_write_note or merge + save_note
+    → syncUiAfterDiskWrites when active file touched
+    → addHistory (if storeAiHistory)
+```
+
+Folder/vault scopes: `estimateContextEgress` + confirm before run. See [AI Subsystem](AI-Subsystem).
+
 ## Planner Runtime Notes
 
 - Planner data is **global across vaults** — persisted in webview `localStorage` keys (see [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault)).
@@ -46,6 +77,14 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 - Tracker sync applies date-based overrides/banners in Daily Log views (tracker is source-of-truth for tracked dates).
 - Country/region holiday imports call `date.nager.at` and merge by date (requires CSP/capability allowlist).
 - Planner does not invoke vault-bound Rust commands for its core read/write path.
+
+## Drag-and-drop move
+
+```
+pointer drag on tree node → ghost follows cursor (DOM, no React re-render)
+drop on folder → move_path → refreshVault
+drop on persona chip → setPendingScope → Command Center AI run
+```
 
 ## Operational Guardrails
 

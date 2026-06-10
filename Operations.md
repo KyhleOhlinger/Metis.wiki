@@ -20,11 +20,12 @@
 
 ## Network Operations
 
-- AI and calendar imports require outbound HTTPS to allowlisted hosts.
-- To add a host:
+- **AI providers:** packaged builds allow `https://**` and localhost in capabilities/CSP so custom profile URLs work without per-host rebuilds. `allowedAiHosts` in `settings.json` is derived from profile base URLs for display and preflight (`assertProfileHost`).
+- **Calendar import:** requires `date.nager.at` (and any other fixed hosts) in capabilities + CSP.
+- When adding a **fixed** third-party host (not covered by `https://**`):
   1. Update `src-tauri/capabilities/default.json` (`http:allow-fetch`)
   2. Update `src-tauri/tauri.conf.json` (`security.csp.connect-src`)
-  3. Update security/docs pages
+  3. Update [Security Model](Security-Model) and [Troubleshooting](Troubleshooting)
 
 ## Observability and Support
 

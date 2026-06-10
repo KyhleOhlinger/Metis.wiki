@@ -1,0 +1,78 @@
+# Feature Inventory
+
+What Metis ships today — organized by area. Implementation detail is linked, not duplicated here.
+
+## Vault & files
+
+| Capability | Detail |
+|------------|--------|
+| Create / open / convert vaults | `.metis/vault.json`, default Spaces, optional frontmatter back-fill |
+| Multi-window vaults | `open_vault_window` + `?vault=` bootstrap |
+| File tree | Pinned Spaces, status-coloured icons, drag-and-drop, context menu |
+| Auto-save | 1 s debounce → `save_note` |
+| FS watcher | Structural changes only; 300 ms debounced refresh |
+| Daily note shortcut | `daily/YYYY-MM-DD.md` via calendar / menu |
+| Asset paste | Clipboard image → `assets/` via `save_asset` |
+
+→ [Data Model and Vault Contract](Data-Model-And-Vault), [Runtime Model](Runtime-Model)
+
+## Editor
+
+| Capability | Detail |
+|------------|--------|
+| Source / Visual modes | CodeMirror + `MarkdownPreview` overlay |
+| GFM | Tables, tasks, callouts, fenced code, frontmatter panel |
+| Toolbar & slash menu | Headings, lists, stickies, tables, HR |
+| Sticky notes | `:::sticky {float width color wrap}` |
+| Links | Collapsed markdown links, wikilinks, external `http(s)://` |
+| Spellcheck | Hunspell via Tauri; `settings.json` |
+| Find / replace | In-editor (`Cmd+F` / `Cmd+R`) and vault-wide (`Cmd+Shift+F`) |
+| Background presets | Hot-swapped CM6 `Compartment` |
+
+→ [Editor Extensions](Editor-Extensions), [Search and Replace](Search-and-Replace)
+
+## Command Center & AI
+
+| Capability | Detail |
+|------------|--------|
+| System personas | Librarian, Task Manager, Handwriting OCR |
+| Custom personas | Provider profile + model + system prompt |
+| Scopes | Current file, specific file, folder, full vault |
+| Context tiers | Direct → TF-IDF → Scout |
+| Egress transparency | Estimate + confirm before large scopes |
+| Agent tools | Write, append, prepend, insert at cursor, create note |
+| Selection toolbar | Quick actions on highlighted text |
+| Streaming | Progressive output + tool-call handling |
+
+→ [Command Center](Command-Center), [AI Subsystem](AI-Subsystem), [Settings and Preferences](Settings-And-Preferences)
+
+## Planner
+
+| Capability | Detail |
+|------------|--------|
+| Tabs | Daily Log, Weekly/Monthly Review, Reviews, Goals, Templates, PTO & Events |
+| Persistence | App-global `localStorage` (not vault files) |
+| Templates | Cadence-based plan seeding, layout templates |
+| Tracker | Holidays import, PTO, conferences, office trips |
+| Shared toolbar | Same markdown toolbar as note editor |
+
+→ [Planner Module](Planner-Module)
+
+## Navigation & search
+
+| Shortcut | Action |
+|----------|--------|
+| `Cmd+P` | Fuzzy note switcher (names + aliases, status filters) |
+| `Cmd+Shift+F` | Vault-wide search panel |
+| `Cmd+F` / `Cmd+R` | In-editor find / replace |
+| Wikilinks | Click in Source or Visual |
+
+→ [Search and Replace](Search-and-Replace)
+
+## Native shell
+
+- Menu bar: New note/folder, open vault, save, daily note, reveal in Finder
+- View toggles: sidebar, Command Center, Source/Visual
+- Help window: `public/help.html` (capability-restricted `metis-help` window)
+
+→ [Tauri Backend](Tauri-Backend)

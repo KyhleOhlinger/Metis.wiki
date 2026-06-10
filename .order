@@ -1,9 +1,15 @@
 Home
 Getting-Started
+Glossary
+Release-Notes
 Architecture-Overview
 Metis-Architecture
+Feature-Inventory
+Command-Center
+Settings-And-Preferences
 Runtime-Model
 Data-Model-And-Vault
+Metadata-And-Note-Index
 Security-Model
 Tauri-Backend
 Performance-and-IPC
@@ -11,7 +17,9 @@ AI-Subsystem
 Editor-Extensions
 Planner-Module
 Search-and-Replace
+Extension-Guide
 Build-And-Release
 Operations
 Troubleshooting
 Contributing
+README

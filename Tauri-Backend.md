@@ -59,7 +59,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 - `check_spelling` — batch spellcheck words against bundled Hunspell dictionaries
 - `suggest_spelling` — return up to 5 suggestions per misspelled word
 - `list_dictionaries` — list available bundled dictionary language codes
-- `open_url` — open `https://` URL in OS default browser (scheme-validated)
+- `open_url` — open `http://` or `https://` URL in OS default browser (scheme-validated)
 - `reveal_in_finder` — reveal item in Finder / Explorer / xdg-open (injection-safe)
 - `open_vault_window` — spawn a new Metis window pre-loaded with a vault via `?vault=` URL query param
 - `set_vault_watch` — start recursive FS watcher; emits `vault-changed` Tauri events
@@ -89,11 +89,11 @@ Two managed state structs keyed by Tauri window label:
 - Spellcheck commands (`check_spelling`, `suggest_spelling`, `list_dictionaries`) operate on bundled dictionary resources rather than vault files.
 - `convert_vault_to_metis` is now constrained to the active vault for the calling window and rejects path mismatch via canonical path comparison.
 
-## Network Allowlist Notes
+## Network policy
 
-- Tauri HTTP permissions are allowlist-based in `src-tauri/capabilities/default.json`.
-- CSP `connect-src` is allowlist-based in `src-tauri/tauri.conf.json`.
-- Current allowlist includes:
-  - AI providers (`api.openai.com`, `generativelanguage.googleapis.com`, `api.groq.com`, `api.perplexity.ai`)
-  - Public holiday import feed (`date.nager.at`)
-  - Optional custom provider or enterprise gateway hostnames when added to capabilities/CSP in a fork or private deployment
+- **AI providers (packaged app):** capabilities and CSP allow `https://**` plus `http://127.0.0.1:**` / `http://localhost:**` so custom profile URLs work without rebuilding. `assertProfileHost` on the fetch wrapper still blocks cross-host redirects.
+- **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display and preflight — not a per-host rebuild list.
+- **Fixed hosts:** e.g. `date.nager.at` for planner holiday import — must appear in capabilities + CSP if not covered by a wildcard rule in your build.
+- **Dev browser (`npm run vite:dev`):** only preset hosts are proxied; use `tauri dev` for arbitrary provider URLs.
+
+→ [Operations](Operations), [Security Model](Security-Model)

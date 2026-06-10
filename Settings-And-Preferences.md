@@ -1,0 +1,74 @@
+# Settings and Preferences
+
+Metis has **two** settings surfaces. They read and write the same `settings.json` file in the OS app-data directory (outside the vault, shared across vaults).
+
+## Settings modal (app-wide)
+
+**Open:** menu **Metis → Settings…** or **⌘,** (macOS) / **Ctrl+,** (Windows/Linux).
+
+| Section | What you configure |
+|---------|-------------------|
+| **General** | App-level preferences |
+| **Editor** | Background colour preset, spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
+| **Sticky notes** | Default `float`, `width`, `color`, and `wrap` for new stickies |
+| **Hotkeys** | Keyboard shortcut bindings |
+| **AI** | Provider profiles (name, base URL, API key, default model), connection test |
+| **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
+| **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`) |
+
+Implementation: `src/components/settings/SettingsModal.tsx`, navigation in `settingsNav.ts`, schema in `src/types/persona.ts`.
+
+## Command Center ⚙ tab (AI subset)
+
+**Open:** right panel → **⚙** tab.
+
+Focused on day-to-day AI configuration without leaving the Command Center:
+
+- Provider profiles and API keys (same data as Settings → AI)
+- Quick actions for the selection toolbar (`QuickActionsSettings.tsx`)
+- AI privacy: `storeAiHistory`, `aiHistoryMaxResponseChars`
+- Persona enable/disable toggles
+
+Implementation: `src/components/commandCenter/settings/SettingsTab.tsx` reuses `SettingsPanel.tsx` sections.
+
+## Info tab (not settings)
+
+The **Info** tab shows vault and planner statistics only. It does **not** link to settings (v0.8.1+).
+
+## Persistence
+
+| File | Location | Contents |
+|------|----------|----------|
+| `settings.json` | OS app-data dir | All `Settings` fields below |
+| `personas.json` | Same directory | Persona definitions |
+
+**Debug vs release:** debug builds use `<AppData>/com.metis.app/dev/settings.json`; release uses `<AppData>/com.metis.app/settings.json` so dev API keys never appear in production builds.
+
+### `settings.json` fields (summary)
+
+| Field | Purpose |
+|-------|---------|
+| `providerProfiles` | AI endpoint profiles (presets + custom) |
+| `defaultProviderProfileId` | Default when creating a persona |
+| `allowedAiHosts` | Hostnames derived from profile URLs (display/preflight) |
+| `quickActions` | Selection toolbar actions |
+| `storeAiHistory` | Whether to keep in-memory AI run history |
+| `aiHistoryMaxResponseChars` | Cap per history entry (default 32_000) |
+| `spellcheckEnabled` | Editor spellcheck on/off |
+| `spellcheckLanguage` | Hunspell dictionary id |
+| `editorBgPresetId` | Editor background preset |
+| `stickyDefaults` | Default sticky note attributes |
+
+Legacy `providers: { openai, gemini, … }` and old `localStorage` spellcheck (`metis_spellcheck`) migrate on load via `src/utils/providerProfiles.ts`.
+
+## Toolbar spellcheck toggle
+
+The formatting toolbar spellcheck button toggles `spellcheckEnabled` in `settings.json` (same as Settings → Editor). It does **not** use a separate `localStorage` key after migration.
+
+## Related pages
+
+- [Command Center](Command-Center) — Info / AI / ⚙ tabs
+- [AI Subsystem](AI-Subsystem) — provider profiles, context, agent tools
+- [Editor Extensions](Editor-Extensions) — spellcheck implementation, sticky defaults
+- [Data Model and Vault Contract](Data-Model-And-Vault) — what is vault-local vs app-global
+- [Security Model](Security-Model) — API key storage and file permissions
