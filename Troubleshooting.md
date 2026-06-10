@@ -25,17 +25,18 @@ Checks:
 2. Use Source mode if Visual click seems unresponsive — both modes share `vaultNavigation.ts`.
 3. For assets, use vault-local paths; see [Data Model and Vault Contract](Data-Model-And-Vault).
 
-## Sticky notes — wrap or sizing wrong
+## Sticky notes — wrap or layout wrong
 
 Symptoms:
 
-- Text beside sticky in Visual but not Source (or the reverse); unexpected blank lines.
+- Text does not appear beside the sticky, or too much content wraps unexpectedly.
 
-Expected behavior (v0.8.1):
+Checks:
 
-- **Visual:** with `wrap="true"` and `float` left/right, the next N lines (N = rendered sticky height) flow beside the card.
-- **Source:** collapsed preview shows the sticky card only; wrap lines stay as editable markdown below.
-- Set `wrap="false"` on the fence or change defaults in **Settings → Sticky notes**.
+1. Use an explicit **`:::stickywrap`** block immediately after the sticky (not unmarked lines below `:::`).
+2. Sticky needs `float="left"` or `float="right"` — `float="none"` stacks wrap content below.
+3. Legacy `wrap="true"` on `:::sticky` is ignored; migrate to `:::stickywrap`.
+4. Toolbar / Settings: enable **Insert `:::stickywrap` block** when inserting new stickies.
 
 See [Editor Extensions — Sticky Notes](Editor-Extensions#sticky-notes).
 

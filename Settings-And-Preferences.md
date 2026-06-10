@@ -10,7 +10,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 |---------|-------------------|
 | **General** | App-level preferences |
 | **Editor** | Background colour preset, spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
-| **Sticky notes** | Default `float`, `width`, `color`, and `wrap` for new stickies |
+| **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |

@@ -11,7 +11,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 See [Release Notes](Release-Notes) for full history.
 
 - **Settings modal (⌘,)** — all prefs; Command Center **⚙** = AI subset → [Settings and Preferences](Settings-And-Preferences)
-- **Sticky notes** — Visual wrap zone; Source sticky card only → [Editor Extensions](Editor-Extensions#sticky-notes)
+- **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
 - **Links** — `http(s)://` + wikilinks via `vaultNavigation.ts` → [Editor Extensions](Editor-Extensions)
 - **Visual code blocks** — fenced languages highlighted via `markedHighlight.ts` + highlight.js
 - **Command Center** — Info / AI ✦ / ⚙ → [Command Center](Command-Center)

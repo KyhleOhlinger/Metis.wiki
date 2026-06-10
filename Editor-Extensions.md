@@ -7,8 +7,8 @@
 | **Modes** | **Source** — edit raw markdown. **Visual** — rendered preview; switch from the editor header. |
 | **Code blocks** | Fenced blocks with a language tag (e.g. ` ```python `) get syntax highlighting in **Visual** via highlight.js (`markedHighlight.ts`), matching Source colours. |
 | **Links** | `[label](https://example.com)` opens in the system browser. `[[wikilink]]` jumps to vault notes. Plain click works on collapsed links in Source. |
-| **Stickies** | `:::sticky {float="right" width="12rem" color="amber" wrap="true"}` … `:::` — toolbar colour dropdown or `/Sticky Note`. Defaults: **Settings → Sticky notes**. |
-| **Wrap** | With `wrap="true"`, Visual flows the next lines beside the sticky; Source keeps wrap lines as normal markdown under the collapsed card. |
+| **Stickies** | `:::sticky {float width color}` … `:::` — toolbar colour dropdown, `/Sticky Note`, or `/Sticky + Wrap`. Defaults: **Settings → Sticky notes**. |
+| **Wrap zone** | Optional `:::stickywrap` … `:::` immediately after a sticky — only that block flows beside the card in Visual/Source preview. Content below stays full width. |
 | **Spellcheck** | Toolbar toggle or **Settings → Editor**; dictionary `en_US` / `en_GB`. |
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in Source or Visual. Optional `(due: YYYY-MM-DD)`. |
 
@@ -134,22 +134,34 @@ Floating sticky cards embedded in vault `.md` notes — same dual-render pattern
 ### Syntax (stored in the note file)
 
 ```markdown
-:::sticky {float="right" width="12rem" color="amber" wrap="true"}
+:::sticky {float="right" width="12rem" color="amber"}
 Follow up with Alex before Friday.
 :::
-Next line may sit beside the sticky (same for blank lines).
+
+:::stickywrap
+**Context:** Only this block sits beside the sticky in preview.
+- Budget check
+:::
+
+## Next section
+
+Everything below the wrap block is normal full-width flow.
 ```
 
-| Attribute | Values | Default |
-|-----------|--------|---------|
+| Fence | Purpose |
+|-------|---------|
+| `:::sticky {…}` | Sticky card body (handwriting font, colour, float) |
+| `:::stickywrap` | Optional — explicit markdown that flows beside the sticky when `float` is `left` or `right` |
+
+| Sticky attribute | Values | Default |
+|------------------|--------|---------|
 | `float` | `left`, `right`, `none` | `right` |
 | `width` | CSS length (e.g. `12rem`, `200px`) | `12rem` |
 | `color` | `amber`, `yellow`, `pink`, `blue`, `green`, `purple`, `slate` | `amber` |
-| `wrap` | `true`, `false` | `true` (Settings → Sticky notes) |
 
-Body supports normal markdown (bold, lists, links, etc.).
+Legacy `wrap="true|false"` on `:::sticky` is **ignored** — use `:::stickywrap` instead.
 
-**Wrap behaviour:** **Visual:** when `wrap="true"` and `float` is `left` or `right`, the next **N** document lines after `:::` render beside the sticky, where **N** = rendered sticky height (`stickyRenderedLineCount`). Blank wrap lines count. **Source** collapsed preview shows the sticky card only; wrap lines stay as normal editable markdown. Set `wrap="false"` (or disable the Settings default) to keep all following text full-width below the card in Visual.
+**Wrap behaviour:** When a `:::stickywrap` block immediately follows a sticky (one optional blank line allowed), Visual floats the wrap HTML beside the card. Source always shows raw fences. Notes after the wrap block are unaffected. With `float="none"`, wrap content renders below the sticky (full width).
 
 ### Insertion
 
@@ -165,16 +177,14 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 ### Source mode
 
-- Implemented in `makeInlinePreviewExtension()` via `makeStickyCollapseField()`.
-- When the caret is **outside** the sticky block, raw `:::sticky` fences are **replaced** by a colored preview widget (`StickyNotePreviewWidget`); click the widget to jump the caret into the block for editing.
-- When the caret is **inside** the block, raw markdown is shown (same UX as collapsed GFM tables).
-- Atomic cursor ranges include sticky spans alongside tables and image lines.
+- Sticky fences are **always raw markdown** in Source (no collapse widget — prior `Decoration.replace` previews broke click-to-edit).
+- Sticky **drag-and-drop** insert: `makeStickyDropHandler()` in `makeInlinePreviewExtension()`.
 
 ### Visual mode
 
-- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse` (consumes wrap-zone lines into the floated layout when `wrap="true"`).
+- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse`.
 - Sticky fences become `<aside class="metis-sticky …">` HTML; DOMPurify allowlists `aside` + `class`/`style` via `sanitizeMarkdownHtml({ stickyNotes: true })`.
-- CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`) so Source collapsed widgets match Visual cards. `.metis-sticky--left|right` float in both modes; `--nofloat` for `float="none"`. `.cm-sticky-preview` uses `display: flow-root` + clearfix; `.preview-prose::after` clearfix for Visual.
+- CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`). Source collapsed widgets use block layout (no float); Visual uses `.metis-sticky--left|right` float. `.cm-sticky-preview` uses `display: flow-root`; `.preview-prose::after` clearfix for Visual.
 
 ### Shared utilities
 
