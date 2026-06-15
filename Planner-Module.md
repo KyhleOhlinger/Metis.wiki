@@ -221,6 +221,11 @@ Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` 
 - Daily Log work cells use **`PlannerCodeMirrorField`** (CodeMirror markdown) for planned/did text so toolbar actions apply; special-day cells have no markdown editor.
 - Toolbar actions apply to whichever `PlannerCodeMirrorField` last received focus (shared `EditorView` ref).
 
+## External links
+
+- `http://` and `https://` links in planner markdown (preview and edit) open in the **OS default browser** via Rust `open_url` — same as note editor / Files sidebar link handling (`vaultNavigation.openExternalUrl`).
+- Clicks on external links do **not** navigate the Metis webview; preview-mode link clicks also do not trigger click-to-edit on the cell.
+
 ## Monthly Review Layout
 
 - Monthly reviews are shown on one consolidated page per year (all 12 months visible together).

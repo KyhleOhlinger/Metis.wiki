@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Planner links** — `http(s)://` in planner cells open in the OS browser (not the Metis webview) → [Planner Module](Planner-Module#external-links)
 - **Settings modal (⌘,)** — all prefs; Command Center **⚙** = AI subset → [Settings and Preferences](Settings-And-Preferences)
 - **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
 - **Links** — `http(s)://` + wikilinks via `vaultNavigation.ts` → [Editor Extensions](Editor-Extensions)
