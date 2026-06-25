@@ -69,9 +69,21 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 
 → [Search and Replace](Search-and-Replace)
 
+## Export
+
+| Scope | How |
+|-------|-----|
+| **File** | File → Export PDF… (active note), or note context menu **Export PDF…** |
+| **Folder** | Folder context menu **Export Folder PDF…** |
+| **Full vault** | File → Export PDF… → **Full Vault** |
+
+Uses the Visual preview pipeline (`buildNotePreviewHtml.ts`); multi-note exports combine chapters with page breaks. Images are inlined as data URLs for offline PDF rendering.
+
+→ [Editor Extensions](Editor-Extensions#pdf-export)
+
 ## Native shell
 
-- Menu bar: New note/folder, open vault, save, daily note, reveal in Finder
+- Menu bar: New note/folder, open vault, save, **export PDF**, daily note, reveal in Finder
 - View toggles: sidebar, Command Center, Source/Visual
 - Help window: `public/help.html` (capability-restricted `metis-help` window)
 

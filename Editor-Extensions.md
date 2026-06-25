@@ -182,13 +182,24 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 ### Visual mode
 
-- `MarkdownPreview.tsx` calls `preprocessStickyBlocksForPreview()` before `marked.parse`.
+- `MarkdownPreview.tsx` calls `preserveBlankLinesBeforeRenderedBlocks()` then `preprocessStickyBlocksForPreview()` before `marked.parse`.
+- Source blank lines immediately above stickies, GFM pipe tables, or image lines become `&nbsp;` markdown paragraphs (one spacer ≈ one source blank line; must stay markdown — HTML spacers break GFM table/image parsing).
 - Sticky fences become `<aside class="metis-sticky …">` HTML; DOMPurify allowlists `aside` + `class`/`style` via `sanitizeMarkdownHtml({ stickyNotes: true })`.
 - CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`). Source collapsed widgets use block layout (no float); Visual uses `.metis-sticky--left|right` float. `.cm-sticky-preview` uses `display: flow-root`; `.preview-prose::after` clearfix for Visual.
 
 ### Shared utilities
 
 `src/utils/stickyNotes.ts` — parse blocks, build markdown, render preview HTML, drag payload helpers.
+
+`src/utils/previewMarkdown.ts` — Visual blank-line spacers before rendered blocks.
+
+### PDF export (Visual)
+
+- **File → Export PDF…** opens a modal with three scopes: **File** (active `.md` note), **Folder** (pick a vault subfolder), **Full Vault** (every `.md` note).
+- Sidebar: **Export PDF…** on notes; **Export Folder PDF…** on folders.
+- Pipeline: `buildNotePreviewHtml` → inline vault images → DOM mount with `data-color-scheme` + editor bg preset → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes`.
+- Matches Visual appearance: uses loaded `index.css` `.preview-prose` rules and the active **Background** preset from the editor toolbar / Settings.
+- Unsaved edits in the active note are included when exporting that note or the full vault.
 
 ## Adding New Extensions
 

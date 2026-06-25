@@ -15,6 +15,7 @@ See [Release Notes](Release-Notes) for full history.
 - **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
 - **Links** — `http(s)://` + wikilinks via `vaultNavigation.ts` → [Editor Extensions](Editor-Extensions)
 - **Visual code blocks** — fenced languages highlighted via `markedHighlight.ts` + highlight.js
+- **PDF export (Visual)** — File menu **Export PDF…** or sidebar context menu. Renders stickies, tables, code highlighting, and inlined vault images via `buildNotePreviewHtml` + `pdfExportService` → [Editor Extensions](Editor-Extensions#pdf-export)
 - **Command Center** — Info / AI ✦ / ⚙ → [Command Center](Command-Center)
 
 ---
