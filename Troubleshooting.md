@@ -11,7 +11,7 @@ Checks:
 1. URL must start with `http://` or `https://` (bare `www.` may not work).
 2. Visual preview: confirm href survives sanitization ([Editor Extensions](Editor-Extensions) — `markdownHtml.ts` allowlist).
 3. Packaged app: Rust `open_url` only allows `http://` and `https://` schemes.
-4. Try plain click on collapsed link token in Source; Cmd/Ctrl+click on raw markdown links.
+4. **Cmd/Ctrl+click** collapsed link tokens or wikilinks in Source to follow; plain click places the caret for editing.
 
 ## Wikilinks or vault paths fail
 
@@ -22,7 +22,7 @@ Symptoms:
 Checks:
 
 1. Target note exists in the vault (wikilinks resolve names and aliases).
-2. Use Source mode if Visual click seems unresponsive — both modes share `vaultNavigation.ts`.
+2. Use Source mode and **Cmd/Ctrl+click** `[[Note]]` to open; plain click places the caret for editing.
 3. For assets, use vault-local paths; see [Data Model and Vault Contract](Data-Model-And-Vault).
 
 ## Sticky notes — wrap or layout wrong

@@ -11,6 +11,9 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 See [Release Notes](Release-Notes) for full history.
 
 - **Planner links** — `http(s)://` in planner cells open in the OS browser (not the Metis webview) → [Planner Module](Planner-Module#external-links)
+- **Source caret** — collapsed links, wikilinks, and list prefixes use atomic arrow-key skips; plain click edits, Cmd/Ctrl+click follows → [Editor Extensions](Editor-Extensions)
+- **Visual preview** — task toggles, link edit/follow parity, find bar lifecycle → [Editor Extensions](Editor-Extensions)
+- **Toolbar calendar** — day / week / month → Planner views from note editor or planner toolbar → [Planner Module](Planner-Module#markdown-toolbar-in-planner)
 - **Settings modal (⌘,)** — all prefs; Command Center **⚙** = AI subset → [Settings and Preferences](Settings-And-Preferences)
 - **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
 - **Links** — `http(s)://` + wikilinks via `vaultNavigation.ts` → [Editor Extensions](Editor-Extensions)

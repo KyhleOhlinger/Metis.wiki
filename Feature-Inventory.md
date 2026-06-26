@@ -22,7 +22,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 |------------|--------|
 | Source / Visual modes | CodeMirror + `MarkdownPreview` overlay |
 | GFM | Tables, tasks, callouts, fenced code, frontmatter panel |
-| Toolbar & slash menu | Headings, lists, stickies, tables, HR |
+| Toolbar & slash menu | Headings, lists, stickies, tables, HR, **calendar** (Planner navigation), **calculator** |
 | Sticky notes | `:::sticky {float width color wrap}` |
 | Links | Collapsed markdown links, wikilinks, external `http(s)://` |
 | Spellcheck | Hunspell via Tauri; `settings.json` |

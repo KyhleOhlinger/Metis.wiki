@@ -6,11 +6,12 @@
 |---------|-----------------|
 | **Modes** | **Source** — edit raw markdown. **Visual** — rendered preview; switch from the editor header. |
 | **Code blocks** | Fenced blocks with a language tag (e.g. ` ```python `) get syntax highlighting in **Visual** via highlight.js (`markedHighlight.ts`), matching Source colours. |
-| **Links** | `[label](https://example.com)` opens in the system browser. `[[wikilink]]` jumps to vault notes. Plain click works on collapsed links in Source. |
+| **Links** | `[label](url)` and `[[wikilink]]` — **plain click** opens in Source for editing (Visual) or places the caret (Source); **Cmd/Ctrl+click** follows/opens. |
 | **Stickies** | `:::sticky {float width color}` … `:::` — toolbar colour dropdown, `/Sticky Note`, or `/Sticky + Wrap`. Defaults: **Settings → Sticky notes**. |
 | **Wrap zone** | Optional `:::stickywrap` … `:::` immediately after a sticky — only that block flows beside the card in Visual/Source preview. Content below stays full width. |
 | **Spellcheck** | Toolbar toggle or **Settings → Editor**; dictionary `en_US` / `en_GB`. |
-| **Tasks** | `- [ ]` / `- [x]` — click the checkbox in Source or Visual. Optional `(due: YYYY-MM-DD)`. |
+| **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
+| **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — quick arithmetic with copy or insert at cursor. |
 
 Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` (`highlightStyles.ts`, `editorPlugins.ts`) and are re-exported through the `src/components/editorExtensions.ts` barrel. `Editor.tsx` wires the extension array; background presets live in `src/components/editor/bgPresets.ts`.
 
@@ -22,6 +23,7 @@ Cross-cutting helpers live under `src/utils/`:
 |--------|------|
 | `paths.ts` | POSIX path normalization, vault containment checks, path equality |
 | `markdownHtml.ts` | marked + DOMPurify pipeline, heading slugs, preview scroll helpers |
+| `previewSourceOffsets.ts` | Task/link source offsets for Visual preview click → Source navigation |
 | `markedHighlight.ts` | marked renderer hook + highlight.js for Visual/planner fenced code |
 | `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal menu label |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
@@ -40,15 +42,16 @@ Cross-cutting helpers live under `src/utils/`:
 | `copyButtonPlugin` | `editor/extensions/editorPlugins.ts` | Language badge + hover Copy button on code fence opening line |
 | `calloutPlugin` | `editor/extensions/editorPlugins.ts` | Obsidian-style `> [!TYPE]` callout blocks with coloured left borders |
 | `wikilinkExtensions` | `editor/extensions/editorPlugins.ts` | `[[` autocomplete (names + aliases), `/` slash menu, decorations, click handler (resolves aliases via `findNoteByWikilinkName`) |
-| `markdownLinkCollapseExtension` | `editor/extensions/editorPlugins.ts` | Collapses `[Display](url)` to a display-name token with `data-md-link-href`; plain click follows the link; auto-expands on cursor entry for editing |
+| `markdownLinkCollapseExtension` | `editor/extensions/editorPlugins.ts` | Collapses `[Display](url)` to a display-name token with `data-md-link-href`; auto-expands on cursor entry for editing |
+| `markdownCaretAtomicExtension` | `editor/extensions/editorPlugins.ts` | Arrow keys skip collapsed links and list prefixes unless the caret is editing inside them |
 | `taskListClickExtension` | `editor/extensions/editorPlugins.ts` | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
 | `listContinuationKeymap` | `editor/extensions/editorPlugins.ts` | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
-| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); click collapsed links / Cmd+Ctrl+click raw markdown links |
+| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); **Cmd/Ctrl+click** follows raw markdown links |
 | `smartPasteExtension` | `editor/extensions/editorPlugins.ts` | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
 | `markdownAutoComplete` | `editor/extensions/editorPlugins.ts` | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
 | `hideFrontmatterField` | `editor/extensions/editorPlugins.ts` | Decorates YAML frontmatter fields for MetadataPanel integration |
 | `createVisualModePlugin` | `editor/extensions/editorPlugins.ts` | Factory function for the visual mode ViewPlugin (handles preview overlay coordination) |
-| `search()` | @codemirror/search | Provides match highlighting state; the built-in panel is replaced by `EditorFindBar.tsx` (Cmd+F / Cmd+R) |
+| `search()` | @codemirror/search | Provides match highlighting state; the built-in panel is replaced by `EditorFindBar.tsx` (Cmd+F / Cmd+R, Source mode only) |
 
 ## Dynamic Theming
 
@@ -86,7 +89,7 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 ## Source Mode vs. Visual Mode
 
 - **Source mode** — CodeMirror is visible; `Toolbar` and `SelectionToolbar` are active; `makeInlinePreviewExtension` renders `<img>` elements as block widgets below image markdown lines.
-- **Visual mode** — CodeMirror is hidden (`opacity: 0`, `pointer-events: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. The preview converts markdown to HTML via `marked`, sanitises with DOMPurify, and attaches a unified click handler for wikilinks, external URLs, and task-list checkboxes.
+- **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and external URLs.
 
 ## List Indent/Outdent Behavior
 
@@ -105,7 +108,7 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 
 ### Enter Key (`listContinuationKeymap` in `editor/extensions/editorPlugins.ts`)
 - **List item:** Continues the list prefix on the new line (bullet, task checkbox, or incremented ordered number). If the item is empty (only the marker): outdents by one level if indented; removes the marker entirely at root level.
-- **Non-list line:** Inserts a plain newline with cursor at column 0 — does not inherit indentation from the previous line.
+- **Non-list line:** Default CodeMirror Enter behavior (newline + indent inheritance).
 
 ### Task Due Date Convention
 - Task items support an optional due date marker in plain markdown text: `(due: YYYY-MM-DD)`.
@@ -120,8 +123,8 @@ Tab and Shift+Tab have custom handlers in `Editor.tsx` that override CodeMirror'
 - Standard markdown links (`[Display Name](URL)`) are rendered as a compact token that shows only `Display Name`.
 - The rendered token is styled with a single blue underline.
 - The URL and markdown brackets are hidden only at render time; underlying source text is unchanged.
-- **Plain click** on the collapsed token follows the link via `followVaultHref` (external URLs, vault paths, wikilink names, and aliases).
-- When the cursor/selection enters the link range, collapse is disabled so the full markdown syntax appears for manual edits.
+- **Cmd/Ctrl+click** on the collapsed token follows the link via `followVaultHref` (external URLs, vault paths, wikilink names, and aliases). Plain click places the caret for editing.
+- When the cursor/selection enters the link range (inclusive start, exclusive end — same rule as collapsed tables), collapse is disabled so the full markdown syntax appears for manual edits.
 - Image markdown (`![alt](src)`) is excluded from this collapse behavior.
 
 ### Toolbar List Toggles (`Toolbar.tsx`)
