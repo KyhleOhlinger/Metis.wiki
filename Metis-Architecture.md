@@ -10,6 +10,8 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
+
 - **Planner links** — `http(s)://` in planner cells open in the OS browser (not the Metis webview) → [Planner Module](Planner-Module#external-links)
 - **Source caret** — collapsed links, wikilinks, and list prefixes use atomic arrow-key skips; plain click edits, Cmd/Ctrl+click follows → [Editor Extensions](Editor-Extensions)
 - **Visual preview** — task toggles, link edit/follow parity, find bar lifecycle → [Editor Extensions](Editor-Extensions)
@@ -103,7 +105,7 @@ Metis/
 ├── src/
 │   ├── components/     Editor, Sidebar, commandCenter/, settings/, planner/, …
 │   ├── planner/        plannerStorage.ts, plannerFieldHeights.ts
-│   ├── services/       aiService, contextBuilder, geminiNative, ocrService
+│   ├── services/       llmService, providerRegistry, metisFetch, contextBuilder, ocrService
 │   ├── store/          useStore, usePersonaStore
 │   ├── systemPersonas/ registry, SystemPersonaPanels
 │   ├── types/          persona.ts (Persona, Settings)
@@ -125,7 +127,7 @@ Full tree with file comments: [Home — Project Structure](Home#project-structur
 | Vault + editor state | `useStore.ts` |
 | Personas + settings | `usePersonaStore.ts` |
 | CM6 extensions | `editor/extensions/` via `editorExtensions.ts` |
-| AI gateway | `services/aiService.ts` |
+| AI gateway | `services/llmService.ts` (+ `providerRegistry.ts`, `metisFetch.ts`) |
 | Context assembly | `services/contextBuilder.ts` |
 
 ### Key backend boundaries

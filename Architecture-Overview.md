@@ -60,9 +60,10 @@ Two Zustand stores:
 
 | Service | Responsibility |
 |---------|---------------|
-| `aiService.ts` | Single gateway for all AI calls (OpenAI-compatible SDK); streaming, tool calls, connection tests, curated model lists |
+| `llmService.ts` | Vercel AI SDK gateway — streaming, tools, vision OCR, connection tests, model lists |
+| `providerRegistry.ts` | Maps provider profiles → `@ai-sdk/*` factories |
+| `metisFetch.ts` | Tauri fetch + host pinning for all provider HTTP |
 | `contextBuilder.ts` | Three-tier context assembly (Direct → TF-IDF → Scout) |
-| `geminiNative.ts` | Native Gemini REST API fallback when the OpenAI-compatible endpoint is unreliable; uses `tauri-plugin-http` for CORS-free fetch in production |
 
 ## Backend (Rust)
 

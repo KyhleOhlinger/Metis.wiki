@@ -38,7 +38,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 | Vector | Mitigation |
 |--------|-----------|
 | **URL injection** | `open_url` accepts **http(s) only** before calling `open::that()`; preview `ALLOWED_URI_REGEXP` preserves full `http(s)://` hrefs while blocking `javascript:` / `data:` schemes |
-| **Gemini typosquat** | `isOfficialGeminiApiHost()` requires exact `generativelanguage.googleapis.com` before sending API keys natively |
+| **Gemini typosquat** | `metisFetch.ts` `assertProfileHost()` pins requests to the profile’s resolved hostname (expected host from configured `baseUrl`) |
 | **Asset URLs** | `safeConvertFileSrc()` checks vault containment before `convertFileSrc()` |
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
@@ -84,7 +84,7 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 
 - Keys are **not** embedded in the production JS bundle via `import.meta.env.VITE_*` or similar; they are loaded at runtime from user settings persisted under the app data directory.
 - Keys stored in OS app-data directory (`settings.json`), protected by OS file permissions
-- **Debug/release isolation:** debug builds write to `<AppData>/com.metis.app/dev/settings.json`; release builds use `<AppData>/com.metis.app/settings.json` — dev credentials never appear in production
+- **Debug/release isolation:** debug builds write to `<AppData>/com.metis.desktop/dev/settings.json`; release builds use `<AppData>/com.metis.desktop/settings.json` — dev credentials never appear in production
 - `dangerouslyAllowBrowser: true` is required in the Tauri webview context where keys are user-owned and stored locally
 - Keys are never logged or sent anywhere except the user's chosen AI provider
 - Future migration path: `tauri-plugin-stronghold`

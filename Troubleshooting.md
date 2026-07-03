@@ -49,7 +49,7 @@ Symptoms:
 Checks:
 
 1. Confirm writes to OS app-data `settings.json` (not the vault). See [Settings and Preferences](Settings-And-Preferences).
-2. Debug builds use `…/com.metis.app/dev/settings.json`; release uses `…/com.metis.app/settings.json`.
+2. Debug builds use `…/com.metis.desktop/dev/settings.json`; release uses `…/com.metis.desktop/settings.json`.
 3. Spellcheck: use toolbar or Settings → Editor — not legacy `localStorage` keys.
 
 ## Holiday Import Fails

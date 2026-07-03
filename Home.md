@@ -91,7 +91,7 @@ Metis/
 │   │   ├── plannerStorage.ts         # Planner persistence + manifest
 │   │   └── plannerFieldHeights.ts
 │   ├── systemPersonas/               # System persona registry + panels
-│   ├── services/                     # aiService, contextBuilder, geminiNative, …
+│   ├── services/                     # llmService, providerRegistry, contextBuilder, …
 │   ├── store/                        # useStore, usePersonaStore
 │   ├── types/persona.ts              # Persona, Settings types
 │   └── utils/                        # paths, markdownHtml, vaultNavigation,

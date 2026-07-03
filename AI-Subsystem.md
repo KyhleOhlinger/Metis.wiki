@@ -1,34 +1,46 @@
 # AI Subsystem
 
+## Planned: AI integration migration
+
+**Status:** Implemented (2026-07-03) · **Spec:** `Metis/specs/AI-Vercel-SDK-Spec.md`
+
+All LLM calls go through **`src/services/llmService.ts`** (Vercel AI SDK) + **`providerRegistry.ts`**. No native provider REST in Metis. Custom **base URLs** remain editable per profile.
+
+| Tier | Mechanism | When |
+|------|-----------|------|
+| **A** | `@ai-sdk/openai`, `@ai-sdk/google`, `@ai-sdk/anthropic`, … | Shipped presets |
+| **B** | `@ai-sdk/openai-compatible` + user `baseUrl` | Groq, Ollama, custom gateways |
+| **C (escape hatch)** | `preset-litellm` → local LiteLLM (`docs/litellm.example.yaml`) | Provider quirks upstream |
+
+**Optional later:** Rust LLM transport (`specs/AI-Gateway-Spec.md`) — keys out of webview; same `llmService` facade.
+
+---
+
 ## Provider Architecture
 
-All AI calls go through `src/services/aiService.ts`. Most endpoints use the **OpenAI-compatible SDK** (`openai` npm package). User-defined **provider profiles** (configured in **Settings…** ⌘, or Command Center **⚙** tab) supply:
+All AI calls go through `src/services/llmService.ts` (Vercel AI SDK). User-defined **provider profiles** (configured in **Settings…** ⌘, or Command Center **⚙** tab) supply:
 
 | Field | Purpose |
 |-------|---------|
 | `name` | Display label (e.g. "Anthropic", "Work Azure") |
-| `baseUrl` | API root (e.g. `https://api.anthropic.com/v1`, `http://localhost:11434/v1`) |
+| `baseUrl` | API root (e.g. `https://api.openai.com/v1`, `http://localhost:11434/v1`) |
 | `apiKey` | Secret for the endpoint |
 | `defaultModel` | Optional — used when creating new personas |
-| `adapter` | `openai-compat` (default) or `gemini-native` for official Google host |
+| `providerKind` | `openai`, `google`, `anthropic`, or `openai-compatible` (inferred from preset id) |
 
-Shipped preset profile IDs: `preset-openai`, `preset-gemini`, `preset-groq`, `preset-perplexity`. Users can add unlimited custom profiles.
+Shipped preset profile IDs: `preset-openai`, `preset-gemini`, `preset-groq`, `preset-perplexity`, `preset-anthropic`, `preset-litellm`. Users can add unlimited custom profiles (`openai-compatible` by default).
 
-Personas reference a profile via `providerProfileId` (not a fixed provider enum). Legacy `settings.json` with `providers: { openai, gemini, … }` migrates on load (`src/utils/providerProfiles.ts`).
+Personas reference a profile via `providerProfileId` (not a fixed provider enum). Legacy `settings.json` with `providers: { openai, gemini, … }` or `adapter: "gemini-native"` migrates on load (`src/utils/providerProfiles.ts`).
 
 ### Network / CSP
 
 - **Tauri:** `capabilities/default.json` allows `https://**`, `http://127.0.0.1:**`, and `http://localhost:**` so new provider URLs work without rebuilding the app.
 - **Webview CSP:** `connect-src` includes `https:` and localhost patterns in `tauri.conf.json`.
-- **Preflight:** `assertProfileHost` on the custom fetch wrapper ensures requests stay on the profile’s hostname (blocks stray redirects).
-
-### Gemini Native
-
-`src/services/geminiNative.ts` provides a direct Gemini REST client when the profile uses adapter `gemini-native` (official `generativelanguage.googleapis.com` host). Uses `X-goog-api-key` and `@tauri-apps/plugin-http` in the desktop app.
+- **Preflight:** `assertProfileHost` in `metisFetch.ts` ensures requests stay on the profile’s resolved hostname (blocks stray redirects).
 
 ### Dev browser
 
-`npm run vite:dev` (browser-only) still proxies a few preset hosts; custom URLs require `tauri dev` or the packaged app.
+`npm run vite:dev` (browser-only) proxies preset hosts via `metisFetch.ts`; custom URLs require `tauri dev` or the packaged app.
 
 ## Personas
 
@@ -43,8 +55,8 @@ Custom personas are fully user-configurable. Personas can be individually enable
 
 `ModelPicker.tsx` is a combobox keyed by **profile id**:
 
-- Curated suggestions per preset (`curatedModelsForProfile` in `aiService.ts`); generic list for custom profiles
-- Refresh calls `fetchModelsForProfile` → OpenAI `models.list()` or Gemini native list
+- Curated suggestions per preset (`curatedModelsForProfile` in `llmService.ts`); generic list for custom profiles
+- Refresh calls `fetchModelsForProfile` → provider list API (Google native or OpenAI-compat `/models`)
 - Free-text input always available
 
 ## Context Builder
@@ -73,11 +85,11 @@ When a request is submitted and the LLM has not yet returned its first token, a 
 - **Persona:** `persona-handwriting-ocr` (**Handwriting OCR**) — uses a **vision-capable** model on the persona’s provider profile.
 - **Flow:** Drop images (png, jpg, webp, …) into `handwritten/` → Command Center → select Handwriting OCR → **Transcribe new** (images without a matching `.md`) or **Re-transcribe all**. Confirms before writing; max 25 images per run.
 - **Output:** `handwritten/scan.jpg` → `handwritten/scan.md` with frontmatter (`source_image`, `transcribed_at`, `type: handwriting`), image embed, and `## Transcription` body.
-- **Code:** `src/services/ocrService.ts`, `src/utils/handwriting.ts`, Tauri `read_vault_image_base64`, Gemini `geminiNativeTranscribeImage` for native Google profiles.
+- **Code:** `src/services/ocrService.ts`, `src/utils/handwriting.ts`, Tauri `read_vault_image_base64`, vision via `llmService.generateVisionCompletion`.
 
 ## Agent File Tools
 
-Tool definitions live in `aiService.ts` (`AGENT_FILE_TOOLS`). For folder/vault scopes the model may call:
+Tool definitions live in `llmService.ts` (`agentFileTools`). For folder/vault scopes the model may call:
 
 | Tool | Behaviour |
 |------|-----------|

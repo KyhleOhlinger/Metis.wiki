@@ -8,7 +8,7 @@ How to extend Metis safely — providers, personas, IPC, editor plugins, and vau
 2. Optional: add a shipped preset in `src/utils/providerProfiles.ts`.
 3. Packaged builds allow `https://**` and localhost in capabilities/CSP; `assertProfileHost` blocks cross-host redirects.
 4. Add model context hints in `contextBuilder.ts` (`MODEL_CONTEXT_TOKENS` / `inferContextTokens`) for novel model ids.
-5. Personas bind via `providerProfileId`; `aiService.ts` routes OpenAI-compatible vs Gemini native from the profile URL.
+5. Personas bind via `providerProfileId`; `llmService.ts` routes via `providerRegistry.ts` (`@ai-sdk/*` or openai-compatible URL).
 
 → [AI Subsystem](AI-Subsystem), [Settings and Preferences](Settings-And-Preferences)
 
@@ -30,7 +30,7 @@ How to extend Metis safely — providers, personas, IPC, editor plugins, and vau
 
 ## Adding agent file tools
 
-1. Add tool definition to `AGENT_FILE_TOOLS` in `src/services/aiService.ts`.
+1. Add tool definition to `agentFileTools` in `src/services/llmService.ts`.
 2. Handle `toolCall.name` in `useAgentRun.ts` (or `AITab.tsx` `onDone` path).
 
 ## Adding CodeMirror extensions

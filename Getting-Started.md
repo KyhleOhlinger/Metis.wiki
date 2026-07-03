@@ -46,7 +46,7 @@ This runs `tauri build`, which type-checks TypeScript (`tsc`) and produces a nat
 | `src/planner/` | Planner persistence (`plannerStorage.ts`, `plannerFieldHeights.ts`) |
 | `src/constants/` | Shared constants (`vaultSpaces.ts` pinned spaces) |
 | `src/store/` | Zustand state stores (`useStore`, `usePersonaStore`) |
-| `src/services/` | AI service layer (`aiService`, `contextBuilder`, `geminiNative`) |
+| `src/services/` | AI service layer (`llmService`, `providerRegistry`, `contextBuilder`) |
 | `src/types/` | TypeScript type definitions (`Persona`, `Settings`, `QuickAction`, etc.) |
 | `src/utils/` | Shared helpers (`paths`, `markdownHtml`, `vaultNavigation`, `stickyNotes`, `vaultImages`, …) |
 | `src/hooks/` | React hooks (native menu event bridge) |
