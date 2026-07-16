@@ -102,3 +102,21 @@ Tool definitions live in `llmService.ts` (`agentFileTools`). For folder/vault sc
 Append/prepend/insert send **only the new chunk** — the frontend merges with existing content. Writes go through `agent_write_note` (vault boundary on Rust side). Only scoped context is sent to the cloud; the full vault is never uploaded in one payload.
 
 → [Extension Guide](Extension-Guide#adding-agent-file-tools)
+
+## Agent Run Log
+
+Persistent audit log of AI agent runs — separate from the in-memory Command Center **History** accordion (session replay).
+
+| Field | Source |
+|-------|--------|
+| Runtime | `llmService` duration (`startedAt` / `endedAt`) |
+| Tokens | Vercel AI SDK `usage` (prompt / completion / total) |
+| Est. cost | `modelPricing.ts` static per-1M-token rates |
+| Agent type | `generic`, `librarian`, `task-scan`, `task-sync`, `handwriting-ocr`, … |
+| Persona / model / provider | Run snapshot at completion |
+| Scope / file | `ExecutionScope` + active file path |
+
+- **Storage:** `agent-run-log.json` in app data (Rust `load_agent_run_log` / `append_agent_run_log` / `clear_agent_run_log`) — max 1000 entries.
+- **UI:** Main view page (`editorTab: agent-history`) — same pattern as Planner; open via **Run log ↗** in the AI tab header or History section.
+- **Code:** `src/services/agentRunLogService.ts`, `src/components/agentHistory/AgentRunHistoryPage.tsx`, instrumentation in `useAgentRun.ts` and `useSystemPersonaRuns.ts`.
+- **Privacy:** Respects `settings.storeAiHistory` — when off, new runs are not appended to the log.

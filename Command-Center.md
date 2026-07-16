@@ -19,6 +19,7 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 ### Info
 
 - Vault path, note counts, save status
+- **Export** — Jekyll blog status + link to Settings → Export
 - Planner storage path (`get_planner_storage_dir`) — planner data is **not** in the vault
 - No settings link (use **Settings…** ⌘, for app preferences)
 
@@ -31,8 +32,9 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 - Scope picker: current file, specific file, folder, full vault
 - Streaming responses, agent file tools (write/append/create with review step)
 - Egress transparency banner before large-scope runs
+- **Run log ↗** — opens the persistent Agent Run Log in the main editor view (runtime, tokens, est. cost, persona, model, scope)
 
-Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`.
+Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`. Full log UI: `src/components/agentHistory/AgentRunHistoryPage.tsx`.
 
 ### ⚙ (Settings)
 

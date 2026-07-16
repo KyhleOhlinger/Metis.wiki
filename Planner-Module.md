@@ -224,8 +224,11 @@ Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` 
 
 ## External links
 
-- `http://` and `https://` links in planner CodeMirror cells open in the **OS default browser** via Rust `open_url` when **Cmd/Ctrl+click**ed — same edit/follow model as the note editor Source mode (`plannerLinkClickHandler`).
-- Plain click places the caret for editing; links do **not** navigate the Metis webview.
+- External URLs in planner cells open in the **OS default browser** via Rust `open_url`.
+- **Preview mode** (idle rendered markdown): plain click on any external link opens the browser — handled by `bindPreviewAnchorHandlers` in `previewLinkHandlers.ts` (shared with Visual preview).
+- **Edit mode** (CodeMirror): **Cmd/Ctrl+click** opens external links in the browser (`plannerLinkClickHandler`); plain click places the caret for editing.
+- Bare domains (`example.com`, `www.example.com/path`) are normalized to `https://` via `resolveExternalHref`.
+- In-app webview navigation to http(s) URLs is blocked by Tauri `on_navigation` (`allow_in_app_webview_navigation` in `shell.rs`) as a defense-in-depth guard.
 
 ## Monthly Review Layout
 

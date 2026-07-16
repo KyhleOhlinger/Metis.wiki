@@ -6,7 +6,7 @@
 |---------|-----------------|
 | **Modes** | **Source** — edit raw markdown. **Visual** — rendered preview; switch from the editor header. |
 | **Code blocks** | Fenced blocks with a language tag (e.g. ` ```python `) get syntax highlighting in **Visual** via highlight.js (`markedHighlight.ts`), matching Source colours. |
-| **Links** | `[label](url)` and `[[wikilink]]` — **plain click** opens in Source for editing (Visual) or places the caret (Source); **Cmd/Ctrl+click** follows/opens. |
+| **Links** | `[label](url)` and `[[wikilink]]` — **external URLs** open in the OS browser (Visual/Planner preview: plain click; Source/Planner edit: **Cmd/Ctrl+click**). **Internal** links: plain click jumps to Source (Visual) or places the caret (Source); **Cmd/Ctrl+click** follows/opens. |
 | **Stickies** | `:::sticky {float width color}` … `:::` — toolbar colour dropdown, `/Sticky Note`, or `/Sticky + Wrap`. Defaults: **Settings → Sticky notes**. |
 | **Wrap zone** | Optional `:::stickywrap` … `:::` immediately after a sticky — only that block flows beside the card in Visual/Source preview. Content below stays full width. |
 | **Spellcheck** | Toolbar toggle or **Settings → Editor**; dictionary `en_US` / `en_GB`. |
@@ -25,7 +25,8 @@ Cross-cutting helpers live under `src/utils/`:
 | `markdownHtml.ts` | marked + DOMPurify pipeline, heading slugs, preview scroll helpers |
 | `previewSourceOffsets.ts` | Task/link source offsets for Visual preview click → Source navigation |
 | `markedHighlight.ts` | marked renderer hook + highlight.js for Visual/planner fenced code |
-| `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal menu label |
+| `vaultNavigation.ts` | Wikilink resolution, vault href following, `resolveExternalHref`, `open_url` IPC |
+| `previewLinkHandlers.ts` | Shared capture-phase anchor handlers for Visual + Planner markdown previews |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
 | `resolveWikilinkAsset.ts` | Obsidian-style `![[asset]]` path lookup |
 | `noteImages.ts` | Collect image paths from note markdown |
@@ -89,7 +90,7 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 ## Source Mode vs. Visual Mode
 
 - **Source mode** — CodeMirror is visible; `Toolbar` and `SelectionToolbar` are active; `makeInlinePreviewExtension` renders `<img>` elements as block widgets below image markdown lines.
-- **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and external URLs.
+- **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on **external** links opens the OS browser; plain click on internal links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and vault paths.
 
 ## List Indent/Outdent Behavior
 
@@ -203,6 +204,28 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 - Pipeline: `buildNotePreviewHtml` → inline vault images → DOM mount with `data-color-scheme` + editor bg preset → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes`.
 - Matches Visual appearance: uses loaded `index.css` `.preview-prose` rules and the active **Background** preset from the editor toolbar / Settings.
 - Unsaved edits in the active note are included when exporting that note or the full vault.
+
+### Jekyll export (Chirpy)
+
+- Sidebar: **Convert to Jekyll…** on markdown notes (next to **Export PDF…**).
+- Deterministic converter (`src/utils/jekyllConverter.ts`) — no LLM on the body:
+  - Replaces Metis frontmatter with Chirpy YAML (`title`, `author`, `date`, `categories`, `description`, optional `image`)
+  - Maps `tags:` → `categories:`
+  - Rewrites `[[wikilinks]]` to `https://…/posts/slug/` using `jekyllSiteUrl` + note index
+  - Rewrites `![[image]]` and vault-relative `![](…)` to `/assets/img/<subfolder>/…`
+  - Strips `:::sticky` / `:::stickywrap` fences (keeps inner content)
+- Preview modal (`ConvertToJekyllModal.tsx`) — edit title, slug, date, categories; pick blog repo; preview output.
+- Export (`jekyllExportService.ts`) — `copy_files_to_folder` for images, `write_export_bytes` for `_posts/YYYY-MM-DD-slug.markdown`.
+- Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,).
+
+### UI feedback & navigation
+
+- **Toasts** — success/error/info banners (bottom-right) replace native `alert()` for sidebar actions.
+- **Confirm dialogs** — in-app modals for delete, unsaved switch, AI egress confirm.
+- **Editor header** — save state indicator.
+- **Backlinks** — MetadataPanel shows notes that link to the open file (`backlinkIndex` from vault enrichment).
+- **Export hub** — unified modal for PDF scopes + Jekyll (sidebar **Export…**, palette `> export`).
+- **Command palette** — type `>` for actions (planner, run log, export, settings, vault search, source/visual).
 
 ## Adding New Extensions
 

@@ -62,7 +62,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 
 | Shortcut | Action |
 |----------|--------|
-| `Cmd+P` | Fuzzy note switcher (names + aliases, status filters) |
+| `Cmd+P` | Fuzzy note switcher (names + aliases, status filters); type `>` for commands |
 | `Cmd+Shift+F` | Vault-wide search panel |
 | `Cmd+F` / `Cmd+R` | In-editor find / replace |
 | Wikilinks | Click in Source or Visual |
@@ -80,6 +80,24 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 Uses the Visual preview pipeline (`buildNotePreviewHtml.ts`); multi-note exports combine chapters with page breaks. Images are inlined as data URLs for offline PDF rendering.
 
 → [Editor Extensions](Editor-Extensions#pdf-export)
+
+### Jekyll export (Chirpy)
+
+| Scope | How |
+|-------|-----|
+| **File** | Note context menu **Convert to Jekyll…** or **Export…** hub |
+
+Deterministic markdown converter writes Chirpy posts to `_posts/` and copies referenced images into `assets/img/`. Configure defaults in **Settings → Export** (⌘,).
+
+→ [Editor Extensions](Editor-Extensions#jekyll-export-chirpy)
+
+### Export hub
+
+| Scope | How |
+|-------|-----|
+| **PDF / Jekyll** | Sidebar **Export…** on notes, or command palette `> export` |
+
+→ [Editor Extensions](Editor-Extensions#ui-feedback--navigation)
 
 ## Native shell
 

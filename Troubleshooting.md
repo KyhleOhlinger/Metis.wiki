@@ -8,10 +8,11 @@ Symptoms:
 
 Checks:
 
-1. URL must start with `http://` or `https://` (bare `www.` may not work).
-2. Visual preview: confirm href survives sanitization ([Editor Extensions](Editor-Extensions) — `markdownHtml.ts` allowlist).
-3. Packaged app: Rust `open_url` only allows `http://` and `https://` schemes.
-4. **Cmd/Ctrl+click** collapsed link tokens or wikilinks in Source to follow; plain click places the caret for editing.
+1. URL must start with `http://` or `https://`, or be a bare domain (`example.com`) — resolved via `resolveExternalHref`.
+2. Visual / Planner preview: plain click on external links opens the OS browser; internal links jump to Source (Visual) or follow vault paths.
+3. Visual preview: confirm href survives sanitization ([Editor Extensions](Editor-Extensions) — `markdownHtml.ts` allowlist).
+4. Packaged app: Rust `open_url` only allows `http://` and `https://` schemes.
+5. **Cmd/Ctrl+click** collapsed link tokens or wikilinks in Source to follow; plain click places the caret for editing.
 
 ## Wikilinks or vault paths fail
 

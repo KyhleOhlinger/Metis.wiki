@@ -12,15 +12,17 @@ See [Release Notes](Release-Notes) for full history.
 
 - **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
 
-- **Planner links** — `http(s)://` in planner cells open in the OS browser (not the Metis webview) → [Planner Module](Planner-Module#external-links)
+- **Planner links** — external URLs in planner cells (preview and Cmd/Ctrl+click in edit mode) open in the OS browser via `previewLinkHandlers.ts` + `open_url`; bare domains (`example.com`) supported via `resolveExternalHref` → [Planner Module](Planner-Module#external-links)
 - **Source caret** — collapsed links, wikilinks, and list prefixes use atomic arrow-key skips; plain click edits, Cmd/Ctrl+click follows → [Editor Extensions](Editor-Extensions)
 - **Visual preview** — task toggles, link edit/follow parity, find bar lifecycle → [Editor Extensions](Editor-Extensions)
 - **Toolbar calendar** — day / week / month → Planner views from note editor or planner toolbar → [Planner Module](Planner-Module#markdown-toolbar-in-planner)
 - **Settings modal (⌘,)** — all prefs; Command Center **⚙** = AI subset → [Settings and Preferences](Settings-And-Preferences)
 - **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
-- **Links** — `http(s)://` + wikilinks via `vaultNavigation.ts` → [Editor Extensions](Editor-Extensions)
+- **Links** — external URLs open in the OS browser via `vaultNavigation.ts` + `previewLinkHandlers.ts` (Visual, Planner preview, Source/Planner edit) → [Editor Extensions](Editor-Extensions)
 - **Visual code blocks** — fenced languages highlighted via `markedHighlight.ts` + highlight.js
 - **PDF export (Visual)** — File menu **Export PDF…** or sidebar context menu. Renders stickies, tables, code highlighting, and inlined vault images via `buildNotePreviewHtml` + `pdfExportService` → [Editor Extensions](Editor-Extensions#pdf-export)
+- **Jekyll export (Chirpy)** — Sidebar **Convert to Jekyll…** on notes. Deterministic converter + preview modal; writes `_posts/` and copies images to `assets/img/` → [Editor Extensions](Editor-Extensions#jekyll-export-chirpy)
+- **Agent Run Log** — persistent AI run history (runtime, tokens, est. cost, persona, model, scope) in main view; link from Command Center AI tab → [AI Subsystem](AI-Subsystem#agent-run-log)
 - **Command Center** — Info / AI ✦ / ⚙ → [Command Center](Command-Center)
 
 ---

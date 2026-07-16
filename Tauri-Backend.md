@@ -60,6 +60,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 - `suggest_spelling` — return up to 5 suggestions per misspelled word
 - `list_dictionaries` — list available bundled dictionary language codes
 - `open_url` — open `http://` or `https://` URL in OS default browser (scheme-validated)
+- `allow_in_app_webview_navigation` — Tauri `on_navigation` hook; blocks http(s) in-webview navigation and opens externally instead
 - `reveal_in_finder` — reveal item in Finder / Explorer / xdg-open (injection-safe)
 - `open_vault_window` — spawn a new Metis window pre-loaded with a vault via `?vault=` URL query param
 - `set_vault_watch` — start recursive FS watcher; emits `vault-changed` Tauri events
@@ -67,6 +68,8 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 
 ### Persistence
 `load_personas`, `save_personas`, `load_settings`, `save_settings` — read/write JSON files in the OS app-data directory
+
+`load_agent_run_log`, `append_agent_run_log`, `clear_agent_run_log` — persistent AI run history (`agent-run-log.json`, max 1000 entries)
 
 ## Tauri Events
 
