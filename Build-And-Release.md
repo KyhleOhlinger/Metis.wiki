@@ -28,19 +28,50 @@ You can exclude `specs/` and the separate **`Metis.wiki`** checkout and still bu
 
 ## Version bump locations
 
-When releasing a new version (e.g. v0.8.1):
+**Canonical source:** `package.json` `"version"`.
 
-| File | Field |
-|------|--------|
-| `package.json` | `"version"` |
-| `src-tauri/Cargo.toml` | `version` |
-| `src-tauri/tauri.conf.json` | `version` (if present) |
+Sync to all manifests:
+
+```bash
+npm run version:sync
+```
+
+Bump (updates `package.json`, syncs manifests, refreshes `package-lock.json`):
+
+```bash
+npm run version:bump:patch   # 0.9.0 → 0.9.1
+npm run version:bump:minor   # 0.9.0 → 0.10.0
+npm run version:bump:major   # 0.9.0 → 1.0.0
+```
+
+**Automatic bump** (recommended): `npm run version:auto` runs on:
+
+- `npm run build` (`prebuild`)
+- `npm run finalize` (agent session end)
+- **git pre-commit** (installs via `npm install` → `prepare`)
+
+It only bumps when the top `specs/CHANGELOG.md` heading is new vs `specs/.version-state.json`. Optional bump hint on the heading line:
+
+```markdown
+## [2026-07-20 17:00] minor
+```
+
+Defaults to **patch**. Skip once with `METIS_SKIP_VERSION_AUTO=1`.
+
+| File | Field | How updated |
+|------|--------|-------------|
+| `package.json` | `"version"` | Edit directly or via `version:bump:*` |
+| `src-tauri/Cargo.toml` | `version` | `npm run version:sync` |
+| `src-tauri/tauri.conf.json` | `version` | `npm run version:sync` |
+| `src-tauri/Cargo.lock` | `metis` package `version` | `npm run version:sync` |
+
+Do **not** hand-edit version strings in the Tauri/Rust files — change `package.json` and sync.
 
 Native About and Settings → About read `CARGO_PKG_VERSION` via `get_app_version`.
 
 ## Release Checklist
 
-1. Bump version in the files above.
+1. Bump version: `npm run version:bump:patch` (or `minor` / `major` as appropriate).
 2. Verify `specs/CHANGELOG.md` is updated in the app repo.
 3. Update **`Metis.wiki`**: [Release Notes](Release-Notes), [Home](Home) version line, relevant topic pages, and [Feature Inventory](Feature-Inventory) if user-visible capabilities changed.
 4. Validate provider connectivity and holiday import in packaged build.

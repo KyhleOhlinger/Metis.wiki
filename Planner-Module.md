@@ -2,20 +2,27 @@
 
 The Planner is a first-class workspace in Metis, opened from the dedicated button at the bottom of the left files sidebar. It does **not** require an open note.
 
-## Global scope (cross-vault)
+## Global scope (cross-vault) vs vault planner
 
-Planner data is **not stored in the vault**. It lives in the Tauri webview’s **`localStorage`** on the device, keyed by fixed string names (see [Persistence](#persistence-localstorage-keys)). That means:
+Planner data is stored as **versioned JSON files** on disk (not webview `localStorage`).
+
+| Mode | Source of truth | Vault backup |
+|------|----------------|--------------|
+| **Shared planner** | App data `planner/` (profile-wide) | One-way mirror → `<vault>/.metis/planner/` on each save (`mirror-state.json` marks read-only backup) |
+| **Vault planner** | `<vault>/.metis/planner/` only | Included in vault folder backups |
+
+New or converted Metis vaults prompt for planner mode on first Planner open (`VaultMeta.planner_setup_required`). Change mode or run manual copies in **Command Center → Info → Planner** or **Settings → Planner** (confirm before overwrite). Live sync status appears in the planner header and Info tab while saving or mirroring backups.
 
 | Behavior | Detail |
 |----------|--------|
-| **Same data in every vault** | Opening Vault A, then Vault B, then returning to Vault A shows the **same** planner entries, templates, goals, and tracker rows. |
-| **Not in `.md` files** | Daily logs, weekly reviews, monthly reviews, PTO, and holidays are **not** written to the vault unless you export or copy them manually. |
-| **Per device / profile** | Data is tied to the installed app instance and webview storage — not synced by Metis to cloud or across machines. |
-| **Independent of `CurrentVault`** | Rust vault-boundary commands never read or write planner keys; planner is entirely frontend-owned. |
+| **Shared mode** | Same planner in every vault that uses shared mode |
+| **Vault mode** | Independent per vault; does not alter shared unless user confirms **Vault → shared** |
+| **Auto-backup (shared)** | On save, vault open, and app close → mirrors only to vaults still in **shared** planner mode (registry pruned on each mirror) |
+| **Restore** | If shared is empty but vault mirror exists, Metis offers restore on vault open |
+| **Not in sidebar `.md` files** | Structured JSON under `.metis/planner/` (hidden from file tree) |
+| **Rust IPC** | `planner_load_file` / `planner_save_file` enforce vault boundary |
 
 By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** are vault-scoped markdown on disk. See [Data Model and Vault Contract](Data-Model-And-Vault) for the split between vault files and app-global state.
-
-Personas and AI settings follow the same **app-global** pattern (OS app-data JSON), so planner + personas persist across vault switches but remain separate from note files.
 
 ## Architecture
 
@@ -37,7 +44,7 @@ Personas and AI settings follow the same **app-global** pattern (OS app-data JSO
  PlannerResizableEditorShell (active cells)       (PTO & Events)
  PlannerCodeMirrorField  (Reviews tab)
         │                       │
-        └─ plannerStorage.ts ─ read/write localStorage (debounced) ─┘
+        └─ plannerStorage.ts ─ read/write disk JSON (debounced) via plannerPersistence.ts ─┘
 ```
 
 **Primary implementation files** (in the Metis app repo):
@@ -50,27 +57,30 @@ Personas and AI settings follow the same **app-global** pattern (OS app-data JSO
 | `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
 | `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts; optional `resizable` mode |
 | `src/components/planner/PlannerResizableEditorShell.tsx` | Drag handle + height persistence for active cells |
-| `src/components/planner/ReviewsPlannerGrid.tsx` | Performance-review cycle grid |
+| `src/components/planner/PlannerSyncIndicator.tsx` | Save/sync status label (planner header + Info tab) |
+| `src/components/commandCenter/info/PlannerInfoSection.tsx` | Command Center Info: mode dropdown, manual sync, status |
+| `src/components/settings/PlannerSettingsSection.tsx` | Settings: mode switch, manual copy/sync, mirror status |
 | `src/components/Editor.tsx` | Hosts planner when `editorTab === "planner"` |
 
 **Runtime flow:** React state in `DailyTaskGrid` hydrates via `plannerStorage.ts` on mount. User edits dispatch `setState` + debounced persistence. Active markdown cells (daily planned/did, weekly, monthly, templates, goals, reviews) can be **vertically resized**; heights persist in `metis_planner_field_heights_v1`. Tracker rows drive a **sync engine** that patches Daily Log cell status/banners by local calendar date (`YYYY-MM-DD` parsed as local midnight — no UTC drift).
 
-## Persistence (`localStorage` keys)
+## Persistence (JSON files)
 
-All keys are versioned (`_v1`) for forward-compatible migrations on load.
+Files live under the **active** planner directory (shared app data or `<vault>/.metis/planner/`). All filenames are versioned for forward-compatible migrations on load.
 
-| Key | Contents |
-|-----|----------|
-| `metis_daily_task_view_v1` | Main **manifest**: nested year → month → daily logs, weekly reviews, monthly review, plus top-level `tracker` |
-| `metis_daily_task_templates_v1` | Recurring plan templates (cadence, interval, recurrence day, content) |
-| `metis_planner_layout_templates_v1` | Editable block labels, weekly/monthly default copy, monthly prompt list |
-| `metis_planner_goals_v1` | Goals tab sections `{ id, title, content }[]` |
-| `metis_planner_reviews_v1` | Reviews tab `{ headers, rows }` performance-review grid |
-| `metis_planner_field_heights_v1` | Per-field pixel heights for resizable active planner editors |
+| File | Contents |
+|------|----------|
+| `manifest.json` | Main **manifest**: nested year → month → daily logs, weekly reviews, monthly review, plus top-level `tracker` |
+| `templates.json` | Recurring plan templates |
+| `layout-templates.json` | Editable block labels, weekly/monthly default copy, monthly prompt list |
+| `goals.json` | Goals tab sections |
+| `reviews.json` | Reviews tab grid |
+| `field-heights.json` | Per-field pixel heights for resizable editors |
+| `mirror-state.json` | (Shared mode only, in vault) Last backup sync metadata — not edited by the app UI |
 
-Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` is loaded.
+Legacy webview `localStorage` keys are migrated once into shared planner on first load.
 
-### Manifest shape (`metis_daily_task_view_v1`)
+### Manifest shape (`manifest.json`)
 
 ```json
 {
@@ -107,9 +117,9 @@ Legacy daily-only JSON is **migrated in-place** when `metis_daily_task_view_v1` 
 
 ### Backup and portability
 
-- Include webview/`localStorage` export in backup strategy if planner history matters.
-- Copying a vault folder **does not** copy planner data.
-- To “reset” planner for testing, clear the keys above in devtools or reinstall; vault notes are unaffected.
+- **Vault planner mode:** back up the vault folder — `.metis/planner/` is included.
+- **Shared mode:** profile data lives in app data; vault mirror under `.metis/planner/` is updated on save (backup copy, not source of truth).
+- Use **Settings → Planner** for explicit Shared ↔ Vault copies (with confirmation).
 
 ## Visual theming
 

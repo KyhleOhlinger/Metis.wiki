@@ -216,7 +216,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
   - Strips `:::sticky` / `:::stickywrap` fences (keeps inner content)
 - Preview modal (`ConvertToJekyllModal.tsx`) — edit title, slug, date, categories; pick blog repo; preview output.
 - Export (`jekyllExportService.ts`) — `copy_files_to_folder` for images, `write_export_bytes` for `_posts/YYYY-MM-DD-slug.markdown`.
-- Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,).
+- Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,). **No shipped defaults** — fields start empty until the user configures them.
 
 ### UI feedback & navigation
 

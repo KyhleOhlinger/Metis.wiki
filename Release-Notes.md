@@ -2,6 +2,17 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.9.0 (2026-07-20)
+
+- **AI (Vercel AI SDK):** `llmService.ts` + provider registry; presets for Anthropic, LiteLLM; agent run instrumentation
+- **Agent Run Log:** persistent history (runtime, tokens, est. cost, persona, model, scope) in main view
+- **Jekyll export (Chirpy):** sidebar **Convert to Jekyll…** with preview modal and asset copy
+- **PDF export:** File menu and sidebar context menus; multi-note merge via `pdf-lib`
+- **UI polish:** in-app toasts/confirms, save state in editor header, backlinks panel, export hub modal, command palette commands
+- **Toolbar:** calendar popover (day/week/month → planner views), calculator popover
+- **Editor:** Source/Visual caret and link parity; Visual task toggles; planner external links open in OS browser
+- **Versioning:** `npm run version:bump:*` + `version:sync` scripts; `package.json` is canonical
+
 ## v0.8.1 (2026-06-02)
 
 - **Settings modal:** **Settings…** (⌘,) — General, Editor, Sticky notes, Hotkeys, AI, Personas, About

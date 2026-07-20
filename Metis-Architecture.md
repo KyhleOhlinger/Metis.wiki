@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.8.1 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.9.0 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Planner reliability** — shared-mode mirror registry respects per-vault mode; serialized save/flush pipeline; mode switch via `switchPlannerVaultMode()` → [Planner Module](Planner-Module)
 - **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
 
 - **Planner links** — external URLs in planner cells (preview and Cmd/Ctrl+click in edit mode) open in the OS browser via `previewLinkHandlers.ts` + `open_url`; bare domains (`example.com`) supported via `resolveExternalHref` → [Planner Module](Planner-Module#external-links)
