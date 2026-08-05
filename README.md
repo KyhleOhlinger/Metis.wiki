@@ -32,4 +32,4 @@ Canonical **public** architecture and developer documentation for [Metis](https:
 - **Contributors / maintainers** — architecture, IPC, security, build
 - **Curious users** — [Glossary](Glossary), [Settings and Preferences](Settings-And-Preferences), [Editor Extensions](Editor-Extensions) (sticky syntax, links), in-app help
 
-Current application version: **v0.9.0** (see [Release Notes](Release-Notes)).
+Current application version: **v0.9.4** (see [Release Notes](Release-Notes)).

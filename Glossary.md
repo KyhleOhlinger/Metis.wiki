@@ -14,7 +14,7 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | **Command Center** | Right panel: **Info**, **AI ✦**, **⚙**. See [Command Center](Command-Center). |
 | **Persona** | AI assistant profile (system prompt, model, provider). System personas (Librarian, Task Manager, Handwriting OCR) ship with the app. |
 | **Provider profile** | AI API endpoint config (name, base URL, API key, model). Unlimited custom profiles; personas bind via `providerProfileId`. |
-| **Planner** | Task planner UI from the sidebar — data in webview **`localStorage`**, **not** vault files. Global across vaults on one install. |
+| **Planner** | Task planner UI from the sidebar — **JSON on disk** (shared app data or `<vault>/.metis/planner/`). Mode chosen per vault. |
 | **settings.json** | App preferences and API keys in the OS app-data directory (outside the vault). See [Settings and Preferences](Settings-And-Preferences). |
 | **personas.json** | Persona definitions in the same app-data directory as `settings.json`. |
 | **IPC** | Tauri `invoke` calls from the React frontend to Rust commands (`save_note`, `check_spelling`, …). |

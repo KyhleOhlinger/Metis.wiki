@@ -2,6 +2,17 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.9.4 (2026-08-05)
+
+- **Planner modularization:** `DailyTaskGrid` split into per-tab components (`PlannerDailyTab`, `PlannerWeeklyTab`, `PlannerMonthlyTab`, `PlannerTemplatesTab`, `PlannerGoalsTab`, `PlannerReviewsTab`, `PlannerTrackerTab`) and `usePlanTemplates` hook
+
+## v0.9.3 (2026-08-05)
+
+- **UX polish:** User-facing error toasts across vault, editor, search, menu, planner, and settings flows (`formatError` helper)
+- **Confirm dialogs:** All destructive actions use in-app `appConfirm` (no native `window.confirm`)
+- **Code health:** Split `editorPlugins` into focused modules; extracted `noteIndexUtils`, `holidayImport`, `PlannerTrackerTab`
+- **Wiki:** Full sync for planner JSON persistence and v0.9.3 version references
+
 ## v0.9.0 (2026-07-20)
 
 - **AI (Vercel AI SDK):** `llmService.ts` + provider registry; presets for Anthropic, LiteLLM; agent run instrumentation

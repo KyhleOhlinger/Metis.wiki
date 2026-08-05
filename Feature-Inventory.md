@@ -51,7 +51,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Capability | Detail |
 |------------|--------|
 | Tabs | Daily Log, Weekly/Monthly Review, Reviews, Goals, Templates, PTO & Events |
-| Persistence | App-global `localStorage` (not vault files) |
+| Persistence | Versioned JSON on disk — **Shared** (app data) or **Vault** (`.metis/planner/` per vault); see [Planner Module](Planner-Module) |
 | Templates | Cadence-based plan seeding, layout templates |
 | Tracker | Holidays import, PTO, conferences, office trips |
 | Shared toolbar | Same markdown toolbar as note editor |

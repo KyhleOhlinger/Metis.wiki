@@ -91,7 +91,7 @@ Checks:
 1. Use the sidebar Planner button (bottom of left panel).
 2. Confirm store/editor state is not blocked by stale overlays.
 3. Verify color picker is closed when switching modes/files (latest behavior should auto-close).
-4. Planner data is global `localStorage` — not per-vault. See [Planner Module](Planner-Module).
+4. Planner data is stored as JSON on disk (shared app data or per-vault `.metis/planner/`). See [Planner Module](Planner-Module).
 
 ## Duplicate Holiday Entries
 

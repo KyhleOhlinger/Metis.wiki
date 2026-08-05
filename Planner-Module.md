@@ -32,27 +32,49 @@ By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** a
 └───────────────────────────────┬─────────────────────────────────┘
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│  Editor.tsx (planner branch)  →  DailyTaskGrid.tsx               │
-│    • Tab bar: Daily / Weekly / Monthly / Reviews / Goals / …     │
-│    • Shared Toolbar → last-focused PlannerCodeMirrorField        │
-│    • plannerScrollRef — scroll region for grid content           │
+│  Editor.tsx (planner branch)  →  DailyTaskGrid.tsx (orchestrator) │
+│    • Tab bar + date nav + shared Toolbar                         │
+│    • plannerScrollRef — scroll region for tab content            │
 └───────────────────────────────┬─────────────────────────────────┘
                                 ▼
-        ┌───────────────────────┼───────────────────────┐
-        ▼                       ▼                       ▼
- PlannerMarkdownCell    ReviewsPlannerGrid      Tracker tables
- PlannerResizableEditorShell (active cells)       (PTO & Events)
- PlannerCodeMirrorField  (Reviews tab)
+   PlannerDailyTab   PlannerWeeklyTab   PlannerMonthlyTab
+   PlannerReviewsTab PlannerGoalsTab    PlannerTemplatesTab
+   PlannerTrackerTab (PTO & Events)
         │                       │
-        └─ plannerStorage.ts ─ read/write disk JSON (debounced) via plannerPersistence.ts ─┘
+        └─ plannerStorage (barrel modules) + usePlanner* hooks ─ debounced disk via plannerPersistence.ts ─┘
 ```
 
 **Primary implementation files** (in the Metis app repo):
 
 | File | Role |
 |------|------|
-| `src/components/DailyTaskGrid.tsx` | Planner UI host: tabs, tracker sync engine, holiday import |
-| `src/planner/plannerStorage.ts` | Types, manifest load/save/migration, template helpers |
+| `src/components/DailyTaskGrid.tsx` | Planner orchestrator (~260 lines): wires hooks, chrome, tab panels |
+| `src/components/planner/PlannerChrome.tsx` | Tab bar + date navigation shell |
+| `src/components/planner/PlannerTabBar.tsx` | Tab buttons |
+| `src/components/planner/PlannerDateNav.tsx` | Month/week navigation controls |
+| `src/components/planner/PlannerDailyTab.tsx` | Daily Log grid (4-week view, cell expand/focus) |
+| `src/components/planner/PlannerWeeklyTab.tsx` | Weekly review rows for the visible month |
+| `src/components/planner/PlannerMonthlyTab.tsx` | Monthly review + achievements grid |
+| `src/components/planner/PlannerTemplatesTab.tsx` | Cadence templates + layout block labels |
+| `src/components/planner/PlannerGoalsTab.tsx` | Goal sections editor |
+| `src/components/planner/PlannerReviewsTab.tsx` | Performance reviews grid wrapper |
+| `src/components/planner/PlannerTrackerTab.tsx` | PTO & Events tracker tab UI and holiday import controls |
+| `src/planner/usePlanTemplates.ts` | Plan-template state, persistence, and manifest auto-fill effects |
+| `src/planner/usePlannerBootstrap.ts` | Vault open, mode switch, restore modal, initial hydrate |
+| `src/planner/usePlannerManifest.ts` | Manifest state, debounced save, month navigation data |
+| `src/planner/usePlannerTracker.ts` | Tracker rows + daily-log sync engine |
+| `src/planner/usePlannerGoals.ts` | Goals tab state + persistence |
+| `src/planner/usePlannerReviews.ts` | Reviews tab state + persistence |
+| `src/planner/useDailyGridLayout.ts` | Field heights + resizable cell layout |
+| `src/planner/usePlannerNavigation.ts` | Cross-tab date/target navigation from store |
+| `src/planner/holidayImport.ts` | Public holiday fetch + merge into tracker |
+| `src/planner/plannerStorage.ts` | Barrel re-export for planner types, manifest IO, templates, tracker sync |
+| `src/planner/plannerTypes.ts` | Shared planner TypeScript types |
+| `src/planner/plannerManifestIO.ts` | Load/save JSON files via Tauri IPC |
+| `src/planner/plannerManifestOps.ts` | Manifest mutations, migrations, month helpers |
+| `src/planner/plannerTemplatesEngine.ts` | Template apply + layout block helpers |
+| `src/planner/plannerTrackerSync.ts` | Tracker → daily cell banner/status sync |
+| `src/planner/plannerGoalsReviews.ts` | Goals/reviews load-save helpers |
 | `src/planner/plannerFieldHeights.ts` | Per-field resize heights (`metis_planner_field_heights_v1`) |
 | `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
 | `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts; optional `resizable` mode |
@@ -154,13 +176,13 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ## Reviews
 
-- Storage key: `metis_planner_reviews_v1` (JSON object in `localStorage`): `headers` (five strings) and `rows` (array of `{ id, cycleLabel, managerStrengths, managerOpportunity, personalStrengths, personalOpportunity }`).
+- Persisted in `reviews.json` under the active planner directory (`headers`: five strings; `rows`: review cycle + four markdown areas + actions column).
 - **Grid model:** Six columns so each **header row** and **data row** has six cells (avoids placement bugs): five titled columns (review cycle + four markdown areas) plus an actions column. Column template matches Daily Log’s non-expanded spacing: **`110px`**, then **`repeat(4, minmax(210px, 1fr))`**, then a narrow **Remove** column (`ReviewsPlannerGrid.tsx`).
 - First column: purple day-strip–style block with centered **white** textarea for `cycleLabel` (plain text). Columns 2–5: `PlannerCodeMirrorField` in work-style cards; `fontSizePx` 10.
 
 ## Goals
 
-- Storage key: `metis_planner_goals_v1` (JSON array in `localStorage`).
+- Persisted in `goals.json` (array of sections with `id`, `title`, `content`).
 - Default sections on first load: **Business related** and **Self-Improvement** (empty bodies).
 - Users may add/remove sections arbitrarily; each section has an editable title and a markdown editor (`PlannerCodeMirrorField`).
 - Clearing all sections persists an empty array; the next launch with **no** saved key still seeds the two defaults (fresh profile).

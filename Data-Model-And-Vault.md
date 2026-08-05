@@ -38,20 +38,23 @@ Common indexed keys:
 
 ## Planner Persistence Contract
 
-Planner data is **app-global** (cross-vault): it is stored in the Tauri webview’s **`localStorage`**, not in vault markdown files. Switching vaults or opening a second vault window on the same machine shows the **same** planner state.
+Planner data is stored as **versioned JSON on disk**, not in vault markdown files. Choose **Shared** (app data, same across vaults using shared mode) or **Vault** (`.metis/planner/` inside the vault). See [Planner Module](Planner-Module).
 
-| Key | Purpose |
+| File (under active planner dir) | Purpose |
 |-----|---------|
-| `metis_daily_task_view_v1` | Manifest: daily logs, weekly reviews, monthly review, tracker (`DailyTaskGrid.tsx`) |
-| `metis_daily_task_templates_v1` | Recurring plan templates |
-| `metis_planner_layout_templates_v1` | Editable block labels and default review copy |
-| `metis_planner_goals_v1` | Goals tab sections |
-| `metis_planner_reviews_v1` | Performance Reviews grid |
+| `manifest.json` | Daily logs, weekly/monthly reviews, tracker |
+| `templates.json` | Recurring plan templates |
+| `layout-templates.json` | Block labels and default review copy |
+| `goals.json` | Goals tab sections |
+| `reviews.json` | Performance Reviews grid |
+| `field-heights.json` | Resizable editor heights |
+| `mirror-state.json` | Vault backup metadata (shared mode only) |
 
 Important:
 
-- Planner state does **not** travel with vault backups unless you separately export webview storage.
-- Historical entries are preserved when template structure changes; new template rules apply from the current date onward.
+- **Vault planner** mode travels with vault folder backups.
+- **Shared planner** mirrors to `<vault>/.metis/planner/` on save for registered vaults still in shared mode.
+- Legacy webview `localStorage` keys migrate once into shared planner on first load.
 - Full planner architecture: **[Planner Module](Planner-Module)**.
 
 ## App-Global vs Vault-Scoped Data
@@ -60,7 +63,8 @@ Important:
 |------|---------|------------------|
 | Notes (`.md`), assets, canvases | Vault folder on disk | Yes |
 | Task Manager `summaries/todo.md` | Vault folder | Yes |
-| Planner manifest, templates, goals, reviews | `localStorage` | **No — global** |
+| Planner JSON (shared mode) | OS app-data `planner/` | **No — profile-wide** |
+| Planner JSON (vault mode) | `<vault>/.metis/planner/` | **Yes** |
 | Personas, AI settings, API keys | OS app-data directory | **No — global** |
 | Last opened vault path | `localStorage` (`metis_last_vault_path`) | Hint only; each window has its own `CurrentVault` |
 

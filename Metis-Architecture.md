@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.9.0 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.9.5 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Code modularization** — planner storage/hooks/chrome, sidebar, settings sections, store vault slices, toolbar dropdowns; Rust `planner/` module → [Planner Module](Planner-Module), [Architecture Overview](Architecture-Overview)
 - **Planner reliability** — shared-mode mirror registry respects per-vault mode; serialized save/flush pipeline; mode switch via `switchPlannerVaultMode()` → [Planner Module](Planner-Module)
 - **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
 
@@ -39,7 +40,7 @@ See [Release Notes](Release-Notes) for full history.
 | Editor, stickies, links, spellcheck | [Editor Extensions](Editor-Extensions) |
 | What Metis can do (feature list) | [Feature Inventory](Feature-Inventory) |
 | AI providers, personas, tools | [AI Subsystem](AI-Subsystem) |
-| Planner tabs & `localStorage` | [Planner Module](Planner-Module) |
+| Planner tabs & JSON persistence | [Planner Module](Planner-Module) |
 | Vault files vs app-global data | [Data Model and Vault Contract](Data-Model-And-Vault) |
 | `noteIndex` & frontmatter | [Metadata and Note Index](Metadata-And-Note-Index) |
 | Lifecycles (vault, save, AI run) | [Runtime Model](Runtime-Model) |
@@ -87,14 +88,14 @@ Settings modal **(⌘,)** is a global overlay — not drawn in the diagram above
 | Desktop | Tauri v2 (Rust) |
 | Preview | `marked` + DOMPurify |
 | Search | Fuse.js (palette), Rust `search_vault` (vault-wide) |
-| AI | OpenAI-compatible SDK + optional Gemini native REST |
+| AI | Vercel AI SDK (`llmService.ts`, `providerRegistry.ts`) |
 
 ---
 
 ## Core design principles
 
 1. **Vault-local notes** — all user content in a folder they control (`.md`, assets, `.metis/vault.json`).
-2. **App-global preferences** — `settings.json`, `personas.json`, planner `localStorage` live outside the vault (shared across vaults on one install).
+2. **App-global preferences** — `settings.json`, `personas.json`, and **shared** planner JSON (app data) live outside the vault. **Vault planner** mode stores JSON under `<vault>/.metis/planner/`.
 3. **Fail-closed filesystem** — Rust commands enforce vault boundary via per-window `CurrentVault` + canonical paths ([Security Model](Security-Model)).
 4. **Minimal AI egress** — only scoped note content is sent; tiered context (Direct → TF-IDF → Scout) limits folder/vault runs ([AI Subsystem](AI-Subsystem)).
 5. **Topic pages over monoliths** — this file links outward; implementation detail stays in focused wiki pages.
@@ -107,9 +108,10 @@ Settings modal **(⌘,)** is a global overlay — not drawn in the diagram above
 Metis/
 ├── src/
 │   ├── components/     Editor, Sidebar, commandCenter/, settings/, planner/, …
-│   ├── planner/        plannerStorage.ts, plannerFieldHeights.ts
+│   ├── components/editor/extensions/  editorPluginsCore, wikilinkPlugins, inlinePreviewPlugin, …
+│   ├── planner/        plannerStorage (barrel), plannerPersistence, hooks (usePlanner*), holidayImport
 │   ├── services/       llmService, providerRegistry, metisFetch, contextBuilder, ocrService
-│   ├── store/          useStore, usePersonaStore
+│   ├── store/          useStore, vaultTypes, vaultSync, noteIndexUtils, usePersonaStore
 │   ├── systemPersonas/ registry, SystemPersonaPanels
 │   ├── types/          persona.ts (Persona, Settings)
 │   └── utils/          paths, markdownHtml, vaultNavigation, stickyNotes, …

@@ -59,6 +59,6 @@ Wiki documentation lives in the separate **`Metis.wiki`** Git repository (GitHub
 ## Next steps
 
 - [Architecture Overview](Architecture-Overview) — three-pane layout and key components
-- [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences) — v0.9.0 UX
+- [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences) — current UX
 - [Glossary](Glossary) — vault, persona, sticky, planner terms
 - [Contributing](Contributing) — docs sync and PR expectations

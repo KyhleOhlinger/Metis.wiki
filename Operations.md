@@ -14,9 +14,9 @@
 
 ## Backup Guidance
 
-- Back up vault folders (`.md`, assets, `.metis/` marker) using normal filesystem backups.
-- Back up OS app-data if you need personas/settings portability.
-- Planner local-storage data is **global across vaults** on the same app install; include webview storage export in backup strategy if needed (see [Planner Module](Planner-Module)).
+- Back up vault folders (`.md`, assets, `.metis/` including `planner/` when using vault mode).
+- Back up OS app-data if you need personas/settings portability (`settings.json`, shared planner JSON under app data).
+- For **shared planner** mode, vault `.metis/planner/` mirrors are updated on save — include vault folders in backups for redundancy.
 
 ## Network Operations
 

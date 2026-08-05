@@ -72,8 +72,8 @@ Folder/vault scopes: `estimateContextEgress` + confirm before run. See [AI Subsy
 
 ## Planner Runtime Notes
 
-- Planner data is **global across vaults** — persisted in webview `localStorage` keys (see [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault)).
-- `DailyTaskGrid.tsx` hydrates React state on mount; `planner/plannerStorage.ts` owns manifest types and `localStorage` read/write helpers; debounced saves persist planner data.
+- Planner data is **JSON on disk** — **Shared** (app data) or **Vault** (`.metis/planner/`). See [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault).
+- `DailyTaskGrid.tsx` hydrates React state on mount; `planner/plannerStorage.ts` + `planner/plannerPersistence.ts` own types, debounced disk saves, and mode switching.
 - Tracker sync applies date-based overrides/banners in Daily Log views (tracker is source-of-truth for tracked dates).
 - Country/region holiday imports call `date.nager.at` and merge by date (requires CSP/capability allowlist).
 - Planner does not invoke vault-bound Rust commands for its core read/write path.

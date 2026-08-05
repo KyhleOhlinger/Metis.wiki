@@ -23,7 +23,7 @@ Related pages:
 - **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel, in-editor find/replace.
 - **Theme picker** — header color selector now stays interactive across Planner/source transitions and closes on tab/file switch to prevent stale overlay blocking.
 - **Command Center** — **Info** (vault/planner stats), **AI ✦** (personas, scope, streaming, agent tools), **⚙** (AI-focused settings subset). App-wide **Settings…** (⌘,) opens `SettingsModal` separately — see [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences).
-- **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **global** (`localStorage`, cross-vault); see [Planner Module](Planner-Module).
+- **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **JSON on disk** (shared app data or per-vault `.metis/planner/`); see [Planner Module](Planner-Module).
 
 ## State Management
 
@@ -44,8 +44,9 @@ Two Zustand stores:
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
 | `commandCenter/` | Right panel shell + Info / AI / ⚙ tabs (`useAgentRun`, `useSystemPersonaRuns`) |
 | `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, Editor, Sticky, Hotkeys, AI, Personas, About |
-| `DailyTaskGrid.tsx` | Planner UI host (tabs, tracker sync); persistence in `planner/plannerStorage.ts` |
-| `planner/plannerStorage.ts` | Planner types, `localStorage` manifest, migration helpers |
+| `DailyTaskGrid.tsx` | Planner orchestrator; tab UIs in `components/planner/Planner*Tab.tsx`; persistence via `planner/plannerPersistence.ts` |
+| `planner/plannerStorage.ts` | Planner types, manifest helpers, template engine |
+| `planner/plannerPersistence.ts` | Disk I/O, shared/vault mode, mirror sync |
 | `PersonaCreator.tsx` | Modal for creating/editing personas |
 | `ModelPicker.tsx` | Combobox for selecting AI models (curated suggestions + free-text) |
 | `QuickActionsSettings.tsx` | Drag-to-reorder, edit, and create selection toolbar actions |
