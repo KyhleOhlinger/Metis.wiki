@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.9.5 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.9.10 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,8 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Editor / Sidebar modularization** — `useCodeMirrorEditor`, `EditorHeaderBar`, `EditorMainContent`; `useSidebarDragDrop`, `SidebarFileTreePanel` → [Architecture Overview](Architecture-Overview), [Editor Extensions](Editor-Extensions)
+- **Product / UX polish** — planner sync/setup/restore feedback, export toasts and image warnings, AI run log and egress transparency, vault onboarding CTAs, search replace confirm → [Command Center](Command-Center), [Planner Module](Planner-Module)
 - **Code modularization** — planner storage/hooks/chrome, sidebar, settings sections, store vault slices, toolbar dropdowns; Rust `planner/` module → [Planner Module](Planner-Module), [Architecture Overview](Architecture-Overview)
 - **Planner reliability** — shared-mode mirror registry respects per-vault mode; serialized save/flush pipeline; mode switch via `switchPlannerVaultMode()` → [Planner Module](Planner-Module)
 - **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
@@ -111,11 +113,15 @@ Metis/
 │   ├── components/editor/extensions/  editorPluginsCore, wikilinkPlugins, inlinePreviewPlugin, …
 │   ├── planner/        plannerStorage (barrel), plannerPersistence, hooks (usePlanner*), holidayImport
 │   ├── services/       llmService, providerRegistry, metisFetch, contextBuilder, ocrService
-│   ├── store/          useStore, vaultTypes, vaultSync, noteIndexUtils, usePersonaStore
+│   ├── components/commandCenter/ai/  AITab + subcomponents, useAgentRun hooks
+│   ├── components/toolbar/           toolbarBlockFormat, toolbarListFormat, dropdowns
+│   ├── components/editor/            EditorHeaderBar, EditorMainContent, EditorEmptyState, editorKeymaps
+│   ├── hooks/          useCodeMirrorEditor, useEditorPaneMode, useSidebarDragDrop, useDebouncedSave
+│   ├── components/sidebar/           SidebarFileTreePanel, SidebarExpandedHeader, FileTreeNode
+│   ├── store/          useStore, metisState, create*Slice, vaultTypes, vaultSync
 │   ├── systemPersonas/ registry, SystemPersonaPanels
-│   ├── types/          persona.ts (Persona, Settings)
-│   └── utils/          paths, markdownHtml, vaultNavigation, stickyNotes, …
-├── src-tauri/src/      lib.rs + vault_fs/, settings, search, spellcheck, …
+│   └── utils/          paths, markdownHtml, vaultNavigation, clipboard, formatError, …
+├── src-tauri/src/      lib.rs + vault_fs/commands/, planner/, settings, search, …
 ├── public/             help.html
 └── specs/              CHANGELOG (app repo)
 

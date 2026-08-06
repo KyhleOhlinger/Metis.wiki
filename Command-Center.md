@@ -31,7 +31,10 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 - **Custom personas:** user-defined prompts and models
 - Scope picker: current file, specific file, folder, full vault
 - Streaming responses, agent file tools (write/append/create with review step)
-- Egress transparency banner before large-scope runs
+- Egress transparency banner for folder, vault, current file, and specific file scopes
+- Pending file-change cards with apply confirm and success toast
+- Agent run log with loading state, filter-aware empty state, clear-log toasts
+- Drag file/folder onto persona chip → scope toast (“press ⌘↵ to run”)
 - **Run log ↗** — opens the persistent Agent Run Log in the main editor view (runtime, tokens, est. cost, persona, model, scope)
 
 Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`. Full log UI: `src/components/agentHistory/AgentRunHistoryPage.tsx`.

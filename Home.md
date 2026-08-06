@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.9.4 — see [Release Notes](Release-Notes).
+**Current version:** v0.9.10 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
@@ -71,32 +71,41 @@ Planner, personas, and AI settings are **app-global** (not vault files). See [Pl
 Metis/
 ├── src/                              # React/TypeScript frontend
 │   ├── components/
-│   │   ├── Editor.tsx                # CodeMirror host, header bar, theme picker
+│   │   ├── Editor.tsx                # Orchestrator — hooks + header + main content
+│   │   ├── editor/
+│   │   │   ├── EditorHeaderBar.tsx   # File name, save indicator, bg picker, mode toggle
+│   │   │   ├── EditorMainContent.tsx # Toolbar, metadata, preview, planner, agent log
+│   │   │   ├── EditorEmptyState.tsx  # No-note CTAs
+│   │   │   └── extensions/         # highlightStyles, editorPlugins*, wikilinkPlugins
 │   │   ├── editorExtensions.ts       # Barrel → editor/extensions/*
-│   │   ├── editor/extensions/        # highlightStyles.ts, editorPlugins.ts
-│   │   ├── editor/bgPresets.ts       # Background colour presets
-│   │   ├── settings/                 # SettingsModal, settingsNav
-│   │   ├── commandCenter/            # Right panel (Info / AI / ⚙)
-│   │   ├── planner/                  # PlannerMarkdownCell, PlannerCodeMirrorField
-│   │   ├── Toolbar.tsx               # Formatting toolbar
-│   │   ├── toolbarActions.ts         # toggleInline, insertCallout (HMR-safe)
-│   │   ├── spellcheck.ts             # CM6 lint-based spellcheck
-│   │   ├── MarkdownPreview.tsx       # Visual preview tab
-│   │   ├── Sidebar.tsx               # File tree, drag-and-drop
-│   │   ├── EditorFindBar.tsx         # In-editor find & replace
+│   │   ├── settings/                 # SettingsModal, settingsNav, PlannerSettingsSection
+│   │   ├── commandCenter/            # Right panel (Info / AI / ⚙); ai/* tab modules
+│   │   ├── planner/                  # Planner*Tab, PlannerChrome, PlannerMarkdownCell
+│   │   ├── sidebar/                  # FileTreeNode, SidebarFileTreePanel, drag-drop
+│   │   ├── Toolbar.tsx               # Formatting toolbar (+ toolbar/* format helpers)
+│   │   ├── Sidebar.tsx               # Vault tree orchestrator
 │   │   ├── SearchPanel.tsx           # Vault-wide search & replace
 │   │   ├── DailyTaskGrid.tsx         # Planner UI host
 │   │   └── …
+│   ├── hooks/
+│   │   ├── useCodeMirrorEditor.ts    # CM6 lifecycle + compartment hot-swap
+│   │   ├── useEditorPaneMode.ts      # Visual scroll anchor, bg preset
+│   │   ├── useSidebarDragDrop.ts     # File-tree + persona drag-drop
+│   │   └── useDebouncedSave.ts
 │   ├── planner/
-│   │   ├── plannerStorage.ts         # Planner persistence + manifest
-│   │   └── plannerFieldHeights.ts
-│   ├── systemPersonas/               # System persona registry + panels
-│   ├── services/                     # llmService, providerRegistry, contextBuilder, …
-│   ├── store/                        # useStore, usePersonaStore
-│   ├── types/persona.ts              # Persona, Settings types
-│   └── utils/                        # paths, markdownHtml, vaultNavigation,
-│                                       vaultImages, stickyNotes, resolveWikilinkAsset, …
-├── src-tauri/                        # Tauri/Rust backend (lib.rs + modules)
+│   │   ├── plannerStorage.ts         # Types, manifest, templates (barrel)
+│   │   ├── plannerPersistence.ts     # Disk I/O, shared/vault mode, mirror sync
+│   │   └── usePlanner*.ts            # Bootstrap, manifest, tracker, navigation hooks
+│   ├── store/
+│   │   ├── metisState.ts             # Combined Zustand state type
+│   │   ├── createVaultSlice.ts       # Vault + file tree slice
+│   │   ├── createEditorSlice.ts      # Editor tab + navigation slice
+│   │   └── createPlannerUiSlice.ts   # Planner UI slice
+│   ├── services/                     # llmService, pdfExportService, contextBuilder, …
+│   └── utils/                        # vaultNavigation, clipboard, formatError, …
+├── src-tauri/src/
+│   ├── vault_fs/commands/            # sanitize, vault_open, read, write, tree_ops
+│   └── planner/                      # types, storage, ipc
 ├── public/                           # help.html, help.js
 ├── specs/                            # CHANGELOG (app repo)
 └── package.json

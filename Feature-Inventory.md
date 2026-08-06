@@ -39,7 +39,9 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Custom personas | Provider profile + model + system prompt |
 | Scopes | Current file, specific file, folder, full vault |
 | Context tiers | Direct → TF-IDF → Scout |
-| Egress transparency | Estimate + confirm before large scopes |
+| Egress transparency | Estimate for folder/vault/current/specific-file scopes |
+| Toasts / confirms | In-app `toastSuccess` / `toastError` / `appConfirm` — no native dialogs |
+| Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
 | Agent tools | Write, append, prepend, insert at cursor, create note |
 | Selection toolbar | Quick actions on highlighted text |
 | Streaming | Progressive output + tool-call handling |

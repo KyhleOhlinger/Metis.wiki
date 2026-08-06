@@ -8,7 +8,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 |--------|----------------|
 | `lib.rs` | Tauri builder, plugin setup, `generate_handler![…]` |
 | `vault_fs/meta.rs` | `DEFAULT_VAULT_DIRS`, `ensure_default_vault_dirs()`, frontmatter helpers |
-| `vault_fs/commands.rs` | Vault open/create, file CRUD, tree walk, assets, `agent_write_note` |
+| `vault_fs/commands/` | Vault open/create, file CRUD, tree walk, assets, `agent_write_note` (`sanitize`, `vault_open`, `read`, `write`, `tree_ops` modules) |
 | `settings.rs` | Personas/settings persistence (OS app-data directory) |
 | `ai_context.rs` | `get_file_summaries`, `get_files_content`, folder MD reads |
 | `search.rs` | Vault-wide search and replace |

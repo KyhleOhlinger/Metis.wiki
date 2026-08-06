@@ -2,6 +2,24 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.9.10 (2026-08-06)
+
+- **UX leftovers:** Centralized `copyTextToClipboard`; wikilink-not-found toasts; clipboard failure feedback on code-block copy and calculator
+- **Modularization:** `Editor` → `useCodeMirrorEditor`, `useEditorPaneMode`, `EditorHeaderBar`, `EditorMainContent`; `Sidebar` → `useSidebarDragDrop`, `SidebarExpandedHeader`, `SidebarFileTreePanel`
+- **Wiki:** Full documentation sync (versions, architecture map, component tables)
+
+## v0.9.9 (2026-08-06)
+
+- **Product / UX:** Planner QA (sync indicator, setup modal, holiday import loading, init retry); AI polish (run log, egress, pending writes); export toasts and PDF image warnings; onboarding CTAs, search replace confirm, vault-restore overlay
+
+## v0.9.8 (2026-08-06)
+
+- **Refactor:** Split `AITab`, `Toolbar`, `Editor` helpers, Zustand slices (`metisState`, vault/editor/planner UI); Rust `vault_fs/commands/` module tree
+
+## v0.9.5–v0.9.7 (2026-08-05)
+
+- **Planner modularization:** `DailyTaskGrid` tab components, `usePlanTemplates`, `planner/` hooks and chrome, `plannerPersistence.ts`, sidebar/settings splits, Rust `planner/` module
+
 ## v0.9.4 (2026-08-05)
 
 - **Planner modularization:** `DailyTaskGrid` split into per-tab components (`PlannerDailyTab`, `PlannerWeeklyTab`, `PlannerMonthlyTab`, `PlannerTemplatesTab`, `PlannerGoalsTab`, `PlannerReviewsTab`, `PlannerTrackerTab`) and `usePlanTemplates` hook

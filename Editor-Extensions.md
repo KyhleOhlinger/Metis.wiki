@@ -13,7 +13,7 @@
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
 | **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — quick arithmetic with copy or insert at cursor. |
 
-Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` (`highlightStyles.ts`, `editorPlugins.ts`) and are re-exported through the `src/components/editorExtensions.ts` barrel. `Editor.tsx` wires the extension array; background presets live in `src/components/editor/bgPresets.ts`.
+Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. Background presets: `src/components/editor/bgPresets.ts`.
 
 ## Shared Utilities
 
@@ -25,7 +25,8 @@ Cross-cutting helpers live under `src/utils/`:
 | `markdownHtml.ts` | marked + DOMPurify pipeline, heading slugs, preview scroll helpers |
 | `previewSourceOffsets.ts` | Task/link source offsets for Visual preview click → Source navigation |
 | `markedHighlight.ts` | marked renderer hook + highlight.js for Visual/planner fenced code |
-| `vaultNavigation.ts` | Wikilink resolution, vault href following, `resolveExternalHref`, `open_url` IPC |
+| `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal-in-finder toasts, `resolveExternalHref` |
+| `clipboard.ts` | `copyTextToClipboard` — shared clipboard helper with toast feedback |
 | `previewLinkHandlers.ts` | Shared capture-phase anchor handlers for Visual + Planner markdown previews |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
 | `resolveWikilinkAsset.ts` | Obsidian-style `![[asset]]` path lookup |

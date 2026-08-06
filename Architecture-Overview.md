@@ -29,17 +29,23 @@ Related pages:
 
 Two Zustand stores:
 
-- **`useStore`** — vault path, file tree, active file, editor state, note/asset indexes, sidebar view, `isMetisVault` flag (tracks whether the open folder has a `.metis/vault.json` marker).
+- **`useStore`** — Zustand slices: `createVaultSlice`, `createEditorSlice`, `createPlannerUiSlice` (composed in `metisState.ts`); vault path, file tree, active file, editor state, note/asset indexes, sidebar view, planner UI flags.
 - **`usePersonaStore`** — AI personas, provider API keys, conversation history, quick actions configuration, cross-component signals (`pendingScope`, `selectionQuery`).
 
 ## Key Components
 
 | Component | Responsibility |
 |-----------|---------------|
-| `Editor.tsx` | CodeMirror host, header bar, theme picker, source/visual toggle |
-| `Sidebar.tsx` | File tree, drag-and-drop, persona sidebar, search toggle, and bottom Planner entry button |
-| `editorExtensions.ts` | Barrel re-exporting `editor/extensions/*` (highlight styles + plugins) |
-| `Toolbar.tsx` | Formatting toolbar + spellcheck toggle |
+| `Editor.tsx` | Orchestrator: hooks (`useCodeMirrorEditor`, `useEditorPaneMode`), empty state |
+| `editor/EditorHeaderBar.tsx` | File name, save indicator, bg picker, source/visual toggle |
+| `editor/EditorMainContent.tsx` | Toolbar, metadata, CM host, preview, planner, agent log |
+| `hooks/useCodeMirrorEditor.ts` | CM6 create/destroy, external content sync, compartment hot-swap |
+| `Sidebar.tsx` | Vault tree orchestrator; menu actions; collapsed strip |
+| `sidebar/SidebarFileTreePanel.tsx` | Pinned Spaces + file tree, empty vault CTAs |
+| `hooks/useSidebarDragDrop.ts` | Pointer-based file move + persona scope drops |
+| `editorExtensions.ts` | Barrel re-exporting `editor/extensions/*` |
+| `AITab.tsx` + `commandCenter/ai/*` | Persona bar, scope, response panel, input, history |
+| `Toolbar.tsx` | Formatting toolbar + `toolbar/toolbarBlockFormat`, `toolbarListFormat` |
 | `spellcheck.ts` | Lint-based spellcheck extension and suggestion actions |
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
 | `commandCenter/` | Right panel shell + Info / AI / ⚙ tabs (`useAgentRun`, `useSystemPersonaRuns`) |
