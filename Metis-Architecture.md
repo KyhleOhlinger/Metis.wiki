@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.9.10 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.9.14 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Hotkeys** — custom keybindings in Settings → Hotkeys; overrides apply app-wide and sync native menu accelerators (File / View / Settings…) via `menuAcceleratorSync` + `sync_menu_accelerators` IPC → [Settings and Preferences](Settings-And-Preferences)
 - **Editor / Sidebar modularization** — `useCodeMirrorEditor`, `EditorHeaderBar`, `EditorMainContent`; `useSidebarDragDrop`, `SidebarFileTreePanel` → [Architecture Overview](Architecture-Overview), [Editor Extensions](Editor-Extensions)
 - **Product / UX polish** — planner sync/setup/restore feedback, export toasts and image warnings, AI run log and egress transparency, vault onboarding CTAs, search replace confirm → [Command Center](Command-Center), [Planner Module](Planner-Module)
 - **Code modularization** — planner storage/hooks/chrome, sidebar, settings sections, store vault slices, toolbar dropdowns; Rust `planner/` module → [Planner Module](Planner-Module), [Architecture Overview](Architecture-Overview)

@@ -11,7 +11,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | **General** | App-level preferences |
 | **Editor** | Background colour preset, spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
-| **Hotkeys** | Keyboard shortcut bindings |
+| **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
 | **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`) |
@@ -58,8 +58,17 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `spellcheckLanguage` | Hunspell dictionary id |
 | `editorBgPresetId` | Editor background preset |
 | `stickyDefaults` | Default sticky note attributes |
+| `keybindingOverrides` | Per-command hotkey overrides (`KeyChord` or `null` to disable); synced to native menu where applicable |
 
 Legacy `providers: { openai, gemini, … }` and old `localStorage` spellcheck (`metis_spellcheck`) migrate on load via `src/utils/providerProfiles.ts`.
+
+### Hotkeys
+
+- Defaults live in `src/config/keybindingRegistry.ts`; runtime resolution in `src/services/keybindingRuntime.ts`.
+- App shortcuts: `src/hooks/useGlobalKeybindings.ts` (registered on `document`).
+- Editor shortcuts: `src/components/editor/editorKeymaps.ts` in a CM6 `Compartment` (reconfigured when overrides change).
+- Native menu accelerators: `src/services/menuAcceleratorSync.ts` → Rust `sync_menu_accelerators` on settings load/save.
+- UI: `src/components/settings/HotkeysSettingsSection.tsx` (click to record, Esc cancel, Backspace disable, conflict warnings).
 
 ## Toolbar spellcheck toggle
 

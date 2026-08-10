@@ -2,6 +2,23 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.9.14 (2026-08-10)
+
+- **Docs:** README and wiki synced to v0.9.13 feature set (hotkeys, menu sync, providers, export, architecture pages)
+
+## v0.9.13 (2026-08-10)
+
+- **Hotkeys:** Native menu accelerators (File / View / Settings…) sync with `keybindingOverrides` on load and save (`sync_menu_accelerators` IPC)
+
+## v0.9.12 (2026-08-10)
+
+- **Hotkeys:** Custom keyboard rebinding in Settings → Hotkeys; `keybindingRegistry` + `keybindingRuntime`; app-wide (`useGlobalKeybindings`) and editor keymap compartment hot-swap
+- **Editor ergonomics:** Document-line horizontal motion (Cmd+Arrow / Shift+Cmd+Arrow line start/end); `Mod-L` select line
+
+## v0.9.11 (2026-08-10)
+
+- **Editor:** Fix Shift+Arrow and Cmd+Shift+Arrow vertical selection with document-line motion and frontmatter clamping (`editorSelectionMotion.ts`, `frontmatterUtils.ts`)
+
 ## v0.9.10 (2026-08-06)
 
 - **UX leftovers:** Centralized `copyTextToClipboard`; wikilink-not-found toasts; clipboard failure feedback on code-block copy and calculator

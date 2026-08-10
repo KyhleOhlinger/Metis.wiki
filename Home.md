@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.9.10 — see [Release Notes](Release-Notes).
+**Current version:** v0.9.14 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
@@ -63,7 +63,7 @@ Planner, personas, and AI settings are **app-global** (not vault files). See [Pl
 | Preview | `marked` + DOMPurify |
 | Fuzzy search | Fuse.js |
 | Icons | lucide-react |
-| AI SDK | openai (OpenAI-compatible) + native Gemini REST fallback |
+| AI SDK | Vercel AI SDK (`@ai-sdk/*`) via `llmService.ts`; OpenAI-compatible profile URLs |
 
 ## Project Structure
 
@@ -91,7 +91,11 @@ Metis/
 │   │   ├── useCodeMirrorEditor.ts    # CM6 lifecycle + compartment hot-swap
 │   │   ├── useEditorPaneMode.ts      # Visual scroll anchor, bg preset
 │   │   ├── useSidebarDragDrop.ts     # File-tree + persona drag-drop
-│   │   └── useDebouncedSave.ts
+│   │   ├── useDebouncedSave.ts
+│   │   ├── useGlobalKeybindings.ts   # App-wide shortcuts from settings
+│   │   └── useMenuEvents.ts          # Native menu → invoke bridge
+│   ├── config/
+│   │   └── keybindingRegistry.ts     # Default shortcuts + command ids
 │   ├── planner/
 │   │   ├── plannerStorage.ts         # Types, manifest, templates (barrel)
 │   │   ├── plannerPersistence.ts     # Disk I/O, shared/vault mode, mirror sync
@@ -101,7 +105,7 @@ Metis/
 │   │   ├── createVaultSlice.ts       # Vault + file tree slice
 │   │   ├── createEditorSlice.ts      # Editor tab + navigation slice
 │   │   └── createPlannerUiSlice.ts   # Planner UI slice
-│   ├── services/                     # llmService, pdfExportService, contextBuilder, …
+│   ├── services/                     # llmService, keybindingRuntime, menuAcceleratorSync, …
 │   └── utils/                        # vaultNavigation, clipboard, formatError, …
 ├── src-tauri/src/
 │   ├── vault_fs/commands/            # sanitize, vault_open, read, write, tree_ops

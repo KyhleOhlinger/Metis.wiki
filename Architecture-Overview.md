@@ -49,7 +49,11 @@ Two Zustand stores:
 | `spellcheck.ts` | Lint-based spellcheck extension and suggestion actions |
 | `SearchPanel.tsx` | Vault-wide full-text search & replace |
 | `commandCenter/` | Right panel shell + Info / AI / ⚙ tabs (`useAgentRun`, `useSystemPersonaRuns`) |
-| `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, Editor, Sticky, Hotkeys, AI, Personas, About |
+| `hooks/useGlobalKeybindings.ts` | App-wide shortcuts from `keybindingOverrides` |
+| `config/keybindingRegistry.ts` | Default chord map + command metadata |
+| `services/keybindingRuntime.ts` | Resolve overrides, conflicts, CM keys |
+| `services/menuAcceleratorSync.ts` | Native menu accelerator sync on settings load/save |
+| `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, Planner, Editor, Sticky, Hotkeys, AI, Personas, Export, About |
 | `DailyTaskGrid.tsx` | Planner orchestrator; tab UIs in `components/planner/Planner*Tab.tsx`; persistence via `planner/plannerPersistence.ts` |
 | `planner/plannerStorage.ts` | Planner types, manifest helpers, template engine |
 | `planner/plannerPersistence.ts` | Disk I/O, shared/vault mode, mirror sync |
@@ -70,6 +74,8 @@ Two Zustand stores:
 | `llmService.ts` | Vercel AI SDK gateway — streaming, tools, vision OCR, connection tests, model lists |
 | `providerRegistry.ts` | Maps provider profiles → `@ai-sdk/*` factories |
 | `metisFetch.ts` | Tauri fetch + host pinning for all provider HTTP |
+| `menuAcceleratorSync.ts` | Build accelerator map → `sync_menu_accelerators` IPC |
+| `keybindingRuntime.ts` | Hotkey override resolution for app + editor |
 | `contextBuilder.ts` | Three-tier context assembly (Direct → TF-IDF → Scout) |
 
 ## Backend (Rust)

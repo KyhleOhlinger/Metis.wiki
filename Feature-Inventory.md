@@ -26,10 +26,11 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Sticky notes | `:::sticky {float width color wrap}` |
 | Links | Collapsed markdown links, wikilinks, external `http(s)://` |
 | Spellcheck | Hunspell via Tauri; `settings.json` |
-| Find / replace | In-editor (`Cmd+F` / `Cmd+R`) and vault-wide (`Cmd+Shift+F`) |
+| Find / replace | In-editor (`Cmd+F` / `Cmd+R`) and vault-wide (`Cmd+Shift+F`); defaults customizable in Settings → Hotkeys |
 | Background presets | Hot-swapped CM6 `Compartment` |
+| Custom hotkeys | Settings → Hotkeys; overrides in `keybindingOverrides`; editor + app scopes; native menu sync |
 
-→ [Editor Extensions](Editor-Extensions), [Search and Replace](Search-and-Replace)
+→ [Editor Extensions](Editor-Extensions), [Search and Replace](Search-and-Replace), [Settings and Preferences](Settings-And-Preferences)
 
 ## Command Center & AI
 
@@ -44,7 +45,8 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
 | Agent tools | Write, append, prepend, insert at cursor, create note |
 | Selection toolbar | Quick actions on highlighted text |
-| Streaming | Progressive output + tool-call handling |
+| Agent run log | Persistent run history (runtime, tokens, est. cost) in main view |
+| Handwriting OCR | System persona — vision transcription of vault images in `handwritten/` |
 
 → [Command Center](Command-Center), [AI Subsystem](AI-Subsystem), [Settings and Preferences](Settings-And-Preferences)
 
@@ -62,7 +64,9 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 
 ## Navigation & search
 
-| Shortcut | Action |
+Default shortcuts below; all are rebindable in **Settings → Hotkeys** (⌘,).
+
+| Shortcut (default) | Action |
 |----------|--------|
 | `Cmd+P` | Fuzzy note switcher (names + aliases, status filters); type `>` for commands |
 | `Cmd+Shift+F` | Vault-wide search panel |
@@ -103,7 +107,7 @@ Deterministic markdown converter writes Chirpy posts to `_posts/` and copies ref
 
 ## Native shell
 
-- Menu bar: New note/folder, open vault, save, **export PDF**, daily note, reveal in Finder
+- Menu bar: New note/folder, open vault, save, **export PDF**, daily note, reveal in Finder — accelerators sync with Settings → Hotkeys
 - View toggles: sidebar, Command Center, Source/Visual
 - Help window: `public/help.html` (capability-restricted `metis-help` window)
 

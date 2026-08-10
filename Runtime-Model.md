@@ -53,6 +53,15 @@ CodeMirror update → setActiveFileContent → isDirty, noteIndex refresh
 
 Watcher ignores `Modify(Data)` so auto-save does not refresh the sidebar tree.
 
+## Settings and hotkeys lifecycle
+
+1. Frontend loads `settings.json` via `load_settings` (`usePersonaStore.loadFromDisk`).
+2. `syncMenuAccelerators(settings)` pushes hotkey overrides to the native menu bar (`sync_menu_accelerators` IPC).
+3. `useGlobalKeybindings` and the editor keymap compartment apply overrides on the next render / reconfigure.
+4. On `save_settings` (any `updateSettings` patch), accelerators sync again after disk write.
+
+→ [Settings and Preferences](Settings-And-Preferences)
+
 ## AI Run Lifecycle
 
 1. User runs persona with a scope.

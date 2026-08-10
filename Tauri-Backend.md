@@ -17,7 +17,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 | `shell.rs` | Folder picker, reveal in Finder, URLs, multi-window spawn |
 | `watcher.rs` | Recursive FS watcher → `vault-changed` events |
 | `conversion.rs` | Foreign vault → Metis conversion + progress events |
-| `menu.rs` | Native menu + `menu-event` bridge |
+| `menu.rs` | Native menu + `menu-event` bridge; `sync_menu_accelerators` updates accelerator labels from hotkey overrides |
 | `types.rs` | Serde DTOs shared with the frontend |
 | `state.rs` | `CurrentVault`, `WatcherState` per-window maps |
 
@@ -65,6 +65,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 - `open_vault_window` — spawn a new Metis window pre-loaded with a vault via `?vault=` URL query param
 - `set_vault_watch` — start recursive FS watcher; emits `vault-changed` Tauri events
 - `pick_folder` — async native folder picker dialog (uses `mpsc::channel` + `spawn_blocking` to avoid macOS main-thread deadlock)
+- `sync_menu_accelerators` — apply frontend-built accelerator map to native menu items (`open_settings`, `new_note`, `save`, `toggle_sidebar`, etc.)
 
 ### Persistence
 `load_personas`, `save_personas`, `load_settings`, `save_settings` — read/write JSON files in the OS app-data directory

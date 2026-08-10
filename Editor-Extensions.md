@@ -54,6 +54,23 @@ Cross-cutting helpers live under `src/utils/`:
 | `hideFrontmatterField` | `editor/extensions/editorPlugins.ts` | Decorates YAML frontmatter fields for MetadataPanel integration |
 | `createVisualModePlugin` | `editor/extensions/editorPlugins.ts` | Factory function for the visual mode ViewPlugin (handles preview overlay coordination) |
 | `search()` | @codemirror/search | Provides match highlighting state; the built-in panel is replaced by `EditorFindBar.tsx` (Cmd+F / Cmd+R, Source mode only) |
+| `buildEditorKeymaps` | `editor/editorKeymaps.ts` | App + editor shortcuts; compartment hot-swaps when `keybindingOverrides` change |
+| `editorSelectionMotion` | `editor/editorSelectionMotion.ts` | Document-line vertical/horizontal motion with frontmatter clamping |
+
+## Keybindings
+
+Custom shortcuts are configured in **Settings → Hotkeys** (⌘,). Overrides persist in `settings.json` as `keybindingOverrides`.
+
+| Layer | Implementation |
+|-------|----------------|
+| Registry | `src/config/keybindingRegistry.ts` — command ids, default chords, categories |
+| Runtime | `src/services/keybindingRuntime.ts` — resolve overrides, conflict detection, CM key strings |
+| Chord utils | `src/utils/keyChord.ts` — encode/decode, display, `chordToMenuAccelerator` for native menu |
+| App scope | `src/hooks/useGlobalKeybindings.ts` — save, quick switcher, vault search, panel toggles |
+| Editor scope | `editorKeymaps.ts` in a CM6 `Compartment` — find, formatting, line motion, select line (`Mod-L`) |
+| Native menu | `menuAcceleratorSync.ts` → `sync_menu_accelerators` — File / View / Settings items on load and save |
+
+**Selection motion (v0.9.11+):** Vertical Shift+Arrow and Cmd+Shift+Arrow use document-line steps with frontmatter boundary clamping (`frontmatterUtils.ts`, `editorSelectionMotion.ts`) instead of CodeMirror visual-line motion (which misbehaves with hidden YAML and inline preview widgets). Horizontal Cmd+Arrow / Shift+Cmd+Arrow move to document line start/end.
 
 ## Dynamic Theming
 
