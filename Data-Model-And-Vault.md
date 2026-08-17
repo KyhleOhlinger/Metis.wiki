@@ -66,14 +66,18 @@ Important:
 | Planner JSON (shared mode) | OS app-data `planner/` | **No — profile-wide** |
 | Planner JSON (vault mode) | `<vault>/.metis/planner/` | **Yes** |
 | Personas, AI settings, API keys | OS app-data directory | **No — global** |
+| Pinned / recent note lists | `settings.json` → `vaultNoteNavigation[vaultPath]` | Per-vault paths inside global settings file |
+| Backlink index | Zustand (rebuilt on enrich) | Per open vault session |
 | Last opened vault path | `localStorage` (`metis_last_vault_path`) | Hint only; each window has its own `CurrentVault` |
 
 ## Personas and Settings Persistence
 
 - Stored in OS app-data directory (outside vault):
   - `personas.json`
-  - `settings.json`
+  - `settings.json` — includes global UI prefs (`editorBgPresetId`, `editorBgCustomColor`, hotkeys, …) and per-vault **`vaultNoteNavigation`** (`pinned` + `recent` note paths keyed by vault root path)
 - Shared across vaults for the same app profile.
+
+**Runtime indexes (not persisted):** Zustand `noteIndex` (frontmatter metadata) and `backlinkIndex` (incoming wikilink map) are rebuilt on vault open via `enrichNoteIndex()` and patched while editing. See [Metadata and Note Index](Metadata-And-Note-Index).
 
 ## Asset Handling
 

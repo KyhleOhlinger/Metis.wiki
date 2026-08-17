@@ -32,6 +32,10 @@ Shipped preset profile IDs: `preset-openai`, `preset-gemini`, `preset-groq`, `pr
 
 Personas reference a profile via `providerProfileId` (not a fixed provider enum). Legacy `settings.json` with `providers: { openai, gemini, … }` or `adapter: "gemini-native"` migrates on load (`src/utils/providerProfiles.ts`).
 
+**OpenAI preset:** `@ai-sdk/openai` v4 defaults to the Responses API; Metis routes `preset-openai` through **Chat Completions** (`createOpenAI().chat(modelId)`). Base URLs on `api.openai.com` without `/v1` are normalized automatically.
+
+**All presets:** Each `providerKind` uses the SDK’s chat/message surface explicitly — `google.chat`, `anthropic.messages`, `openai-compatible.chatModel` — so streaming + agent tools stay on the same API as model listing. Base URLs are normalized per host (`api.openai.com`, `api.anthropic.com`, Groq, Perplexity, Gemini native). Browser-only Vite dev proxies cover OpenAI, Anthropic, Groq, Gemini, and Perplexity (`metisFetch.ts` + `vite.config.ts`).
+
 ### Network / CSP
 
 - **Tauri:** `capabilities/default.json` allows `https://**`, `http://127.0.0.1:**`, and `http://localhost:**` so new provider URLs work without rebuilding the app.
@@ -114,7 +118,8 @@ Persistent audit log of AI agent runs — separate from the in-memory Command Ce
 | Est. cost | `modelPricing.ts` static per-1M-token rates |
 | Agent type | `generic`, `librarian`, `task-scan`, `task-sync`, `handwriting-ocr`, … |
 | Persona / model / provider | Run snapshot at completion |
-| Scope / file | `ExecutionScope` + active file path |
+| Scope / file | Summary row shows vault-relative **file path**; expanded **Context** row shows egress size + retrieval method (`contextEgressLabel`) |
+| Tokens / cost | Explicit empty labels (`No usage recorded`, `No cost (no usage)`) instead of bare dashes |
 
 - **Storage:** `agent-run-log.json` in app data (Rust `load_agent_run_log` / `append_agent_run_log` / `clear_agent_run_log`) — max 1000 entries.
 - **UI:** Main view page (`editorTab: agent-history`) — same pattern as Planner; open via **Run log ↗** in the AI tab header or History section.

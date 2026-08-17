@@ -8,7 +8,9 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 |------------|--------|
 | Create / open / convert vaults | `.metis/vault.json`, default Spaces, optional frontmatter back-fill |
 | Multi-window vaults | `open_vault_window` + `?vault=` bootstrap |
-| File tree | Pinned Spaces, status-coloured icons, drag-and-drop, context menu |
+| File tree | Pinned Spaces, status-coloured icons, drag-and-drop, context menu (pin note, export, …) |
+| Pinned / Recent | Collapsible sidebar dropdowns; per-vault lists in `vaultNoteNavigation` |
+| Backlinks | Incoming `[[wikilinks]]` index; metadata panel (Source) + strip (Visual) |
 | Auto-save | 1 s debounce → `save_note` |
 | FS watcher | Structural changes only; 300 ms debounced refresh |
 | Daily note shortcut | `daily/YYYY-MM-DD.md` via calendar / menu |
@@ -27,7 +29,8 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Links | Collapsed markdown links, wikilinks, external `http(s)://` |
 | Spellcheck | Hunspell via Tauri; `settings.json` |
 | Find / replace | In-editor (`Cmd+F` / `Cmd+R`) and vault-wide (`Cmd+Shift+F`); defaults customizable in Settings → Hotkeys |
-| Background presets | Hot-swapped CM6 `Compartment` |
+| App theme | Full-shell presets (sidebar, editor, CC, planner) + custom hex colour wheel; `editorBgPresetId`, `editorBgCustomColor` |
+| Backlinks | Live index while editing; outgoing links + incoming backlinks in metadata; Visual backlinks bar |
 | Custom hotkeys | Settings → Hotkeys; overrides in `keybindingOverrides`; editor + app scopes; native menu sync |
 
 → [Editor Extensions](Editor-Extensions), [Search and Replace](Search-and-Replace), [Settings and Preferences](Settings-And-Preferences)
@@ -61,6 +64,18 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Shared toolbar | Same markdown toolbar as note editor |
 
 → [Planner Module](Planner-Module)
+
+## Navigation & quick access
+
+| Capability | Detail |
+|------------|--------|
+| **Pinned notes** | Per-vault list in `settings.json` (`vaultNoteNavigation`); pin from file context menu or sidebar footer |
+| **Recent notes** | Last opened notes (max 12 stored; **5** shown in sidebar dropdown); excludes pinned |
+| **Sidebar dropdowns** | Pinned and Recent sections collapse by default; click header to expand |
+| **Backlinks** | `backlinkIndex` built on vault enrich; patched while editing; shown in metadata + Visual bar |
+| **Empty states** | Editor no-note view shows pinned/recent quick list; sidebar hints when vault has no files |
+
+→ [Metadata and Note Index](Metadata-And-Note-Index), [Settings and Preferences](Settings-And-Preferences)
 
 ## Navigation & search
 
@@ -109,6 +124,6 @@ Deterministic markdown converter writes Chirpy posts to `_posts/` and copies ref
 
 - Menu bar: New note/folder, open vault, save, **export PDF**, daily note, reveal in Finder — accelerators sync with Settings → Hotkeys
 - View toggles: sidebar, Command Center, Source/Visual
-- Help window: `public/help.html` (capability-restricted `metis-help` window)
+- Help window: `public/help.html` — in-app docs (App theme, navigation, backlinks, Agent Run Log, shortcuts); capability-restricted `metis-help` window
 
 → [Tauri Backend](Tauri-Backend)

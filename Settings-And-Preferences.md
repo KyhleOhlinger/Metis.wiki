@@ -8,8 +8,8 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 
 | Section | What you configure |
 |---------|-------------------|
-| **General** | App-level preferences |
-| **Editor** | Background colour preset, spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
+| **General** | Spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
+| **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex (`editorBgPresetId`, `editorBgCustomColor`) |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test |
@@ -56,7 +56,9 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `aiHistoryMaxResponseChars` | Cap per history entry (default 32_000) |
 | `spellcheckEnabled` | Editor spellcheck on/off |
 | `spellcheckLanguage` | Hunspell dictionary id |
-| `editorBgPresetId` | Editor background preset |
+| `editorBgPresetId` | App theme: built-in preset id or `custom` |
+| `editorBgCustomColor` | Background hex when preset is `custom` (surfaces, text, accents derived automatically) |
+| `vaultNoteNavigation` | Per-vault `{ pinned, recent }` note path lists (absolute paths) |
 | `stickyDefaults` | Default sticky note attributes |
 | `keybindingOverrides` | Per-command hotkey overrides (`KeyChord` or `null` to disable); synced to native menu where applicable |
 
@@ -72,7 +74,20 @@ Legacy `providers: { openai, gemini, … }` and old `localStorage` spellcheck (`
 
 ## Toolbar spellcheck toggle
 
-The formatting toolbar spellcheck button toggles `spellcheckEnabled` in `settings.json` (same as Settings → Editor). It does **not** use a separate `localStorage` key after migration.
+The formatting toolbar spellcheck button toggles `spellcheckEnabled` in `settings.json` (same as Settings → General). It does **not** use a separate `localStorage` key after migration.
+
+## Pinned and recent notes
+
+Stored in `vaultNoteNavigation` keyed by vault absolute path:
+
+| List | Behavior |
+|------|----------|
+| **pinned** | User-curated; max 24 paths; pin/unpin from file tree context menu or sidebar footer when a note is open |
+| **recent** | Auto-updated on note open; max 12 stored; sidebar dropdown shows **5** most recent (excluding pinned) |
+
+Sidebar sections use **collapsible dropdowns** (collapsed by default). Stale paths are removed when the vault index is enriched.
+
+Implementation: `src/utils/noteNavigation.ts`, `src/components/sidebar/SidebarQuickNotes.tsx`, `createEditorSlice.ts` (`setActiveFile` records recent).
 
 ## Related pages
 

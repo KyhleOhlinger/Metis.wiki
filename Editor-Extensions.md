@@ -9,11 +9,13 @@
 | **Links** | `[label](url)` and `[[wikilink]]` — **external URLs** open in the OS browser (Visual/Planner preview: plain click; Source/Planner edit: **Cmd/Ctrl+click**). **Internal** links: plain click jumps to Source (Visual) or places the caret (Source); **Cmd/Ctrl+click** follows/opens. |
 | **Stickies** | `:::sticky {float width color}` … `:::` — toolbar colour dropdown, `/Sticky Note`, or `/Sticky + Wrap`. Defaults: **Settings → Sticky notes**. |
 | **Wrap zone** | Optional `:::stickywrap` … `:::` immediately after a sticky — only that block flows beside the card in Visual/Source preview. Content below stays full width. |
-| **Spellcheck** | Toolbar toggle or **Settings → Editor**; dictionary `en_US` / `en_GB`. |
+| **Spellcheck** | Toolbar toggle or **Settings → General**; dictionary `en_US` / `en_GB`. |
+| **App theme** | **Settings → App theme** or header picker — presets + custom colour wheel; colours sidebar, editor, Command Center, planner. |
+| **Backlinks** | Notes linking *to* the open file — metadata panel (Source, always shown) and strip above Visual preview. |
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
 | **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — quick arithmetic with copy or insert at cursor. |
 
-Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. Background presets: `src/components/editor/bgPresets.ts`.
+Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. App theme presets: `src/components/editor/bgPresets.ts`, `src/utils/themeColors.ts`.
 
 ## Shared Utilities
 
@@ -26,6 +28,9 @@ Cross-cutting helpers live under `src/utils/`:
 | `previewSourceOffsets.ts` | Task/link source offsets for Visual preview click → Source navigation |
 | `markedHighlight.ts` | marked renderer hook + highlight.js for Visual/planner fenced code |
 | `vaultNavigation.ts` | Wikilink resolution, vault href following, reveal-in-finder toasts, `resolveExternalHref` |
+| `linkGraph.ts` | Wikilink target extraction, `buildBacklinkIndex`, `patchBacklinkIndexForSource` |
+| `noteNavigation.ts` | Pinned/recent note path lists (`vaultNoteNavigation`) |
+| `themeColors.ts` | Custom App theme hex → surfaces, text, accents, dark/light syntax mode |
 | `clipboard.ts` | `copyTextToClipboard` — shared clipboard helper with toast feedback |
 | `previewLinkHandlers.ts` | Shared capture-phase anchor handlers for Visual + Planner markdown previews |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |
@@ -72,15 +77,35 @@ Custom shortcuts are configured in **Settings → Hotkeys** (⌘,). Overrides pe
 
 **Selection motion (v0.9.11+):** Vertical Shift+Arrow and Cmd+Shift+Arrow use document-line steps with frontmatter boundary clamping (`frontmatterUtils.ts`, `editorSelectionMotion.ts`) instead of CodeMirror visual-line motion (which misbehaves with hidden YAML and inline preview widgets). Horizontal Cmd+Arrow / Shift+Cmd+Arrow move to document line start/end.
 
-## Dynamic Theming
+## Dynamic Theming (App theme)
 
-Background colour presets (Dark, Black, Slate, Purple, Pink, White, Cream) are hot-swapped via a CM6 `Compartment` (`bgCompartment` in `Editor.tsx`) without destroying the editor, preserving cursor position, undo history, and scroll state.
+**App theme** (formerly “editor background”) applies to the **entire shell**: sidebar, editor column, Command Center, and planner. The active preset is stored as `editorBgPresetId` in `settings.json` (built-in id or `custom` + `editorBgCustomColor`).
 
-The highlight style is also theme-aware: `metisHighlightStyleDark` is used for dark backgrounds, `metisHighlightStyleLight` for light backgrounds (White, Cream).
+| Piece | Role |
+|-------|------|
+| `bgPresets.ts` | Built-in presets; `editorPaneThemeVars()` → CSS custom properties on app root |
+| `themeColors.ts` | Derives readable text, surfaces, accents from a custom background hex |
+| `AppThemeWheelPicker.tsx` | In-app hue wheel + brightness slider (`@uiw/react-color-wheel`) |
+| `EditorBgPicker.tsx` | Header dropdown: presets + custom wheel |
+| `index.css` | `.editor-theme` overrides Tailwind `surface-*`, `text-*`, planner headers |
+
+CodeMirror uses a separate `bgCompartment` + `highlightCompartment` for editor surface colours and `metisHighlightStyleDark` / `metisHighlightStyleLight` syntax highlighting — hot-swapped without destroying the editor (cursor, undo, scroll preserved). Light presets (pink, cream, white) use softened planner grid headers via `--planner-header-bg` instead of hardcoded purple.
+
+Picker is available from the editor header on: empty state, open notes, Planner, and Agent Run Log.
+
+## Backlinks
+
+Incoming backlinks (notes that link to the current file via `[[wikilinks]]`) are indexed in Zustand as `backlinkIndex: Record<targetPath, sourcePaths[]>`.
+
+1. **Vault enrich** — `enrichNoteIndex()` batch-reads notes and runs `buildBacklinkIndex()` (`linkGraph.ts`).
+2. **While editing** — `patchBacklinkIndexForSource()` updates the index when the active note changes (debounced) and on save.
+3. **UI** — **Source:** `MetadataPanel` always shows a Backlinks row (empty hint when none). **Visual:** `NoteBacklinksBar` above the preview when backlinks exist.
+
+Outgoing wikilinks in the note body appear under **Links** in the metadata panel (unchanged).
 
 ## Spellcheck
 
-Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered by `spellbook` (a pure Rust Hunspell-compatible library from the Helix editor team). It is toggled via `spellcheckCompartment` in `Editor.tsx`. The toolbar button and **Settings → Editor** both update `spellcheckEnabled` in `settings.json` (legacy `localStorage` key `metis_spellcheck` migrates on first load).
+Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered by `spellbook` (a pure Rust Hunspell-compatible library from the Helix editor team). It is toggled via `spellcheckCompartment` in `Editor.tsx`. The toolbar button and **Settings → General** both update `spellcheckEnabled` in `settings.json` (legacy `localStorage` key `metis_spellcheck` migrates on first load).
 
 **Architecture:**
 - `src/components/spellcheck.ts` exports `spellcheckLinter(language)` — a CM6 async linter
@@ -100,7 +125,7 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 - Suggestions are cached per-language in a `suggestionCache` map on the client side; the cache resets when the dictionary language changes
 
 **Dictionary selection:**
-- Users choose their dictionary in **Settings → Editor** (`en_US` or `en_GB`)
+- Users choose their dictionary in **Settings → General** (`en_US` or `en_GB`)
 - Persisted in `settings.json` as `spellcheckLanguage`; on/off as `spellcheckEnabled`
 - Dictionaries ship as bundled Tauri resources in `src-tauri/resources/dictionaries/`
 - The `list_dictionaries` Tauri command scans available dictionary directories

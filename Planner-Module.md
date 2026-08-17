@@ -145,14 +145,15 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ## Visual theming
 
-- Planner visuals inherit the active editor color preset (background, cards, borders, and text).
+- Planner visuals inherit the active **App theme** preset (`editorBgPresetId` → `editorPaneThemeVars()` on the app root).
+- Surface colours, borders, text, accent highlights, and grid column headers adapt per preset — light themes (pink, cream, white) use softened header bands instead of the default purple grid headers.
 
 ## Tabs
 
 - **Daily Log** — Monday-Friday grid with per-day planning/log fields and special-day statuses.
 - **Weekly Review** — week-sorted retrospective notes with `Action Points`.
 - **Monthly Review** — month-level guided reflection prompts.
-- **Reviews** — CSS grid aligned with Daily Log defaults (`110px` row-label track + `minmax(210px,1fr)` content tracks, `gap-1.5`, `min-w-[980px]`): five purple **`rounded-md bg-[#7F00FF]`** editable column titles, purple **row header** for each cycle (`textarea`), four markdown **work cells** (`PlannerCodeMirrorField` in `rounded-md border … bg-surface-overlay/30 p-2`), **Remove** column. Implemented in `ReviewsPlannerGrid.tsx`; data in `metis_planner_reviews_v1`.
+- **Reviews** — CSS grid aligned with Daily Log defaults (`110px` row-label track + `minmax(210px,1fr)` content tracks, `gap-1.5`, `min-w-[980px]`): five theme-aware **`planner-grid-header`** editable column titles, matching row headers for each cycle (`textarea`), four markdown **work cells** (`PlannerCodeMirrorField` in `rounded-md border … bg-surface-overlay/30 p-2`), **Remove** column. Implemented in `ReviewsPlannerGrid.tsx`; data in `metis_planner_reviews_v1`.
 - **Goals** — user-defined goal sections (editable titles + markdown bodies), persisted separately from the task manifest.
 - **Templates** — reusable recurring planning templates (daily/weekly/monthly/interval).
 - **PTO & Events** — tracker tables for holidays, PTO, conferences, and office trips.

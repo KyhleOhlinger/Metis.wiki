@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.9.14 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.9.27 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,25 +10,10 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
-- **Hotkeys** — custom keybindings in Settings → Hotkeys; overrides apply app-wide and sync native menu accelerators (File / View / Settings…) via `menuAcceleratorSync` + `sync_menu_accelerators` IPC → [Settings and Preferences](Settings-And-Preferences)
-- **Editor / Sidebar modularization** — `useCodeMirrorEditor`, `EditorHeaderBar`, `EditorMainContent`; `useSidebarDragDrop`, `SidebarFileTreePanel` → [Architecture Overview](Architecture-Overview), [Editor Extensions](Editor-Extensions)
-- **Product / UX polish** — planner sync/setup/restore feedback, export toasts and image warnings, AI run log and egress transparency, vault onboarding CTAs, search replace confirm → [Command Center](Command-Center), [Planner Module](Planner-Module)
-- **Code modularization** — planner storage/hooks/chrome, sidebar, settings sections, store vault slices, toolbar dropdowns; Rust `planner/` module → [Planner Module](Planner-Module), [Architecture Overview](Architecture-Overview)
-- **Planner reliability** — shared-mode mirror registry respects per-vault mode; serialized save/flush pipeline; mode switch via `switchPlannerVaultMode()` → [Planner Module](Planner-Module)
-- **AI integration (Vercel AI SDK)** — `llmService.ts` + provider registry; LiteLLM escape hatch → [AI Subsystem](AI-Subsystem#planned-ai-integration-migration)
-
-- **Planner links** — external URLs in planner cells (preview and Cmd/Ctrl+click in edit mode) open in the OS browser via `previewLinkHandlers.ts` + `open_url`; bare domains (`example.com`) supported via `resolveExternalHref` → [Planner Module](Planner-Module#external-links)
-- **Source caret** — collapsed links, wikilinks, and list prefixes use atomic arrow-key skips; plain click edits, Cmd/Ctrl+click follows → [Editor Extensions](Editor-Extensions)
-- **Visual preview** — task toggles, link edit/follow parity, find bar lifecycle → [Editor Extensions](Editor-Extensions)
-- **Toolbar calendar** — day / week / month → Planner views from note editor or planner toolbar → [Planner Module](Planner-Module#markdown-toolbar-in-planner)
-- **Settings modal (⌘,)** — all prefs; Command Center **⚙** = AI subset → [Settings and Preferences](Settings-And-Preferences)
-- **Sticky notes** — `:::sticky` + optional `:::stickywrap` → [Editor Extensions](Editor-Extensions#sticky-notes)
-- **Links** — external URLs open in the OS browser via `vaultNavigation.ts` + `previewLinkHandlers.ts` (Visual, Planner preview, Source/Planner edit) → [Editor Extensions](Editor-Extensions)
-- **Visual code blocks** — fenced languages highlighted via `markedHighlight.ts` + highlight.js
-- **PDF export (Visual)** — File menu **Export PDF…** or sidebar context menu. Renders stickies, tables, code highlighting, and inlined vault images via `buildNotePreviewHtml` + `pdfExportService` → [Editor Extensions](Editor-Extensions#pdf-export)
-- **Jekyll export (Chirpy)** — Sidebar **Convert to Jekyll…** on notes. Deterministic converter + preview modal; writes `_posts/` and copies images to `assets/img/` → [Editor Extensions](Editor-Extensions#jekyll-export-chirpy)
-- **Agent Run Log** — persistent AI run history (runtime, tokens, est. cost, persona, model, scope) in main view; link from Command Center AI tab → [AI Subsystem](AI-Subsystem#agent-run-log)
-- **Command Center** — Info / AI ✦ / ⚙ → [Command Center](Command-Center)
+- **Navigation (v0.9.25–26)** — Collapsible **Pinned** / **Recent** sidebar dropdowns (5 recent max); `vaultNoteNavigation` in settings; **backlinks** index with live updates; pin from tree context menu or sidebar footer → [Metadata and Note Index](Metadata-And-Note-Index), [Feature Inventory](Feature-Inventory#navigation--quick-access)
+- **App theme (v0.9.19–24)** — Full-shell colour presets + **custom hex** via in-app colour wheel; auto syntax mode, accents, planner headers on light themes → [Settings and Preferences](Settings-And-Preferences)
+- **AI & run log (v0.9.21)** — Explicit chat/message APIs per provider preset; Agent Run Log egress labels, file path, token/cost clarity → [AI Subsystem](AI-Subsystem)
+- **Hotkeys (v0.9.12–13)** — Settings → Hotkeys; native menu accelerator sync → [Settings and Preferences](Settings-And-Preferences#hotkeys)
 
 ---
 

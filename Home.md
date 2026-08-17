@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.9.14 — see [Release Notes](Release-Notes).
+**Current version:** v0.9.27 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
@@ -73,16 +73,21 @@ Metis/
 │   ├── components/
 │   │   ├── Editor.tsx                # Orchestrator — hooks + header + main content
 │   │   ├── editor/
-│   │   │   ├── EditorHeaderBar.tsx   # File name, save indicator, bg picker, mode toggle
+│   │   │   ├── EditorHeaderBar.tsx   # File name, save indicator, App theme picker, mode toggle
 │   │   │   ├── EditorMainContent.tsx # Toolbar, metadata, preview, planner, agent log
-│   │   │   ├── EditorEmptyState.tsx  # No-note CTAs
+│   │   │   ├── EditorEmptyState.tsx  # No-note CTAs + quick pinned/recent
+│   │   │   ├── AppThemeWheelPicker.tsx # Custom theme colour wheel
+│   │   │   ├── NoteBacklinksBar.tsx  # Visual-mode backlinks strip
 │   │   │   └── extensions/         # highlightStyles, editorPlugins*, wikilinkPlugins
+│   │   ├── sidebar/
+│   │   │   ├── SidebarQuickNotes.tsx # Pinned / Recent dropdowns
+│   │   │   ├── QuickNoteList.tsx     # Collapsible note list UI
+│   │   │   ├── FileTreeNode.tsx      # Context menu (pin, export, …)
+│   │   │   └── SidebarFileTreePanel.tsx
 │   │   ├── editorExtensions.ts       # Barrel → editor/extensions/*
 │   │   ├── settings/                 # SettingsModal, settingsNav, PlannerSettingsSection
 │   │   ├── commandCenter/            # Right panel (Info / AI / ⚙); ai/* tab modules
 │   │   ├── planner/                  # Planner*Tab, PlannerChrome, PlannerMarkdownCell
-│   │   ├── sidebar/                  # FileTreeNode, SidebarFileTreePanel, drag-drop
-│   │   ├── Toolbar.tsx               # Formatting toolbar (+ toolbar/* format helpers)
 │   │   ├── Sidebar.tsx               # Vault tree orchestrator
 │   │   ├── SearchPanel.tsx           # Vault-wide search & replace
 │   │   ├── DailyTaskGrid.tsx         # Planner UI host
@@ -106,7 +111,7 @@ Metis/
 │   │   ├── createEditorSlice.ts      # Editor tab + navigation slice
 │   │   └── createPlannerUiSlice.ts   # Planner UI slice
 │   ├── services/                     # llmService, keybindingRuntime, menuAcceleratorSync, …
-│   └── utils/                        # vaultNavigation, clipboard, formatError, …
+│   ├── utils/                        # linkGraph, noteNavigation, themeColors, vaultNavigation, …
 ├── src-tauri/src/
 │   ├── vault_fs/commands/            # sanitize, vault_open, read, write, tree_ops
 │   └── planner/                      # types, storage, ipc

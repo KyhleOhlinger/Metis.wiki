@@ -47,7 +47,7 @@ Subset of app settings for AI workflows — see [Settings and Preferences](Setti
 
 ## App-wide settings (separate)
 
-**Metis → Settings…** (⌘,) opens `SettingsModal` for General, Editor, Sticky notes, Hotkeys, and full AI/Personas/About sections. Same `settings.json` as the ⚙ tab.
+**Metis → Settings…** (⌘,) opens `SettingsModal` for General, **App theme**, Sticky notes, Hotkeys, and full AI/Personas/About sections. Same `settings.json` as the ⚙ tab.
 
 ## Selection toolbar integration
 

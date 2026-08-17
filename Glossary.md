@@ -5,7 +5,11 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | Term | Meaning |
 |------|---------|
 | **Vault** | A folder on disk holding `.md` notes, assets, and `.metis/vault.json`. All note content is plain markdown files you own. |
-| **Space** | A pinned sidebar section (`daily`, `meetings`, `summaries`, `assets`, `handwritten`, …). Created by vault setup; not a separate database. |
+| **Space** | A pinned sidebar **folder** section (`daily`, `meetings`, `summaries`, `assets`, `handwritten`, …). Created by vault setup; not the same as pinning individual notes. |
+| **Pinned note** | A user-marked note path in `vaultNoteNavigation.pinned` — appears in the sidebar **Pinned** dropdown. |
+| **Recent note** | Recently opened note paths in `vaultNoteNavigation.recent` — sidebar **Recent** dropdown (5 shown). |
+| **Backlink** | Another note that links to the current note via `[[wikilink]]` — shown in metadata (Source) and Visual backlinks bar. |
+| **App theme** | Full-shell colour preset (`editorBgPresetId`) — sidebar, editor, Command Center, planner; optional custom hex (`editorBgCustomColor`). |
 | **Source mode** | Raw markdown in CodeMirror — full syntax, toolbar, spellcheck, collapsed link/table previews; sticky fences always raw (rendered stickies in Visual only). |
 | **Visual mode** | HTML preview overlay (`marked` + DOMPurify). Wikilinks, external URLs, task checkboxes, and sticky wrap layout render here. |
 | **Wikilink** | `[[Note Title]]` or `[[path/note]]` — navigates to another vault note; aliases resolve via frontmatter. |

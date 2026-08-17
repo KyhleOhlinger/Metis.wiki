@@ -31,7 +31,7 @@ Metis runs as a Tauri desktop app with a React frontend and a Rust backend. This
 User → pick_folder (async dialog)
      → open_vault(path)
          Rust: CurrentVault[window], build_file_tree → VaultData
-     → useStore.setVault → noteIndex (names/paths), enrichNoteIndex (background)
+     → useStore.setVault → noteIndex (names/paths), enrichNoteIndex (background: frontmatter + backlinkIndex)
      → set_vault_watch → vault-changed on structural FS events
 
 Multi-window: File › Open Vault → open_vault_window → new window ?vault=…

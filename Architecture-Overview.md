@@ -19,9 +19,9 @@ Related pages:
 └──────────┴──────────────────────────┴──────────────┘
 ```
 
-- **Sidebar** — File tree (with pinned sections), vault-wide search panel, drag-and-drop, context menu.
-- **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel, in-editor find/replace.
-- **Theme picker** — header color selector now stays interactive across Planner/source transitions and closes on tab/file switch to prevent stale overlay blocking.
+- **Sidebar** — File tree (pinned **Spaces** folders), **Pinned / Recent** note dropdowns, vault-wide search panel, drag-and-drop, context menu.
+- **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel (links + backlinks), in-editor find/replace.
+- **App theme** — Header **App theme** picker on empty state, notes, planner, and agent run log; wraps full 3-pane shell via `editor-theme` CSS vars on the app root.
 - **Command Center** — **Info** (vault/planner stats), **AI ✦** (personas, scope, streaming, agent tools), **⚙** (AI-focused settings subset). App-wide **Settings…** (⌘,) opens `SettingsModal` separately — see [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences).
 - **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **JSON on disk** (shared app data or per-vault `.metis/planner/`); see [Planner Module](Planner-Module).
 
@@ -37,8 +37,14 @@ Two Zustand stores:
 | Component | Responsibility |
 |-----------|---------------|
 | `Editor.tsx` | Orchestrator: hooks (`useCodeMirrorEditor`, `useEditorPaneMode`), empty state |
-| `editor/EditorHeaderBar.tsx` | File name, save indicator, bg picker, source/visual toggle |
+| `editor/EditorHeaderBar.tsx` | File name, save indicator, App theme picker, source/visual toggle |
 | `editor/EditorMainContent.tsx` | Toolbar, metadata, CM host, preview, planner, agent log |
+| `sidebar/SidebarQuickNotes.tsx` | Pinned / Recent collapsible dropdowns |
+| `sidebar/QuickNoteList.tsx` | Shared dropdown list UI for quick notes |
+| `editor/NoteBacklinksBar.tsx` | Visual-mode incoming backlinks strip |
+| `utils/linkGraph.ts` | Wikilink extraction, `buildBacklinkIndex`, live `patchBacklinkIndexForSource` |
+| `utils/noteNavigation.ts` | Pinned/recent lists, `vaultNoteNavigation` helpers |
+| `utils/themeColors.ts` | Custom App theme colour derivation |
 | `hooks/useCodeMirrorEditor.ts` | CM6 create/destroy, external content sync, compartment hot-swap |
 | `Sidebar.tsx` | Vault tree orchestrator; menu actions; collapsed strip |
 | `sidebar/SidebarFileTreePanel.tsx` | Pinned Spaces + file tree, empty vault CTAs |
@@ -53,7 +59,7 @@ Two Zustand stores:
 | `config/keybindingRegistry.ts` | Default chord map + command metadata |
 | `services/keybindingRuntime.ts` | Resolve overrides, conflicts, CM keys |
 | `services/menuAcceleratorSync.ts` | Native menu accelerator sync on settings load/save |
-| `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, Planner, Editor, Sticky, Hotkeys, AI, Personas, Export, About |
+| `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, App theme, Sticky, Hotkeys, AI, Personas, Export, About |
 | `DailyTaskGrid.tsx` | Planner orchestrator; tab UIs in `components/planner/Planner*Tab.tsx`; persistence via `planner/plannerPersistence.ts` |
 | `planner/plannerStorage.ts` | Planner types, manifest helpers, template engine |
 | `planner/plannerPersistence.ts` | Disk I/O, shared/vault mode, mirror sync |
