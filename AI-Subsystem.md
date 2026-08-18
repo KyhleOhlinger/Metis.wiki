@@ -75,7 +75,9 @@ Scout uses `curatedSmallModelId(profile)` for cost control.
 
 ## Quick Actions (Selection Toolbar)
 
-The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run.
+The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run. By default they use the **active persona’s prompt/model** with the **default API provider**; you can pin a specific persona (and its provider) per action in settings.
+
+Changing the **default provider** prompts whether to repoint all personas to that profile (`changeDefaultProviderWithPrompt`).
 
 `QuickActionsSettings.tsx` (Command Center **⚙** tab or Settings modal) manages labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`. See [Settings and Preferences](Settings-And-Preferences).
 
@@ -123,5 +125,7 @@ Persistent audit log of AI agent runs — separate from the in-memory Command Ce
 
 - **Storage:** `agent-run-log.json` in app data (Rust `load_agent_run_log` / `append_agent_run_log` / `clear_agent_run_log`) — max 1000 entries.
 - **UI:** Main view page (`editorTab: agent-history`) — same pattern as Planner; open via **Run log ↗** in the AI tab header or History section.
-- **Code:** `src/services/agentRunLogService.ts`, `src/components/agentHistory/AgentRunHistoryPage.tsx`, instrumentation in `useAgentRun.ts` and `useSystemPersonaRuns.ts`.
+- **Filters:** Search with scope — **Title only** (persona, agent type, scope, file), **My messages**, **AI responses**, or **All content**; **date range** (from/to); status and agent-type dropdowns. Running totals (runs, messages, tokens, est. cost) reflect the filtered set.
+- **Export:** **Export CSV** / **Export JSON** for the current filtered runs — native save dialog via `saveTextViaDialog` (`pick_save_path` + `write_export_bytes`).
+- **Code:** `src/services/agentRunLogService.ts`, `src/utils/agentRunLogFilters.ts`, `src/components/agentHistory/AgentRunHistoryPage.tsx`, instrumentation in `useAgentRun.ts` and `useSystemPersonaRuns.ts`.
 - **Privacy:** Respects `settings.storeAiHistory` — when off, new runs are not appended to the log.

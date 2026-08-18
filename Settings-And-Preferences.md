@@ -9,7 +9,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | Section | What you configure |
 |---------|-------------------|
 | **General** | Spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
-| **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex (`editorBgPresetId`, `editorBgCustomColor`) |
+| **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex via colour wheel; custom picks auto-derive raised/overlay/gutter shades like presets (`editorBgPresetId`, `editorBgCustomColor`) |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test |

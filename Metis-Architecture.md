@@ -11,7 +11,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 See [Release Notes](Release-Notes) for full history.
 
 - **Navigation (v0.9.25–26)** — Collapsible **Pinned** / **Recent** sidebar dropdowns (5 recent max); `vaultNoteNavigation` in settings; **backlinks** index with live updates; pin from tree context menu or sidebar footer → [Metadata and Note Index](Metadata-And-Note-Index), [Feature Inventory](Feature-Inventory#navigation--quick-access)
-- **App theme (v0.9.19–24)** — Full-shell colour presets + **custom hex** via in-app colour wheel; auto syntax mode, accents, planner headers on light themes → [Settings and Preferences](Settings-And-Preferences)
+- **App theme (v0.9.19–24)** — Full-shell colour presets + **custom hex** via in-app colour wheel; auto syntax mode, accents, planner headers on light themes; wheel colours derive **multi-tone panel shades**; **adaptive markdown syntax** hues stay readable on chromatic backgrounds → [Settings and Preferences](Settings-And-Preferences)
 - **AI & run log (v0.9.21)** — Explicit chat/message APIs per provider preset; Agent Run Log egress labels, file path, token/cost clarity → [AI Subsystem](AI-Subsystem)
 - **Hotkeys (v0.9.12–13)** — Settings → Hotkeys; native menu accelerator sync → [Settings and Preferences](Settings-And-Preferences#hotkeys)
 

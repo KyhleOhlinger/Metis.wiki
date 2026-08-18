@@ -244,7 +244,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 - **File → Export PDF…** opens a modal with three scopes: **File** (active `.md` note), **Folder** (pick a vault subfolder), **Full Vault** (every `.md` note).
 - Sidebar: **Export PDF…** on notes; **Export Folder PDF…** on folders.
-- Pipeline: `buildNotePreviewHtml` → inline vault images → DOM mount with `data-color-scheme` + editor bg preset → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes`.
+- Pipeline: `buildNotePreviewHtml` → inline vault images → DOM mount with `data-color-scheme` + editor bg preset → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes` (native save dialog each time).
 - Matches Visual appearance: uses loaded `index.css` `.preview-prose` rules and the active **Background** preset from the editor toolbar / Settings.
 - Unsaved edits in the active note are included when exporting that note or the full vault.
 
@@ -259,7 +259,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
   - Strips `:::sticky` / `:::stickywrap` fences (keeps inner content)
 - Preview modal (`ConvertToJekyllModal.tsx`) — edit title, slug, date, categories; pick blog repo; preview output.
 - Export (`jekyllExportService.ts`) — `copy_files_to_folder` for images, `write_export_bytes` for `_posts/YYYY-MM-DD-slug.markdown`.
-- Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,). **No shipped defaults** — fields start empty until the user configures them.
+- Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,). **No shipped defaults** — fields start empty until the user configures them. PDF and other save-dialog exports do not use a persisted folder.
 
 ### UI feedback & navigation
 

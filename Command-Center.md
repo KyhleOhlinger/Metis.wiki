@@ -18,28 +18,31 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 
 ### Info
 
-- Vault path, note counts, save status
-- **Export** — Jekyll blog status + link to Settings → Export
-- Planner storage path (`get_planner_storage_dir`) — planner data is **not** in the vault
-- No settings link (use **Settings…** ⌘, for app preferences)
+- **Active note** — file, save status, and word/line/char stats (when a note is open)
+- **Vault** — name, full path, default image folder
+- **Export** — two cards: save-dialog formats (PDF, agent run CSV/JSON) and Jekyll `_posts/` destination; link to Settings → Export
+- **Planner** — storage mode, sync status, paths
+- **About** — app icon and tagline
 
-`src/components/commandCenter/info/InfoTab.tsx`
+`src/components/commandCenter/info/InfoTab.tsx`, `InfoExportSection.tsx`, `PlannerInfoSection.tsx`
 
 ### AI ✦
 
+- **Persona card** — system/custom chips, Run log, new persona, and link to AI settings
+- **Scope card** — File / Folder / Vault segments with note/folder picker
+- **Data sent to AI** — egress estimate banner (scoped `.md` content only)
 - **System personas:** Librarian (orphan scan), Task Manager (todo aggregation/sync), Handwriting OCR
 - **Custom personas:** user-defined prompts and models
-- Scope picker: current file, specific file, folder, full vault
 - Streaming responses, agent file tools (write/append/create with review step)
-- Egress transparency banner for folder, vault, current file, and specific file scopes
 - Pending file-change cards with apply confirm and success toast
-- Agent run log with loading state, filter-aware empty state, clear-log toasts
+- Collapsible **session history** (last 50 runs); full log opens in main view
 - Drag file/folder onto persona chip → scope toast (“press ⌘↵ to run”)
-- **Run log ↗** — opens the persistent Agent Run Log in the main editor view (runtime, tokens, est. cost, persona, model, scope)
 
 Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`. Full log UI: `src/components/agentHistory/AgentRunHistoryPage.tsx`.
 
 ### ⚙ (Settings)
+
+Card-style collapsible sections for **Personas**, **Quick Actions**, **AI & privacy**, and **API Providers**. Header links to full app settings (⌘,) for theme, export, hotkeys, etc.
 
 Subset of app settings for AI workflows — see [Settings and Preferences](Settings-And-Preferences#command-center--tab-ai-subset).
 
