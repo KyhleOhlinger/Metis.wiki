@@ -43,7 +43,8 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Custom personas | Provider profile + model + system prompt |
 | Scopes | Current file, specific file, folder, full vault |
 | Context tiers | Direct → TF-IDF → Scout |
-| Egress transparency | Estimate for folder/vault/current/specific-file scopes |
+| Note image vision | Optional Scope checkbox — vault rasters referenced in scoped notes attached to agent chat (max 8) |
+| Egress transparency | Estimate for folder/vault/current/specific-file scopes (includes image-attach note) |
 | Toasts / confirms | In-app `toastSuccess` / `toastError` / `appConfirm` — no native dialogs |
 | Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
 | Agent tools | Write, append, prepend, insert at cursor, create note |

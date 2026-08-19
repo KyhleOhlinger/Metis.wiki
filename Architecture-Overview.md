@@ -77,7 +77,8 @@ Two Zustand stores:
 
 | Service | Responsibility |
 |---------|---------------|
-| `llmService.ts` | Vercel AI SDK gateway — streaming, tools, vision OCR, connection tests, model lists |
+| `llmService.ts` | Vercel AI SDK gateway — streaming, tools, agent vision, OCR, connection tests, model lists |
+| `agentVisionContext.ts` | Resolve + load vault images referenced in agent note context |
 | `providerRegistry.ts` | Maps provider profiles → `@ai-sdk/*` factories |
 | `metisFetch.ts` | Tauri fetch + host pinning for all provider HTTP |
 | `menuAcceleratorSync.ts` | Build accelerator map → `sync_menu_accelerators` IPC |

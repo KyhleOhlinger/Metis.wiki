@@ -80,6 +80,20 @@ Checks:
 3. For enterprise TLS chains, confirm OS trust store includes required CA certs (`native-tls` is used).
 4. Run connection test in Settings → AI.
 
+## Agent says it cannot view images
+
+Symptoms:
+
+- Persona replies that it cannot see images, or asks you to describe screenshots that are already in the note.
+
+Checks:
+
+1. Check **Include images** on the AI tab Scope card (off by default).
+2. The note must embed a **vault-local** raster image (`![[photo.png]]` or `![](assets/photo.png)`). Remote `https:` images are not attached.
+3. The persona model must be **vision-capable** (e.g. `gpt-4o`, `gemini-2.0-flash`, Claude Sonnet). Text-only models (many Groq Llama IDs) cannot receive image parts.
+4. At most **8** images are attached per run; SVG is skipped. Oversized files (>15 MB) are skipped.
+5. Confirm the egress banner mentions referenced vault images before you send.
+
 ## Planner Button or Mode Issues
 
 Symptoms:

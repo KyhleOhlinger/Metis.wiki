@@ -29,10 +29,10 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 ### AI ✦
 
 - **Persona card** — system/custom chips, Run log, new persona, and link to AI settings
-- **Scope card** — File / Folder / Vault segments with note/folder picker
-- **Data sent to AI** — egress estimate banner (scoped `.md` content only)
+- **Scope card** — File / Folder / Vault segments with note/folder picker; **Include images** checkbox (custom personas) to attach referenced vault images
+- **Data sent to AI** — egress estimate banner (scoped `.md` content; images only if Include images is checked)
 - **System personas:** Librarian (orphan scan), Task Manager (todo aggregation/sync), Handwriting OCR
-- **Custom personas:** user-defined prompts and models
+- **Custom personas:** user-defined prompts and models; check **Include images** to send scoped note embeds as vision context (vision-capable model, max 8)
 - Streaming responses, agent file tools (write/append/create with review step)
 - Pending file-change cards with apply confirm and success toast
 - Collapsible **session history** (last 50 runs); full log opens in main view

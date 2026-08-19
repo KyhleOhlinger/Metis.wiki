@@ -56,6 +56,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 
 ### Assets & System
 - `save_asset` — decode base-64 image, write to `assets/`, return vault-relative path
+- `read_vault_image_base64` — read a vault-local raster image as base-64 for vision OCR and agent image context (png/jpeg/gif/webp/avif/bmp; max 15 MB; vault-bounded)
 - `check_spelling` — batch spellcheck words against bundled Hunspell dictionaries
 - `suggest_spelling` — return up to 5 suggestions per misspelled word
 - `list_dictionaries` — list available bundled dictionary language codes

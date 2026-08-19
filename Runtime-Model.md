@@ -71,7 +71,8 @@ Watcher ignores `Modify(Data)` so auto-save does not refresh the sidebar tree.
 
 ```
 Run → buildSmartContext (summaries → tier pick → get_files_content)
-    → streamResponse → onChunk / onDone
+    → loadAgentVisionImages (if Include images is checked; referenced vault rasters, max 8)
+    → streamResponse (text + optional image parts) → onChunk / onDone
     → toolCalls? → agent_write_note or merge + save_note
     → syncUiAfterDiskWrites when active file touched
     → addHistory (if storeAiHistory)

@@ -73,6 +73,22 @@ Custom personas are fully user-configurable. Personas can be individually enable
 
 Scout uses `curatedSmallModelId(profile)` for cost control.
 
+## Note images (vision context)
+
+Agent runs previously sent markdown only, so models treated `![[photo.png]]` as text and replied that they could not view images.
+
+`useAgentRun` collects vault-local raster embeds from the scoped context (`src/services/agentVisionContext.ts`) and `streamResponse` sends them as multimodal user parts (same `{ type: "image" }` shape as handwriting OCR) **only when Include images is checked** on the Scope card (off by default).
+
+| Guard | Value |
+|------|--------|
+| Opt-in | **Include images** checkbox on the Scope card (off by default) |
+| Source | Images **referenced in scoped notes only** — not the whole `assets/` folder |
+| Formats | png, jpeg, gif, webp, bmp, avif via `read_vault_image_base64` (SVG excluded) |
+| Cap | 8 images per request; 15 MB per file (Rust) |
+| Models | Requires a vision-capable persona model |
+
+Librarian / Task Manager runs stay text-only. Handwriting OCR is unchanged (one image per `generateVisionCompletion` call).
+
 ## Quick Actions (Selection Toolbar)
 
 The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run. By default they use the **active persona’s prompt/model** with the **default API provider**; you can pin a specific persona (and its provider) per action in settings.

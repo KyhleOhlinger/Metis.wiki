@@ -9,6 +9,7 @@ How to extend Metis safely — providers, personas, IPC, editor plugins, and vau
 3. Packaged builds allow `https://**` and localhost in capabilities/CSP; `assertProfileHost` blocks cross-host redirects.
 4. Add model context hints in `contextBuilder.ts` (`MODEL_CONTEXT_TOKENS` / `inferContextTokens`) for novel model ids.
 5. Personas bind via `providerProfileId`; `llmService.ts` routes via `providerRegistry.ts` (`@ai-sdk/*` or openai-compatible URL).
+6. Agent chat attaches vault images **when Include images is checked** via `agentVisionContext.ts` + `streamResponse(…, images)`. New vision paths must reuse `read_vault_image_base64` (do not add a parallel image-read IPC).
 
 → [AI Subsystem](AI-Subsystem), [Settings and Preferences](Settings-And-Preferences)
 

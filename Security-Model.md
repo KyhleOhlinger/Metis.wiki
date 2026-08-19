@@ -91,7 +91,7 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 
 ## Data Minimisation
 
-Only the specific note content required for the AI task is sent to the cloud. The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call.
+Only the specific note content required for the AI task is sent to the cloud. The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call. Raster images **referenced in that scoped markdown** (not the whole assets folder) are sent as vision parts **only when Include images is checked** — max 8 per run, via `read_vault_image_base64` (vault boundary + 15 MB cap; SVG excluded).
 
 ## Structured audit notes (2026-05-12)
 
