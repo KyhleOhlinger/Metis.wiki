@@ -28,7 +28,7 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 
 ### AI ✦
 
-- **Persona card** — system/custom chips, Run log, new persona, and link to AI settings
+- **Agents card** — **Run log ↗** (top right), system/custom chips (scrollable), **+ New persona**, **AI settings**
 - **Scope card** — File / Folder / Vault segments with note/folder picker; **Include images** checkbox (custom personas) to attach referenced vault images
 - **Data sent to AI** — egress estimate banner (scoped `.md` content; images only if Include images is checked)
 - **System personas:** Librarian (orphan scan), Task Manager (todo aggregation/sync), Handwriting OCR
@@ -39,6 +39,8 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 - Drag file/folder onto persona chip → scope toast (“press ⌘↵ to run”)
 
 Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`. Full log UI: `src/components/agentHistory/AgentRunHistoryPage.tsx`.
+
+**Open run log:** **Run log ↗** in the Agents card (AI tab, top right), **`Cmd+Shift+L`** (Settings → Hotkeys), or **`Cmd+P`** → `>` → **Open Agent Run Log**.
 
 ### ⚙ (Settings)
 
