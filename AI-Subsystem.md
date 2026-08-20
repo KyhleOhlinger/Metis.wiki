@@ -138,10 +138,11 @@ Persistent audit log of AI agent runs — separate from the in-memory Command Ce
 | Persona / model / provider | Run snapshot at completion |
 | Scope / file | Summary row shows vault-relative **file path**; expanded **Context** row shows egress size + retrieval method (`contextEgressLabel`) |
 | Tokens / cost | Explicit empty labels (`No usage recorded`, `No cost (no usage)`) instead of bare dashes |
+| Full request / response | Sidecar JSON loaded on click from `agent-run-transcripts/{id}.json` (system prompt, context, user message, reply, tool args) |
 
-- **Storage:** `agent-run-log.json` in app data (Rust `load_agent_run_log` / `append_agent_run_log` / `clear_agent_run_log`) — max 1000 entries.
-- **UI:** Main view page (`editorTab: agent-history`) — same pattern as Planner; open via **Run log ↗** in the AI tab header or History section.
-- **Filters:** Search with scope — **Title only** (persona, agent type, scope, file), **My messages**, **AI responses**, or **All content**; **date range** (from/to); status and agent-type dropdowns. Running totals (runs, messages, tokens, est. cost) reflect the filtered set.
-- **Export:** **Export CSV** / **Export JSON** for the current filtered runs — native save dialog via `saveTextViaDialog` (`pick_save_path` + `write_export_bytes`).
-- **Code:** `src/services/agentRunLogService.ts`, `src/utils/agentRunLogFilters.ts`, `src/components/agentHistory/AgentRunHistoryPage.tsx`, instrumentation in `useAgentRun.ts` and `useSystemPersonaRuns.ts`.
-- **Privacy:** Respects `settings.storeAiHistory` — when off, new runs are not appended to the log.
+- **Storage:** `agent-run-log.json` index in app data (metadata + short previews, max 1000 entries) plus `agent-run-transcripts/{id}.json` sidecars for the full request (system prompt, retrieved context, user message) and response (reply, errors, tool-call args). Image pixels are not stored. Rust: `load_agent_run_log` / `append_agent_run_log` / `load_agent_run_transcript` / `clear_agent_run_log`. Dropped index rows delete matching sidecars.
+- **UI:** Main view page (`editorTab: agent-history`) — same pattern as Planner; open via **Run log ↗** in the AI tab header or History section. Expand a run and click **Show full request** / **Show full response** to lazy-load the sidecar (Copy available). Runs from before this feature have no sidecar.
+- **Filters:** Search with scope — **Title only** (persona, agent type, scope, file), **My messages**, **AI responses**, or **All content**; **date range** (from/to); status and agent-type dropdowns. Running totals (runs, messages, tokens, est. cost) reflect the filtered set. Search uses the index previews, not sidecar bodies.
+- **Export:** **Export CSV** / **Export JSON** for the current filtered runs (index fields, including previews) — native save dialog via `saveTextViaDialog` (`pick_save_path` + `write_export_bytes`).
+- **Code:** `src/services/agentRunLogService.ts`, `src/utils/agentRunLogFilters.ts`, `src/components/agentHistory/AgentRunHistoryPage.tsx`, `RunTranscriptActions.tsx`, instrumentation in `useAgentRun.ts` and `useSystemPersonaRuns.ts`.
+- **Privacy:** Respects `settings.storeAiHistory` — when off, new runs are not appended to the log or transcript directory.

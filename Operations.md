@@ -15,7 +15,7 @@
 ## Backup Guidance
 
 - Back up vault folders (`.md`, assets, `.metis/` including `planner/` when using vault mode).
-- Back up OS app-data if you need personas/settings portability (`settings.json`, shared planner JSON under app data).
+- Back up OS app-data if you need personas/settings/run-log portability (`settings.json`, `agent-run-log.json`, `agent-run-transcripts/`, shared planner JSON under app data).
 - For **shared planner** mode, vault `.metis/planner/` mirrors are updated on save — include vault folders in backups for redundancy.
 
 ## Network Operations

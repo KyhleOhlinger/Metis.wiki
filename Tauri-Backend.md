@@ -71,7 +71,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 ### Persistence
 `load_personas`, `save_personas`, `load_settings`, `save_settings` — read/write JSON files in the OS app-data directory
 
-`load_agent_run_log`, `append_agent_run_log`, `clear_agent_run_log` — persistent AI run history (`agent-run-log.json`, max 1000 entries)
+`load_agent_run_log`, `append_agent_run_log`, `load_agent_run_transcript`, `clear_agent_run_log` — AI run index (`agent-run-log.json`, max 1000 entries) plus full-text sidecars in `agent-run-transcripts/{id}.json` (8 MB cap, `0600` on Unix). Run ids are filename-safe (`[A-Za-z0-9_-]`). Clearing the log deletes the transcript directory.
 
 ## Tauri Events
 

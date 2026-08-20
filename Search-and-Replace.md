@@ -49,8 +49,11 @@ Full-text search across every `.md` file in the active vault, including file nam
 ### Opening
 
 - Click the **search icon** in the sidebar header
-- Press `Cmd/Ctrl+Shift+F` (opens sidebar if collapsed, switches to search view)
+- Press `Cmd/Ctrl+Shift+F` (opens sidebar if collapsed, overlays search on the file tree)
 - Press `Cmd/Ctrl+F` while the sidebar is the last-interacted pane
+- Command palette (`>`) → **Search vault**
+
+The file tree stays mounted underneath; **Esc**, the back arrow, or the search icon again dismisses the overlay.
 
 ### UI (SearchPanel.tsx)
 

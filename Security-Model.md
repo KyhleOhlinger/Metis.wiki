@@ -43,7 +43,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
 | **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`. Only **additive** allowlisting is used (`ADD_TAGS: ["input"]`, plus `ADD_ATTR` for task-list attributes and `data-src`). DOMPurify’s default blocklist still removes `script`, `iframe`, `object`, `embed`, and other high-risk tags unless explicitly allowed. Local images: `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards after **`resolveImageSrc`** enforces the vault boundary |
-| **JSON payload validation** | `save_personas` / `save_settings` validate JSON, cap size at 2 MB, and write with mode `0600` on Unix |
+| **JSON payload validation** | `save_personas` / `save_settings` / agent-run index validate JSON, cap size at 2 MB, and write with mode `0600` on Unix. Agent-run **transcripts** use the same owner-only write with an 8 MB cap. Transcript filenames are restricted to `[A-Za-z0-9_-]` run ids (no path traversal). |
 | **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
 
 ## Content Security Policy (CSP)

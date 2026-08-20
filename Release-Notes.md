@@ -2,6 +2,21 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.10.1 (2026-08-20)
+
+- **Search:** Vault search overlays the file tree instead of replacing it; Esc / back / search icon dismiss. Collapsed sidebar includes search.
+- **Command palette:** `>` commands for search, new note/folder, daily note, Command Center AI/Info, Settings sections, open/create vault
+
+## v0.10.0 (2026-08-20)
+
+- **Planner:** Segment tabs; markdown toolbar only while a cell is editing; Daily Log 1/2/4-week span, Today jump, upcoming chips, click-to-edit
+- **Planner navigation:** Week headers ↔ Weekly Review, monthly labels ↔ Weekly, weekly rows ↔ Daily Log; command palette planner jumps
+- **Monthly Review:** One sticky header, current-month highlight, **Mark complete** (content edits no longer auto-stamp `date_completed`)
+- **PTO & Events:** Remaining meter, Coming up / Complete / All, date sort, confirm delete, row focus from Daily Log
+- **Goals / Templates / Reviews:** Goal reorder, target date, archive; Templates Plan vs Layout; confirmed removes
+- **Export:** Week or month as markdown via date nav or `> Export planner week/month`
+- **Chrome:** Click sync status → Command Center Info → Planner; planner spellcheck follows Settings
+
 ## v0.9.27 (2026-08-17)
 
 - **Docs:** Wiki sync — App theme, navigation (pinned/recent/backlinks), architecture map, metadata index, glossary, release notes through v0.9.26

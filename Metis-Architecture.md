@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.9.27 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.10.0 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,8 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Planner (v0.10.0)** — Segment tabs, 1/2/4-week Daily Log, cross-tab jumps, monthly Mark complete, tracker filters/meter, week/month markdown export → [Planner Module](Planner-Module)
+- **Agent Run Log** — Full request/response stored as app-data sidecars; expand a run and click **Show full request** / **Show full response** → [AI Subsystem](AI-Subsystem#agent-run-log)
 - **Agent vision (v0.9.45)** — Optional **Include images** on the AI Scope card attaches scoped note embeds as multimodal input → [AI Subsystem](AI-Subsystem#note-images-vision-context)
 - **Navigation (v0.9.25–26)** — Collapsible **Pinned** / **Recent** sidebar dropdowns (5 recent max); `vaultNoteNavigation` in settings; **backlinks** index with live updates; pin from tree context menu or sidebar footer → [Metadata and Note Index](Metadata-And-Note-Index), [Feature Inventory](Feature-Inventory#navigation--quick-access)
 - **App theme (v0.9.19–24)** — Full-shell colour presets + **custom hex** via in-app colour wheel; auto syntax mode, accents, planner headers on light themes; wheel colours derive **multi-tone panel shades**; **adaptive markdown syntax** hues stay readable on chromatic backgrounds → [Settings and Preferences](Settings-And-Preferences)
@@ -84,7 +86,7 @@ Settings modal **(⌘,)** is a global overlay — not drawn in the diagram above
 ## Core design principles
 
 1. **Vault-local notes** — all user content in a folder they control (`.md`, assets, `.metis/vault.json`).
-2. **App-global preferences** — `settings.json`, `personas.json`, and **shared** planner JSON (app data) live outside the vault. **Vault planner** mode stores JSON under `<vault>/.metis/planner/`.
+2. **App-global preferences** — `settings.json`, `personas.json`, agent run log/transcripts, and **shared** planner JSON (app data) live outside the vault. **Vault planner** mode stores JSON under `<vault>/.metis/planner/`.
 3. **Fail-closed filesystem** — Rust commands enforce vault boundary via per-window `CurrentVault` + canonical paths ([Security Model](Security-Model)).
 4. **Minimal AI egress** — only scoped note content is sent; tiered context (Direct → TF-IDF → Scout) limits folder/vault runs ([AI Subsystem](AI-Subsystem)).
 5. **Topic pages over monoliths** — this file links outward; implementation detail stays in focused wiki pages.

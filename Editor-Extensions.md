@@ -268,7 +268,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 - **Editor header** — save state indicator.
 - **Backlinks** — MetadataPanel shows notes that link to the open file (`backlinkIndex` from vault enrichment).
 - **Export hub** — unified modal for PDF scopes + Jekyll (sidebar **Export…**, palette `> export`).
-- **Command palette** — type `>` for actions (planner, run log, export, settings, vault search, source/visual).
+- **Command palette** — type `>` for actions (search, new note/daily note, planner, Command Center AI/Info, run log, settings sections, export, vaults, source/visual).
 
 ## Adding New Extensions
 

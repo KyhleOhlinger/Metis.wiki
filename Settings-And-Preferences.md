@@ -52,7 +52,7 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `defaultProviderProfileId` | Default when creating a persona |
 | `allowedAiHosts` | Hostnames derived from profile URLs (display/preflight) |
 | `quickActions` | Selection toolbar actions |
-| `storeAiHistory` | Whether to keep in-memory AI run history |
+| `storeAiHistory` | In-memory session history (last 50) and persistent Agent Run Log (index + full-text sidecars) |
 | `aiHistoryMaxResponseChars` | Cap per history entry (default 32_000) |
 | `spellcheckEnabled` | Editor spellcheck on/off |
 | `spellcheckLanguage` | Hunspell dictionary id |

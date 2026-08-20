@@ -33,7 +33,7 @@ By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** a
                                 ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │  Editor.tsx (planner branch)  →  DailyTaskGrid.tsx (orchestrator) │
-│    • Tab bar + date nav + shared Toolbar                         │
+│    • Segment tabs, toolbar only while a cell is editing, date nav with period + week-span + export
 │    • plannerScrollRef — scroll region for tab content            │
 └───────────────────────────────┬─────────────────────────────────┘
                                 ▼
@@ -48,11 +48,11 @@ By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** a
 
 | File | Role |
 |------|------|
-| `src/components/DailyTaskGrid.tsx` | Planner orchestrator (~260 lines): wires hooks, chrome, tab panels |
-| `src/components/planner/PlannerChrome.tsx` | Tab bar + date navigation shell |
-| `src/components/planner/PlannerTabBar.tsx` | Tab buttons |
-| `src/components/planner/PlannerDateNav.tsx` | Month/week navigation controls |
-| `src/components/planner/PlannerDailyTab.tsx` | Daily Log grid (4-week view, cell expand/focus) |
+| `src/components/DailyTaskGrid.tsx` | Planner orchestrator: wires hooks, chrome, tab panels, week/month markdown export |
+| `src/components/planner/PlannerChrome.tsx` | Title/subtitle, segment tabs, date nav, toolbar-on-edit, clickable sync |
+| `src/components/planner/PlannerTabBar.tsx` | Command Center–style segment tabs |
+| `src/components/planner/PlannerDateNav.tsx` | Period nav, Daily 1/2/4-week span, Export markdown |
+| `src/components/planner/PlannerDailyTab.tsx` | Daily Log grid (1–4 week columns, today highlight, week-header jump) |
 | `src/components/planner/PlannerWeeklyTab.tsx` | Weekly review rows for the visible month |
 | `src/components/planner/PlannerMonthlyTab.tsx` | Monthly review + achievements grid |
 | `src/components/planner/PlannerTemplatesTab.tsx` | Cadence templates + layout block labels |
@@ -75,7 +75,9 @@ By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** a
 | `src/planner/plannerTemplatesEngine.ts` | Template apply + layout block helpers |
 | `src/planner/plannerTrackerSync.ts` | Tracker → daily cell banner/status sync |
 | `src/planner/plannerGoalsReviews.ts` | Goals/reviews load-save helpers |
-| `src/planner/plannerFieldHeights.ts` | Per-field resize heights (`metis_planner_field_heights_v1`) |
+| `src/planner/plannerUpcoming.ts` | Next-7-days PTO/holiday/trip chips for Daily Log |
+| `src/planner/plannerExportMarkdown.ts` | Week/month markdown export helpers |
+| `src/planner/dailyWeekSpan.ts` | Persist Daily Log column count (`metis_planner_daily_week_span_v1`) |
 | `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
 | `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts; optional `resizable` mode |
 | `src/components/planner/PlannerResizableEditorShell.tsx` | Drag handle + height persistence for active cells |
@@ -134,8 +136,8 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 ```
 
 - **`week_*_*` keys** — Monday/Friday day-of-month pair identifying a work week row (see `weekKey()` in `DailyTaskGrid.tsx`).
-- **Weekly Review UI** — lists Mondays inside the navigated **calendar month** (not the Daily Log’s rolling four-week window).
-- **Monthly Review UI** — single scrollable year view; opens scrolled to the **current month** when viewing the current year.
+- **Weekly Review UI** — lists Mondays inside the navigated **calendar month** (not the Daily Log’s rolling week window). Current week is highlighted; left column opens Daily Log for that week.
+- **Monthly Review UI** — single scrollable year view with one sticky header; opens scrolled to the **current month** when viewing the current year. **Mark complete** sets `date_completed` (content edits no longer auto-stamp). Month name opens Weekly Review.
 
 ### Backup and portability
 
@@ -150,27 +152,28 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ## Tabs
 
-- **Daily Log** — Monday-Friday grid with per-day planning/log fields and special-day statuses.
-- **Weekly Review** — week-sorted retrospective notes with `Action Points`.
-- **Monthly Review** — month-level guided reflection prompts.
-- **Reviews** — CSS grid aligned with Daily Log defaults (`110px` row-label track + `minmax(210px,1fr)` content tracks, `gap-1.5`, `min-w-[980px]`): five theme-aware **`planner-grid-header`** editable column titles, matching row headers for each cycle (`textarea`), four markdown **work cells** (`PlannerCodeMirrorField` in `rounded-md border … bg-surface-overlay/30 p-2`), **Remove** column. Implemented in `ReviewsPlannerGrid.tsx`; data in `metis_planner_reviews_v1`.
-- **Goals** — user-defined goal sections (editable titles + markdown bodies), persisted separately from the task manifest.
-- **Templates** — reusable recurring planning templates (daily/weekly/monthly/interval).
-- **PTO & Events** — tracker tables for holidays, PTO, conferences, and office trips.
+- **Daily Log** — Monday-Friday grid (1, 2, or 4 week columns, persisted). Upcoming strip (next 7 days of tracker events). Week headers open Weekly Review. Empty cells show **Click to edit**. **Today** jumps and scrolls to the current day.
+- **Weekly Review** — week-sorted retrospective notes; current week highlighted; template vs written copy is visually distinct.
+- **Monthly Review** — year grid with one sticky header, current-month highlight, **Mark complete**.
+- **Reviews** — CSS grid aligned with Daily Log defaults (`110px` row-label track + `minmax(210px,1fr)` content tracks, `gap-1.5`, `min-w-[980px]`): five theme-aware **`planner-grid-header`** editable column titles, matching row headers for each cycle (`textarea`), four markdown **work cells** (`PlannerCodeMirrorField` in `rounded-md border … bg-surface-overlay/30 p-2`), **Remove** column (confirms first). Implemented in `ReviewsPlannerGrid.tsx`.
+- **Goals** — named sections with optional target date, drag/up-down reorder, archive, and confirmed remove.
+- **Templates** — **Plan templates** vs **Layout** sub-panes (cadence fill vs block labels).
+- **PTO & Events** — tracker tables with PTO remaining meter, Coming up / Complete / All filter, date sort, confirmed delete, row focus from Daily Log.
 
 ## Daily Log Behavior
 
-- Uses week columns and weekday rows (Monday-Friday).
+- Uses week columns (1 / 2 / 4, stored in `localStorage`) and weekday rows (Monday-Friday).
+- An **Upcoming** chip strip lists tracker holidays, PTO, conferences, and trips overlapping the next 7 days; click opens PTO & Events on that row.
 - Workdays expose:
   - Primary block label (default: `What do I want to do`)
   - Optional secondary block label (default: `What did I do`)
 - Daily block labels and secondary-block visibility are template-editable.
 - Template changes apply from the current date onward; historical entries remain unchanged.
-- **Work-day cells (any date):** collapsed cells match the usual compact layout. When you activate a **work** cell, the Daily Log switches to a **weighted CSS grid**: that cell’s **week column** uses `4fr` vs `1fr` on the others (~half of the four week columns), and its **weekday row** uses `3fr` vs `1fr` on the others (~40% of Mon–Fri height), giving roughly **¼ of the grid footprint** while sibling rows/columns shrink. The grid shell **`flex-1 min-h-0`** fills the planner scroll pane while expanded (horizontal scroll preserved via `min-w-[980px]`). Active editing fills the enlarged card with flex layout; blur / tab change / week nav clears expansion.
+- **Work-day cells (any date):** collapsed cells match the usual compact layout; empty preview shows **Click to edit**. When you activate a **work** cell, the Daily Log switches to a **weighted CSS grid**: that cell’s **week column** uses `4fr` vs `1fr` on the others, and its **weekday row** uses `3fr` vs `1fr` on the others. The markdown **toolbar appears only while a cell is editing**. Week column headers open Weekly Review for that Monday. **Today** sets the anchor week and scrolls to `[data-daily-today]`.
 - Special-day statuses disable work-entry behavior and display centered labels.
 - Office Trips are non-destructive and render as top-of-cell banners (they do not replace the block).
 - Date navigation controls are context-aware:
-  - Daily Log: Previous Week / Today / Next Week
+  - Daily Log: Previous Week / **Today** / Next Week, plus **1w / 2w / 4w** and **Export markdown**
   - Weekly Review: Previous Month / This Month / Next Month
   - Monthly Review: Previous Year / This Year / Next Year
 - Templates, Reviews, Goals, and PTO & Events intentionally hide date-navigation controls.
@@ -183,9 +186,9 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ## Goals
 
-- Persisted in `goals.json` (array of sections with `id`, `title`, `content`).
+- Persisted in `goals.json` (array of sections with `id`, `title`, `content`, optional `targetDate`, `archived`).
 - Default sections on first load: **Business related** and **Self-Improvement** (empty bodies).
-- Users may add/remove sections arbitrarily; each section has an editable title and a markdown editor (`PlannerCodeMirrorField`).
+- Users may add, reorder (drag or Up/Down), archive, or remove sections (remove confirms). Each section has an editable title, optional target date, and a markdown editor (`PlannerCodeMirrorField`).
 - Clearing all sections persists an empty array; the next launch with **no** saved key still seeds the two defaults (fresh profile).
 
 ## Template Engine
@@ -203,7 +206,7 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 - Disable/Delete flow supports a **Final Day** cutoff:
   - occurrences after that date are removed for that template
   - manual edits remain untouched
-- The Templates tab also includes planner block template controls:
+- The Templates tab splits **Plan templates** vs **Layout**:
   - Daily Log block labels + optional secondary block toggle
   - Weekly Review header labels + default body template
   - Monthly Review header labels + prompt list
@@ -239,8 +242,8 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 ## PTO Counter
 
 - `Total Allocation` is editable.
-- `PTO Remaining` is computed:
-  - `total_allocation - sum(days_taken)`.
+- `PTO Remaining` is computed (`total_allocation - sum(days_taken)`) and shown as a meter.
+- Tables default to **Coming up** (Coming Up + Pending); **Complete** and **All** filters; display-sorted by date. Delete confirms first.
 
 ## Sync Engine Notes
 
@@ -250,9 +253,12 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ## Markdown Toolbar in Planner
 
-- On **Daily Log**, **Weekly Review**, **Monthly Review**, **Templates**, **Reviews**, and **Goals** tabs, the same formatting toolbar as the note editor appears above the scroll region.
+- The formatting toolbar appears **only while a planner cell is editing** (Daily Log expanded cell or another tab’s focused field). Spellcheck uses the same Settings toggle as the note editor.
 - Daily Log work cells use **`PlannerCodeMirrorField`** (CodeMirror markdown) for planned/did text so toolbar actions apply; special-day cells have no markdown editor.
 - Toolbar actions apply to whichever `PlannerCodeMirrorField` last received focus (shared `EditorView` ref).
+- Click the **sync status** in the planner header to open **Command Center → Info → Planner**.
+- **Export markdown** on Daily / Weekly / Monthly writes the current week or month via the native save dialog (`plannerExportMarkdown.ts`).
+- Command palette (`>`): Planner this week, Weekly/Monthly/PTO/Goals/Templates/Reviews, Export planner week/month.
 - **Calendar** (toolbar): click a day → **Daily Log** (expands that weekday when Mon–Fri); click the **Wk** column → **Weekly Review** for that week; click the **month title** → **Monthly Review** for that month. Uses `plannerNavigateTo` in `useStore` (same control from the note editor toolbar — switches to Planner automatically).
 
 ## External links
@@ -266,7 +272,7 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 ## Monthly Review Layout
 
 - Monthly reviews are shown on one consolidated page per year (all 12 months visible together).
-- Each month uses three columns: month label · **Issues Encountered** (`monthly_review.content`, seeded from template prompts — prompts are not duplicated as a separate read-only list) · **Monthly Achievements** (`monthly_review.achievements`) on the **right**.
+- Each month uses three columns: month label (opens Weekly Review) · **Issues Encountered** · **Monthly Achievements**, under one sticky header. **Mark complete** sets `date_completed` to today (toggle to clear). Editing content no longer auto-stamps completion.
 - Stored per month: `monthly_review.content`, `monthly_review.achievements`, and optional `monthly_review.date_completed` metadata.
 - Prompt template changes influence current/future months that have not been manually edited.
 

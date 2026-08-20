@@ -49,7 +49,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
 | Agent tools | Write, append, prepend, insert at cursor, create note |
 | Selection toolbar | Quick actions on highlighted text |
-| Agent run log | Persistent run history (runtime, tokens, est. cost) in main view |
+| Agent run log | Persistent run history (runtime, tokens, est. cost) plus click-to-load full request/response sidecars |
 | Handwriting OCR | System persona — vision transcription of vault images in `handwritten/` |
 
 → [Command Center](Command-Center), [AI Subsystem](AI-Subsystem), [Settings and Preferences](Settings-And-Preferences)
@@ -60,9 +60,12 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 |------------|--------|
 | Tabs | Daily Log, Weekly/Monthly Review, Reviews, Goals, Templates, PTO & Events |
 | Persistence | Versioned JSON on disk — **Shared** (app data) or **Vault** (`.metis/planner/` per vault); see [Planner Module](Planner-Module) |
-| Templates | Cadence-based plan seeding, layout templates |
-| Tracker | Holidays import, PTO, conferences, office trips |
-| Shared toolbar | Same markdown toolbar as note editor |
+| Daily Log | 1/2/4-week span, Today jump, upcoming chips, click-to-edit |
+| Templates | Cadence-based plan seeding vs layout labels (sub-toggle) |
+| Tracker | Holidays import, PTO meter + filters, conferences, office trips |
+| Goals | Reorder, target date, archive |
+| Export | Week/month markdown via save dialog or command palette |
+| Shared toolbar | Same markdown toolbar as note editor (shown while editing); spellcheck from settings |
 
 → [Planner Module](Planner-Module)
 
@@ -84,7 +87,7 @@ Default shortcuts below; all are rebindable in **Settings → Hotkeys** (⌘,).
 
 | Shortcut (default) | Action |
 |----------|--------|
-| `Cmd+P` | Fuzzy note switcher (names + aliases, status filters); type `>` for commands |
+| `Cmd+P` | Fuzzy note switcher (names + aliases, status filters); type `>` for commands (search, notes, planner, Command Center, settings, export) |
 | `Cmd+Shift+F` | Vault-wide search panel |
 | `Cmd+F` / `Cmd+R` | In-editor find / replace |
 | Wikilinks | Click in Source or Visual |
@@ -118,6 +121,7 @@ Deterministic markdown converter writes Chirpy posts to `_posts/` and copies ref
 | Scope | How |
 |-------|-----|
 | **PDF / Jekyll** | Sidebar **Export…** on notes, or command palette `> export` |
+| **Planner week/month** | Planner date nav **Export markdown**, or `> Export planner week` / `> Export planner month` |
 
 → [Editor Extensions](Editor-Extensions#ui-feedback--navigation)
 

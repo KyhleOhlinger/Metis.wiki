@@ -21,16 +21,16 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 - **Active note** — file, save status, and word/line/char stats (when a note is open)
 - **Vault** — name, full path, default image folder
 - **Export** — two cards: save-dialog formats (PDF, agent run CSV/JSON) and Jekyll `_posts/` destination; link to Settings → Export
-- **Planner** — storage mode, sync status, paths
+- **Planner** — storage mode, sync status, paths (`#cc-info-planner`; also opened from the planner header sync label)
 - **About** — app icon and tagline
 
 `src/components/commandCenter/info/InfoTab.tsx`, `InfoExportSection.tsx`, `PlannerInfoSection.tsx`
 
 ### AI ✦
 
-- **Agents card** — **Run log ↗** (top right), system/custom chips (scrollable), **+ New persona**, **AI settings**
+- **Agents card** — **Run log ↗** (top right), system/custom chips (wraps to show all), **+ New persona**, **AI settings**
 - **Scope card** — File / Folder / Vault segments with note/folder picker; **Include images** checkbox (custom personas) to attach referenced vault images
-- **Data sent to AI** — egress estimate banner (scoped `.md` content; images only if Include images is checked)
+- **Data sent to AI** — compact egress estimate banner (scrolls if the summary is long; scoped `.md` content; images only if Include images is checked)
 - **System personas:** Librarian (orphan scan), Task Manager (todo aggregation/sync), Handwriting OCR
 - **Custom personas:** user-defined prompts and models; check **Include images** to send scoped note embeds as vision context (vision-capable model, max 8)
 - Streaming responses, agent file tools (write/append/create with review step)
@@ -40,7 +40,7 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 
 Hooks: `useAgentRun.ts`, `useSystemPersonaRuns.ts`. System UI panels: `src/systemPersonas/`. Full log UI: `src/components/agentHistory/AgentRunHistoryPage.tsx`.
 
-**Open run log:** **Run log ↗** in the Agents card (AI tab, top right), **`Cmd+Shift+L`** (Settings → Hotkeys), or **`Cmd+P`** → `>` → **Open Agent Run Log**.
+**Open run log:** **Run log ↗** in the Agents card (AI tab, top right), **`Cmd+Shift+L`** (Settings → Hotkeys), or **`Cmd+P`** → `>` → **Open Agent Run Log**. Expand a run and click **Show full request** / **Show full response** to load the sidecar transcript.
 
 ### ⚙ (Settings)
 
@@ -56,7 +56,7 @@ Subset of app settings for AI workflows — see [Settings and Preferences](Setti
 
 ## Selection toolbar integration
 
-Highlighting text in the editor shows the floating **SelectionToolbar** with quick AI actions. Actions are configured in the ⚙ tab (or Settings → AI). Selecting an action can open the Command Center and pre-fill the AI tab.
+Highlighting text in the editor shows the floating **SelectionToolbar** with quick AI actions. Actions are configured in the ⚙ tab (or Settings → AI). Selecting an action can open the Command Center and pre-fill the AI tab. Command palette (`>`) **Focus Command Center AI** / **Info** opens the matching tab.
 
 ## Related pages
 
