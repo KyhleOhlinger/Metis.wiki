@@ -64,7 +64,7 @@ Watcher ignores `Modify(Data)` so auto-save does not refresh the sidebar tree.
 
 ## AI Run Lifecycle
 
-1. User runs persona with a scope.
+1. User runs persona with a scope (**No Selection** skips note retrieval).
 2. Frontend builds context (direct / TF-IDF / scout) and streams response.
 3. Tool calls route through validated write paths (`agent_write_note` or guarded local merges + save).
 4. Responses/history are persisted per current settings.

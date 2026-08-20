@@ -22,4 +22,4 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | **settings.json** | App preferences and API keys in the OS app-data directory (outside the vault). See [Settings and Preferences](Settings-And-Preferences). |
 | **personas.json** | Persona definitions in the same app-data directory as `settings.json`. |
 | **IPC** | Tauri `invoke` calls from the React frontend to Rust commands (`save_note`, `check_spelling`, …). |
-| **Scope** | AI context range: current file, specific file, folder, or full vault. Larger scopes show an egress estimate before run. |
+| **Scope** | AI context range: no selection (prompt only), current file, specific file, folder, or full vault. Larger scopes show an egress estimate before run. |

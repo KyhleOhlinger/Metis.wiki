@@ -2,6 +2,11 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.10.2 (2026-08-20)
+
+- **AI scope:** **No Selection** (prompt only) is available for all generic persona runs
+- **Quick actions:** Highlight actions default to No Selection so leftover File/Folder/Vault notes are not sent; optional **Persona scope** keeps the AI tab picker
+
 ## v0.10.1 (2026-08-20)
 
 - **Search:** Vault search overlays the file tree instead of replacing it; Esc / back / search icon dismiss. Collapsed sidebar includes search.

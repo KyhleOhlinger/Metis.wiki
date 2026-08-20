@@ -25,7 +25,7 @@ Implementation: `src/components/settings/SettingsModal.tsx`, navigation in `sett
 Focused on day-to-day AI configuration without leaving the Command Center:
 
 - Provider profiles and API keys (same data as Settings → AI)
-- Quick actions for the selection toolbar (`QuickActionsSettings.tsx`)
+- Quick actions for the selection toolbar (`QuickActionsSettings.tsx`), including **Selection action scope** (`quickActionScopeDefault`: No Selection vs current persona scope)
 - AI privacy: `storeAiHistory`, `aiHistoryMaxResponseChars`
 - Persona enable/disable toggles
 
@@ -52,6 +52,7 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `defaultProviderProfileId` | Default when creating a persona |
 | `allowedAiHosts` | Hostnames derived from profile URLs (display/preflight) |
 | `quickActions` | Selection toolbar actions |
+| `quickActionScopeDefault` | `none` (default) or `persona` — vault notes attached when a highlight quick action runs |
 | `storeAiHistory` | In-memory session history (last 50) and persistent Agent Run Log (index + full-text sidecars) |
 | `aiHistoryMaxResponseChars` | Cap per history entry (default 32_000) |
 | `spellcheckEnabled` | Editor spellcheck on/off |

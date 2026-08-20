@@ -55,6 +55,17 @@ Each persona has a name, icon, system prompt, **provider profile**, and model. T
 
 Custom personas are fully user-configurable. Personas can be individually enabled/disabled — disabled personas are hidden from the AI tab chip bar but remain in the store.
 
+## Execution scopes
+
+The AI tab Scope card applies to every persona that uses the generic Ask/Run box (system scans keep their own hardcoded vault/folder ranges):
+
+| Scope | What is sent |
+|-------|----------------|
+| **No Selection** | Prompt / user message only — no vault notes and no note images |
+| **File** | The active note, or a specific note picked from the dropdown |
+| **Folder** | Notes under a chosen folder (tiered Direct → TF-IDF → Scout) |
+| **Vault** | All vault notes (same tiers) |
+
 ## Model Picker
 
 `ModelPicker.tsx` is a combobox keyed by **profile id**:
@@ -65,7 +76,7 @@ Custom personas are fully user-configurable. Personas can be individually enable
 
 ## Context Builder
 
-`src/services/contextBuilder.ts` uses a three-tier strategy:
+`src/services/contextBuilder.ts` uses a three-tier strategy (**No Selection** skips retrieval and sends the prompt only):
 
 1. **Direct** — all files fit within the token budget; send everything
 2. **TF-IDF** — score files against the query; send only top-ranked files
@@ -93,9 +104,14 @@ Librarian / Task Manager runs stay text-only. Handwriting OCR is unchanged (one 
 
 The floating `SelectionToolbar` shows customisable quick actions when text is highlighted. Actions pre-fill the AI tab via `usePersonaStore.selectionQuery` and optionally auto-run. By default they use the **active persona’s prompt/model** with the **default API provider**; you can pin a specific persona (and its provider) per action in settings.
 
-Changing the **default provider** prompts whether to repoint all personas to that profile (`changeDefaultProviderWithPrompt`).
+**Selection action scope** (`settings.quickActionScopeDefault`, default **No Selection**):
 
-`QuickActionsSettings.tsx` (Command Center **⚙** tab or Settings modal) manages labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`. See [Settings and Preferences](Settings-And-Preferences).
+- **No Selection** — the run is prompt-only (the highlighted text in the template). The AI tab switches to **No Selection** so leftover File/Folder/Vault context is not attached.
+- **Persona scope** — keep whatever the AI tab currently has selected (No Selection, File, Folder, or Vault).
+
+`QuickActionsSettings.tsx` (Command Center **⚙** tab or Settings modal) manages that default, plus labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`. See [Settings and Preferences](Settings-And-Preferences).
+
+Changing the **default provider** prompts whether to repoint all personas to that profile (`changeDefaultProviderWithPrompt`).
 
 ## Thinking Indicator
 
