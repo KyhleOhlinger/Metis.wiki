@@ -22,6 +22,7 @@
 
 - **AI providers:** packaged builds allow `https://**` and localhost in capabilities/CSP so custom profile URLs work without per-host rebuilds. `allowedAiHosts` in `settings.json` is derived from profile base URLs for display and preflight (`assertProfileHost`).
 - **Calendar import:** requires `date.nager.at` (and any other fixed hosts) in capabilities + CSP.
+- **Source updates:** GET of public `package.json` from `raw.githubusercontent.com/KyhleOhlinger/Metis/{main|master}/package.json` (pinned in `sourceUpdateCheck.ts`). No installer download. The GitHub repo must be **public** for unauthenticated checks.
 - When adding a **fixed** third-party host (not covered by `https://**`):
   1. Update `src-tauri/capabilities/default.json` (`http:allow-fetch`)
   2. Update `src-tauri/tauri.conf.json` (`security.csp.connect-src`)

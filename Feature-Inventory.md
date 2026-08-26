@@ -24,7 +24,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 |------------|--------|
 | Source / Visual modes | CodeMirror + `MarkdownPreview` overlay |
 | GFM | Tables, tasks, callouts, fenced code, frontmatter panel |
-| Toolbar & slash menu | Headings, lists, stickies, tables, HR, **calendar** (Planner navigation), **calculator** |
+| Toolbar & slash menu | Headings, lists, stickies, tables, HR, **calendar** (Planner navigation), **calculator** (expression + insert) |
 | Sticky notes | `:::sticky {float width color wrap}` |
 | Links | Collapsed markdown links, wikilinks, external `http(s)://` |
 | Spellcheck | Hunspell via Tauri; `settings.json` |
@@ -46,6 +46,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Note image vision | Optional Scope checkbox — vault rasters referenced in scoped notes attached to agent chat (max 8) |
 | Egress transparency | Estimate for No Selection / folder / vault / current / specific-file (includes image-attach note) |
 | Toasts / confirms | In-app `toastSuccess` / `toastError` / `appConfirm` — no native dialogs |
+| Source updates | Compares local version to GitHub `package.json` (`KyhleOhlinger/Metis`); top banner + Settings → About; pull/rebuild only — no installer download |
 | Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
 | Agent tools | Write, append, prepend, insert at cursor, create note |
 | Selection toolbar | Quick actions on highlighted text; default prompt-only scope (optional: keep AI-tab scope) |
@@ -62,7 +63,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Persistence | Versioned JSON on disk — **Shared** (app data) or **Vault** (`.metis/planner/` per vault); see [Planner Module](Planner-Module) |
 | Daily Log | 1/2/4-week span, Today jump, upcoming chips, click-to-edit |
 | Templates | Cadence-based plan seeding vs layout labels (sub-toggle) |
-| Tracker | Holidays import, PTO meter + filters, conferences, office trips |
+| Tracker | Holidays import, PTO meter (negative remaining), auto total vs taken day counts from dates, filters, conferences, office trips |
 | Goals | Reorder, target date, archive |
 | Export | Week/month markdown via save dialog or command palette |
 | Shared toolbar | Same markdown toolbar as note editor (shown while editing); spellcheck from settings |

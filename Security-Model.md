@@ -56,7 +56,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 
 `capabilities/default.json` covers `main` and `vault_*` (HTTP plugin, dialogs, full IPC). `capabilities/help.json` covers `metis-help` with `core:default` only.
 
-HTTP capability rules allow `https://**` and localhost for user-defined AI providers. The holiday import API (`date.nager.at`) is included. **Residual risk:** a compromised webview could exfiltrate data to arbitrary HTTPS endpoints — mitigate with OS keychain storage (planned) and strict provider URL validation.
+HTTP capability rules allow `https://**` and localhost for user-defined AI providers. The holiday import API (`date.nager.at`) and the source-update check (`raw.githubusercontent.com/KyhleOhlinger/Metis/…/package.json`, GET only, pinned path) are included. **Residual risk:** a compromised webview could exfiltrate data to arbitrary HTTPS endpoints — mitigate with OS keychain storage (planned) and strict provider URL validation.
 
 ## Spellcheck Command Hardening
 

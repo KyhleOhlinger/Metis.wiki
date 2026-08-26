@@ -14,7 +14,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
-| **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`) |
+| **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`); **source update check** vs GitHub `package.json` (banner + Check now; never downloads installers) |
 
 Implementation: `src/components/settings/SettingsModal.tsx`, navigation in `settingsNav.ts`, schema in `src/types/persona.ts`.
 

@@ -1,5 +1,19 @@
 # Troubleshooting
 
+## Source update check fails or never appears
+
+Symptoms:
+
+- Settings → About says it couldn’t reach GitHub.
+- No “Update available” banner after you push a newer `package.json` version.
+
+Checks:
+
+1. The GitHub repo **`KyhleOhlinger/Metis`** must be **public** (the check is unauthenticated).
+2. `package.json` `"version"` on `main` (or `master`) must be a higher semver than this build (`get_app_version`).
+3. Confirm **Settings → About → Check GitHub on launch** is enabled, or run **Check now** / command palette **Check for source updates**.
+4. Metis never downloads installers — pull the source and rebuild locally.
+
 ## External links do not open
 
 Symptoms:

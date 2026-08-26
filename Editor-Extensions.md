@@ -13,7 +13,7 @@
 | **App theme** | **Settings → App theme** or header picker — presets + custom colour wheel; colours sidebar, editor, Command Center, planner. |
 | **Backlinks** | Notes linking *to* the open file — metadata panel (Source, always shown) and strip above Visual preview. |
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
-| **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — quick arithmetic with copy or insert at cursor. |
+| **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — type an expression (live result in the popover). Enter / `=` evaluates without inserting; Copy / Insert / Insert eq write to the note. |
 
 Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. App theme presets: `src/components/editor/bgPresets.ts`, `src/utils/themeColors.ts`.
 
@@ -31,6 +31,7 @@ Cross-cutting helpers live under `src/utils/`:
 | `linkGraph.ts` | Wikilink target extraction, `buildBacklinkIndex`, `patchBacklinkIndexForSource` |
 | `noteNavigation.ts` | Pinned/recent note path lists (`vaultNoteNavigation`) |
 | `themeColors.ts` | Custom App theme hex → surfaces, text, accents, dark/light syntax mode |
+| `calculatorExpr.ts` | Safe toolbar calculator parser (no `eval`) |
 | `clipboard.ts` | `copyTextToClipboard` — shared clipboard helper with toast feedback |
 | `previewLinkHandlers.ts` | Shared capture-phase anchor handlers for Visual + Planner markdown previews |
 | `vaultImages.ts` | Vault-local markdown image path + `asset://` URL resolution |

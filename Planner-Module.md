@@ -70,6 +70,7 @@ By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** a
 | `src/planner/holidayImport.ts` | Public holiday fetch + merge into tracker |
 | `src/planner/plannerStorage.ts` | Barrel re-export for planner types, manifest IO, templates, tracker sync |
 | `src/planner/plannerTypes.ts` | Shared planner TypeScript types |
+| `src/planner/plannerDates.ts` | Local calendar helpers, including PTO total vs taken day-count |
 | `src/planner/plannerManifestIO.ts` | Load/save JSON files via Tauri IPC |
 | `src/planner/plannerManifestOps.ts` | Manifest mutations, migrations, month helpers |
 | `src/planner/plannerTemplatesEngine.ts` | Template apply + layout block helpers |
@@ -227,7 +228,10 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 ### Personal PTO
 
 - Fields: description, start date, end date, days total, days taken, status, notes.
-- Sync: weekdays in the inclusive range are marked as `PTO`.
+- **Day(s) Total** is the full time-off span: every calendar day from start to end (weekends + PTO + public holidays). Read-only.
+- **Days Taken** is actual PTO used: Monday–Friday in that range, excluding public-holiday dates. Read-only; auto-filled from the same start/end dates.
+- Remaining PTO subtracts **Days Taken** (not Day(s) Total) from yearly allocation.
+- Sync: weekdays in the inclusive range are marked as `PTO` on the Daily Log (weekends have no Daily Log columns).
 
 ### Conferences
 
@@ -242,7 +246,7 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 ## PTO Counter
 
 - `Total Allocation` is editable.
-- `PTO Remaining` is computed (`total_allocation - sum(days_taken)`) and shown as a meter.
+- `PTO Remaining` is computed (`total_allocation − sum of Days Taken`) and shown as a meter. Remaining can go **negative** when actual PTO exceeds allocation; the counter uses the same red warning treatment as other Metis errors (`text-red-400`, `bg-red-500/10`).
 - Tables default to **Coming up** (Coming Up + Pending); **Complete** and **All** filters; display-sorted by date. Delete confirms first.
 
 ## Sync Engine Notes
