@@ -20,13 +20,14 @@
 
 ## Network Operations
 
-- **AI providers:** packaged builds allow `https://**` and localhost in capabilities/CSP so custom profile URLs work without per-host rebuilds. `allowedAiHosts` in `settings.json` is derived from profile base URLs for display and preflight (`assertProfileHost`).
-- **Calendar import:** requires `date.nager.at` (and any other fixed hosts) in capabilities + CSP.
+- **AI providers:** packaged builds allow loopback plus a fixed HTTPS host list (see `src/utils/providerUrlSafety.ts`). `assertSafeProviderUrl` + `assertProfileHost` reject unknown hosts, metadata IPs, and non-loopback HTTP. `allowedAiHosts` in `settings.json` is derived from profile base URLs for display.
+- **Calendar import:** `date.nager.at` (pinned in capabilities + CSP). Year/country are validated before fetch.
 - **Source updates:** GET of public `package.json` from `raw.githubusercontent.com/KyhleOhlinger/Metis/{main|master}/package.json` (pinned in `sourceUpdateCheck.ts`). No installer download. The GitHub repo must be **public** for unauthenticated checks.
-- When adding a **fixed** third-party host (not covered by `https://**`):
-  1. Update `src-tauri/capabilities/default.json` (`http:allow-fetch`)
-  2. Update `src-tauri/tauri.conf.json` (`security.csp.connect-src`)
-  3. Update [Security Model](Security-Model) and [Troubleshooting](Troubleshooting)
+- When adding a **fixed** third-party host:
+  1. Add the hostname to `PACKAGED_HTTPS_HOSTS` in `src/utils/providerUrlSafety.ts`
+  2. Update `src-tauri/capabilities/default.json` (`http:allow-fetch`)
+  3. Update `src-tauri/tauri.conf.json` (`security.csp.connect-src`)
+  4. Update [Security Model](Security-Model) and [Troubleshooting](Troubleshooting)
 
 ## Observability and Support
 

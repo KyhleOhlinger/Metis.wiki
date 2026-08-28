@@ -133,7 +133,7 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 
 ## Source Mode vs. Visual Mode
 
-- **Source mode** — CodeMirror is visible; `Toolbar` and `SelectionToolbar` are active; `makeInlinePreviewExtension` renders `<img>` elements as block widgets below image markdown lines.
+- **Source mode** — CodeMirror is visible; `Toolbar` and `SelectionToolbar` are active; `makeInlinePreviewExtension` renders `<img>` elements as block widgets below image markdown lines. Widgets remasure after load/resize so click-to-caret stays aligned with the visible layout.
 - **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on **external** links opens the OS browser; plain click on internal links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and vault paths.
 
 ## List Indent/Outdent Behavior

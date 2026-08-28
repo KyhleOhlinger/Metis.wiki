@@ -9,10 +9,11 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | Section | What you configure |
 |---------|-------------------|
 | **General** | Spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
+| **Planner** | Storage mode, paths, copies; **AI context** per-tab exclusions (`plannerAiExcludedSections`) |
 | **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex via colour wheel; custom picks auto-derive raised/overlay/gutter shades like presets (`editorBgPresetId`, `editorBgCustomColor`) |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
-| **AI** | Provider profiles (name, base URL, API key, default model), connection test |
+| **AI** | Provider profiles (name, base URL, API key, default model), connection test; HTTPS hosts must be on the packaged allowlist |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
 | **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`); **source update check** vs GitHub `package.json` (banner + Check now; never downloads installers) |
 
@@ -54,6 +55,7 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `quickActions` | Selection toolbar actions |
 | `quickActionScopeDefault` | `none` (default) or `persona` — vault notes attached when a highlight quick action runs |
 | `storeAiHistory` | In-memory session history (last 50) and persistent Agent Run Log (index + full-text sidecars) |
+| `plannerAiExcludedSections` | Planner tabs omitted from AI context (empty = send every tab) |
 | `aiHistoryMaxResponseChars` | Cap per history entry (default 32_000) |
 | `spellcheckEnabled` | Editor spellcheck on/off |
 | `spellcheckLanguage` | Hunspell dictionary id |

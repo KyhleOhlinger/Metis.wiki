@@ -86,4 +86,4 @@ Native About and Settings → About read `CARGO_PKG_VERSION` via `get_app_versio
 ## Packaging Notes
 
 - macOS, Windows, and Linux outputs differ by target; verify bundle artifacts per platform.
-- If network features are added, update both CSP `connect-src` and HTTP capability allowlists.
+- If network features are added, update `PACKAGED_HTTPS_HOSTS` in `src/utils/providerUrlSafety.ts`, CSP `connect-src`, and HTTP capability allowlists together.

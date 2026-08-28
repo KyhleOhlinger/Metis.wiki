@@ -38,7 +38,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 | Vector | Mitigation |
 |--------|-----------|
 | **URL injection** | `open_url` accepts **http(s) only** before calling `open::that()`; preview `ALLOWED_URI_REGEXP` preserves full `http(s)://` hrefs while blocking `javascript:` / `data:` schemes |
-| **Gemini typosquat** | `metisFetch.ts` `assertProfileHost()` pins requests to the profile’s resolved hostname (expected host from configured `baseUrl`) |
+| **Provider URL / SSRF** | `assertSafeProviderUrl` allows only packaged HTTPS hosts or loopback; blocks URL credentials, metadata hosts, and LAN HTTP. `assertProfileHost()` pins each request to the profile hostname |
 | **Asset URLs** | `safeConvertFileSrc()` checks vault containment before `convertFileSrc()` |
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
@@ -49,14 +49,14 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 ## Content Security Policy (CSP)
 
 - `script-src 'self'` — prevents inline script execution and external script injection
-- `connect-src` allows `https:` and localhost (for Ollama/custom providers); tighten in forked deployments if needed
+- `connect-src` lists shipped AI hosts, Azure OpenAI, `date.nager.at`, GitHub raw, and localhost (no blanket `https:`)
 - `style-src 'unsafe-inline'` — limited to styles (no script execution risk)
 
 ## Capabilities Scope
 
 `capabilities/default.json` covers `main` and `vault_*` (HTTP plugin, dialogs, full IPC). `capabilities/help.json` covers `metis-help` with `core:default` only.
 
-HTTP capability rules allow `https://**` and localhost for user-defined AI providers. The holiday import API (`date.nager.at`) and the source-update check (`raw.githubusercontent.com/KyhleOhlinger/Metis/…/package.json`, GET only, pinned path) are included. **Residual risk:** a compromised webview could exfiltrate data to arbitrary HTTPS endpoints — mitigate with OS keychain storage (planned) and strict provider URL validation.
+HTTP capability rules allow loopback plus an explicit HTTPS host allowlist (shipped providers, Azure OpenAI, holiday import, source-update GitHub raw). There is no `https://**` wildcard. `assertSafeProviderUrl` rejects unknown hosts, URL credentials, cloud-metadata endpoints, and non-loopback HTTP. **Residual risk:** a compromised webview can still reach those listed HTTPS hosts; mitigate with OS keychain storage (planned).
 
 ## Spellcheck Command Hardening
 
@@ -91,7 +91,7 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 
 ## Data Minimisation
 
-Only the specific note content required for the AI task is sent to the cloud. **No Selection** scope sends the prompt only (no vault notes). The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call. Raster images **referenced in that scoped markdown** (not the whole assets folder) are sent as vision parts **only when Include images is checked** — max 8 per run, via `read_vault_image_base64` (vault boundary + 15 MB cap; SVG excluded).
+Only the specific note content required for the AI task is sent to the cloud. **No Selection** scope sends the prompt only (no vault notes). The full vault is never transmitted in a single call. The three-tier context strategy (`DIRECT → TF-IDF → SCOUT`) further limits what is sent. Bulk reads are capped at 100 paths per `get_files_content` call. Raster images **referenced in that scoped markdown** (not the whole assets folder) are sent as vision parts **only when Include images is checked** — max 8 per run, via `read_vault_image_base64` (vault boundary + 15 MB cap; SVG excluded). **Planner** scope sends markdown for every tab of the vault’s **active** planner (all dates). Tabs listed in Settings → Planner (`plannerAiExcludedSections`) are omitted. Never both shared and vault stores. Planner runs always confirm egress.
 
 ## Structured audit notes (2026-05-12)
 

@@ -30,11 +30,11 @@ Common indexed keys:
 
 ## Task Aggregation Contract
 
-- Task Manager writes aggregated tasks to `summaries/todo.md`.
+- Task Manager drafts aggregated tasks to `summaries/todo.md`; the user must Apply before the file is written.
 - Only incomplete markdown tasks are included in scan output.
 - Source-note wikilinks are included per task line.
 - Optional due dates are supported inline: `(due: YYYY-MM-DD)`.
-- Vault Task Sync applies checkbox changes bidirectionally between `summaries/todo.md` and source notes.
+- Vault Task Sync confirms, then applies checkbox changes bidirectionally between `summaries/todo.md` and source notes.
 
 ## Planner Persistence Contract
 

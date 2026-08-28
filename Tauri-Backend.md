@@ -96,9 +96,8 @@ Two managed state structs keyed by Tauri window label:
 
 ## Network policy
 
-- **AI providers (packaged app):** capabilities and CSP allow `https://**` plus `http://127.0.0.1:**` / `http://localhost:**` so custom profile URLs work without rebuilding. `assertProfileHost` on the fetch wrapper still blocks cross-host redirects.
-- **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display and preflight — not a per-host rebuild list.
-- **Fixed hosts:** e.g. `date.nager.at` for planner holiday import — must appear in capabilities + CSP if not covered by a wildcard rule in your build.
+- **AI providers (packaged app):** capabilities and CSP allow loopback plus a fixed HTTPS host list (`providerUrlSafety.ts`). `assertSafeProviderUrl` rejects unknown hosts; `assertProfileHost` blocks cross-host redirects. Custom public HTTPS gateways need a rebuild to add the host.
+- **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display — not a substitute for the packaged host allowlist.
 - **Dev browser (`npm run vite:dev`):** only preset hosts are proxied; use `tauri dev` for arbitrary provider URLs.
 
 → [Operations](Operations), [Security Model](Security-Model)

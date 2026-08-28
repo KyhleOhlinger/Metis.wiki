@@ -24,6 +24,18 @@ New or converted Metis vaults prompt for planner mode on first Planner open (`Va
 
 By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** are vault-scoped markdown on disk. See [Data Model and Vault Contract](Data-Model-And-Vault) for the split between vault files and app-global state.
 
+## AI (active planner only)
+
+Agents see the planner through a dedicated slice, not the note scanner (planner JSON is not `.md`).
+
+- **Scope card → Planner** — every tab of the active planner; optional current note. Confirm before send.
+- **Exclusions** — Settings → Planner, “Exclude … from AI” checkboxes (`plannerAiExcludedSections`). Default: none.
+- **Planner system persona** — Brief this week / draft weekly or monthly review (paste-ready; no auto-write into planner JSON).
+- **Task Manager** — appends PTO & Events so todos can respect the calendar.
+- Storage mode follows this vault: shared if `planner_mode` is shared, vault if isolated. The inactive store is never sent.
+
+Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Subsystem#planner-context).
+
 ## Architecture
 
 ```

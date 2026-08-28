@@ -38,9 +38,10 @@ Personas reference a profile via `providerProfileId` (not a fixed provider enum)
 
 ### Network / CSP
 
-- **Tauri:** `capabilities/default.json` allows `https://**`, `http://127.0.0.1:**`, and `http://localhost:**` so new provider URLs work without rebuilding the app.
-- **Webview CSP:** `connect-src` includes `https:` and localhost patterns in `tauri.conf.json`.
-- **Preflight:** `assertProfileHost` in `metisFetch.ts` ensures requests stay on the profile’s resolved hostname (blocks stray redirects).
+- **Tauri HTTP plugin:** `capabilities/default.json` allowlists loopback plus a fixed HTTPS host set (shipped providers, Azure OpenAI wildcards, `date.nager.at`, GitHub raw for source updates). There is **no** `https://**` wildcard.
+- **Webview CSP:** `connect-src` lists the same hosts (no blanket `https:`).
+- **Preflight:** `assertSafeProviderUrl` (`providerUrlSafety.ts`) rejects credentials, metadata hosts, non-loopback HTTP, and hosts outside the packaged list. `assertProfileHost` still pins each request to the profile hostname.
+- **Custom gateways:** use `http://127.0.0.1` / `localhost` (Ollama, LiteLLM) without a rebuild. A new public HTTPS host needs a capability + CSP + `PACKAGED_HTTPS_HOSTS` change and rebuild.
 
 ### Dev browser
 
@@ -48,10 +49,12 @@ Personas reference a profile via `providerProfileId` (not a fixed provider enum)
 
 ## Personas
 
-Each persona has a name, icon, system prompt, **provider profile**, and model. Two system personas ship by default:
+Each persona has a name, icon, system prompt, **provider profile**, and model. System personas ship by default:
 
 - **The Librarian** — scans the vault for orphaned notes (no incoming/outgoing wikilinks) and suggests connections
-- **Task Manager** — vault task scan/sync into `summaries/todo.md`
+- **Task Manager** — vault task scan drafts `summaries/todo.md` (Apply required); Vault Task Sync confirms before writing. Also appends upcoming planner PTO/trips when present
+- **Planner** — briefing and weekly/monthly review drafts from the **active** planner (all tabs by default; confirm before send)
+- **Handwriting OCR** — transcribes `handwritten/` images to markdown notes
 
 Custom personas are fully user-configurable. Personas can be individually enabled/disabled — disabled personas are hidden from the AI tab chip bar but remain in the store.
 
@@ -65,6 +68,7 @@ The AI tab Scope card applies to every persona that uses the generic Ask/Run box
 | **File** | The active note, or a specific note picked from the dropdown |
 | **Folder** | Notes under a chosen folder (tiered Direct → TF-IDF → Scout) |
 | **Vault** | All vault notes (same tiers) |
+| **Planner** | Every tab of this vault’s **active** planner (Daily Log, weekly/monthly reviews, Reviews, Goals, Templates, PTO & Events). Optional **Also attach current note**. Confirm before send. Exclude tabs in **Settings → Planner**. Never the inactive store. |
 
 ## Model Picker
 
@@ -98,7 +102,7 @@ Agent runs previously sent markdown only, so models treated `![[photo.png]]` as 
 | Cap | 8 images per request; 15 MB per file (Rust) |
 | Models | Requires a vision-capable persona model |
 
-Librarian / Task Manager runs stay text-only. Handwriting OCR is unchanged (one image per `generateVisionCompletion` call).
+Librarian / Task Manager / Planner runs stay text-only (Planner is calendar markdown, not note images). Handwriting OCR is unchanged (one image per `generateVisionCompletion` call).
 
 ## Quick Actions (Selection Toolbar)
 
@@ -107,7 +111,7 @@ The floating `SelectionToolbar` shows customisable quick actions when text is hi
 **Selection action scope** (`settings.quickActionScopeDefault`, default **No Selection**):
 
 - **No Selection** — the run is prompt-only (the highlighted text in the template). The AI tab switches to **No Selection** so leftover File/Folder/Vault context is not attached.
-- **Persona scope** — keep whatever the AI tab currently has selected (No Selection, File, Folder, or Vault).
+- **Persona scope** — keep whatever the AI tab currently has selected (No Selection, File, Folder, Vault, or Planner).
 
 `QuickActionsSettings.tsx` (Command Center **⚙** tab or Settings modal) manages that default, plus labels, prompt templates, persona overrides, and ordering. Persisted in `settings.json`. See [Settings and Preferences](Settings-And-Preferences).
 
@@ -116,6 +120,21 @@ Changing the **default provider** prompts whether to repoint all personas to tha
 ## Thinking Indicator
 
 When a request is submitted and the LLM has not yet returned its first token, a spinning loading indicator with "{Persona name} is thinking…" is displayed in the response area.
+
+## Planner context
+
+Agents read the **active** planner for the open vault (`planner_mode`: shared app-data or vault `.metis/planner/`). They never merge both stores.
+
+| Piece | Detail |
+|-------|--------|
+| Context | `src/systemPersonas/plannerContext.ts` — `planner_load_file` after `flushPlannerSaves`; full calendar + tracker + goals + reviews + templates as markdown |
+| Default | All tabs and all dated entries |
+| Exclusions | Optional per-tab list in Settings → Planner (`plannerAiExcludedSections`). Empty = send everything. |
+| Generic Ask | Scope card **Planner**. Optional **Also attach current note**. Confirm before send. |
+| System persona | `persona-planner` — **Brief this week**, **Draft weekly review**, **Draft monthly review** (paste-ready; no auto-write) |
+| Task Manager | Appends full PTO & Events (unless that tab is excluded) so `todo.md` can flag calendar conflicts |
+
+Selecting the Planner agent chip (or command palette `>` **Planner briefing**) opens Command Center AI on the Planner persona with Scope set to **Planner**.
 
 ## Handwriting OCR
 
@@ -150,7 +169,7 @@ Persistent audit log of AI agent runs — separate from the in-memory Command Ce
 | Runtime | `llmService` duration (`startedAt` / `endedAt`) |
 | Tokens | Vercel AI SDK `usage` (prompt / completion / total) |
 | Est. cost | `modelPricing.ts` static per-1M-token rates |
-| Agent type | `generic`, `librarian`, `task-scan`, `task-sync`, `handwriting-ocr`, … |
+| Agent type | `generic`, `librarian`, `task-scan`, `task-sync`, `planner`, `handwriting-ocr`, … |
 | Persona / model / provider | Run snapshot at completion |
 | Scope / file | Summary row shows vault-relative **file path**; expanded **Context** row shows egress size + retrieval method (`contextEgressLabel`) |
 | Tokens / cost | Explicit empty labels (`No usage recorded`, `No cost (no usage)`) instead of bare dashes |

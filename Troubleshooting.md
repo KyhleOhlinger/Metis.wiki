@@ -90,7 +90,7 @@ Symptoms:
 Checks:
 
 1. Validate provider profile and API key in **Settings…** (⌘,) or Command Center **⚙**.
-2. Custom provider base URLs use `https://**` allow policy in packaged builds; localhost works for Ollama.
+2. Custom HTTPS providers must be on the packaged host allowlist (`providerUrlSafety.ts`); localhost / 127.0.0.1 works for Ollama and LiteLLM without a rebuild.
 3. For enterprise TLS chains, confirm OS trust store includes required CA certs (`native-tls` is used).
 4. Run connection test in Settings → AI.
 

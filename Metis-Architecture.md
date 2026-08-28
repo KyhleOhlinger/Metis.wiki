@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Planner AI** — Scope card **Planner** sends every tab of the active store; exclude tabs in Settings → Planner. Planner persona for briefing/review drafts. Task Manager includes PTO & Events; scan writes require Apply → [AI Subsystem](AI-Subsystem#planner-context), [Planner Module](Planner-Module#ai-active-planner-only)
 - **Source updates** — Compares this build to GitHub `package.json` and shows an in-app banner (no installer download) → [Settings and Preferences](Settings-And-Preferences)
 - **Quick actions / No Selection scope** — AI tab includes **No Selection** (prompt only). Highlight actions default to that scope so leftover File/Folder/Vault context is not sent; optional **Persona scope** keeps the current picker → [AI Subsystem](AI-Subsystem#execution-scopes)
 - **Planner (v0.10.0)** — Segment tabs, 1/2/4-week Daily Log, cross-tab jumps, monthly Mark complete, tracker filters/meter, week/month markdown export → [Planner Module](Planner-Module)

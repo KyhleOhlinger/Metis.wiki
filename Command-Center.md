@@ -29,9 +29,9 @@ The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/compo
 ### AI ✦
 
 - **Agents card** — **Run log ↗** (top right), system/custom chips (wraps to show all), **+ New persona**, **AI settings**
-- **Scope card** — No Selection / File / Folder / Vault segments with note/folder picker; **Include images** checkbox (custom personas, hidden on No Selection) to attach referenced vault images
+- **Scope card** — No Selection / File / Folder / Vault / **Planner** segments; Planner sends all tabs (exclusions in Settings → Planner) plus optional current note; **Include images** checkbox (custom personas, hidden on No Selection and Planner-only)
 - **Data sent to AI** — compact egress estimate banner (scrolls if the summary is long; scoped `.md` content; images only if Include images is checked)
-- **System personas:** Librarian (orphan scan), Task Manager (todo aggregation/sync), Handwriting OCR
+- **System personas:** Librarian (orphan scan), Task Manager (todo draft + Apply; vault task sync with confirm), **Planner** (selecting the chip sets Scope to Planner; briefing + review drafts), Handwriting OCR
 - **Custom personas:** user-defined prompts and models; check **Include images** to send scoped note embeds as vision context (vision-capable model, max 8)
 - Streaming responses, agent file tools (write/append/create with review step)
 - Pending file-change cards with apply confirm and success toast

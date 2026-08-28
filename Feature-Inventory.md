@@ -39,12 +39,12 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 
 | Capability | Detail |
 |------------|--------|
-| System personas | Librarian, Task Manager, Handwriting OCR |
+| System personas | Librarian, Task Manager (Apply for todo.md), Planner, Handwriting OCR |
 | Custom personas | Provider profile + model + system prompt |
-| Scopes | No Selection (prompt only), current file, specific file, folder, full vault |
+| Scopes | No Selection (prompt only), current file, specific file, folder, full vault, **planner** (all tabs of the active store; optional Settings exclusions) |
 | Context tiers | Direct → TF-IDF → Scout |
 | Note image vision | Optional Scope checkbox — vault rasters referenced in scoped notes attached to agent chat (max 8) |
-| Egress transparency | Estimate for No Selection / folder / vault / current / specific-file (includes image-attach note) |
+| Egress transparency | Estimate for No Selection / folder / vault / current / specific-file / **planner** (planner always confirms; PTO/trips may be included) |
 | Toasts / confirms | In-app `toastSuccess` / `toastError` / `appConfirm` — no native dialogs |
 | Source updates | Compares local version to GitHub `package.json` (`KyhleOhlinger/Metis`); top banner + Settings → About; pull/rebuild only — no installer download |
 | Export hub | PDF (file/folder/vault) + Jekyll; success toasts, image embed warnings |
@@ -66,6 +66,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Tracker | Holidays import, PTO meter (negative remaining), auto total vs taken day counts from dates, filters, conferences, office trips |
 | Goals | Reorder, target date, archive |
 | Export | Week/month markdown via save dialog or command palette |
+| AI | Scope **Planner** (all tabs; optional Settings exclusions) + system persona briefing/review drafts; Task Manager sees PTO & Events (Apply for todo.md) |
 | Shared toolbar | Same markdown toolbar as note editor (shown while editing); spellcheck from settings |
 
 → [Planner Module](Planner-Module)

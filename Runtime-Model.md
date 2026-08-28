@@ -64,7 +64,7 @@ Watcher ignores `Modify(Data)` so auto-save does not refresh the sidebar tree.
 
 ## AI Run Lifecycle
 
-1. User runs persona with a scope (**No Selection** skips note retrieval).
+1. User runs persona with a scope (**No Selection** skips note retrieval; **Planner** loads the active planner, minus any Settings exclusions).
 2. Frontend builds context (direct / TF-IDF / scout) and streams response.
 3. Tool calls route through validated write paths (`agent_write_note` or guarded local merges + save).
 4. Responses/history are persisted per current settings.
@@ -78,7 +78,7 @@ Run → buildSmartContext (summaries → tier pick → get_files_content)
     → addHistory (if storeAiHistory)
 ```
 
-Folder/vault scopes: `estimateContextEgress` + confirm before run. See [AI Subsystem](AI-Subsystem).
+Folder/vault scopes: `estimateContextEgress` + confirm before run. **Planner** scope always confirms (PTO/trips may be included). See [AI Subsystem](AI-Subsystem).
 
 ## Planner Runtime Notes
 
@@ -100,6 +100,7 @@ drop on persona chip → setPendingScope → Command Center AI run
 
 - Prefer backend command boundaries for all filesystem mutations.
 - Keep network domains synchronized between:
+  - `src/utils/providerUrlSafety.ts` (`PACKAGED_HTTPS_HOSTS`)
   - `src-tauri/capabilities/default.json`
   - `src-tauri/tauri.conf.json` (`connect-src`)
 - Treat frontend state as untrusted input to backend commands.

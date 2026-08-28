@@ -16,10 +16,10 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | **Sticky note** | `:::sticky {…} … :::` — floated card. See [Editor Extensions](Editor-Extensions#sticky-notes). |
 | **Sticky wrap** | `:::stickywrap … :::` — optional explicit block whose markdown flows beside the sticky when floated. Does not consume arbitrary lines below the sticky. |
 | **Command Center** | Right panel: **Info**, **AI ✦**, **⚙**. See [Command Center](Command-Center). |
-| **Persona** | AI assistant profile (system prompt, model, provider). System personas (Librarian, Task Manager, Handwriting OCR) ship with the app. |
+| **Persona** | AI assistant profile (system prompt, model, provider). System personas (Librarian, Task Manager, Planner, Handwriting OCR) ship with the app. |
 | **Provider profile** | AI API endpoint config (name, base URL, API key, model). Unlimited custom profiles; personas bind via `providerProfileId`. |
-| **Planner** | Task planner UI from the sidebar — **JSON on disk** (shared app data or `<vault>/.metis/planner/`). Mode chosen per vault. |
+| **Planner** | Task planner UI from the sidebar — **JSON on disk** (shared app data or `<vault>/.metis/planner/`). Mode chosen per vault. AI receives every tab unless excluded in Settings → Planner. |
 | **settings.json** | App preferences and API keys in the OS app-data directory (outside the vault). See [Settings and Preferences](Settings-And-Preferences). |
 | **personas.json** | Persona definitions in the same app-data directory as `settings.json`. |
 | **IPC** | Tauri `invoke` calls from the React frontend to Rust commands (`save_note`, `check_spelling`, …). |
-| **Scope** | AI context range: no selection (prompt only), current file, specific file, folder, or full vault. Larger scopes show an egress estimate before run. |
+| **Scope** | AI context range: no selection (prompt only), current file, specific file, folder, full vault, or **planner** (active calendar slice). Larger note scopes and planner runs show an egress estimate before run. |
