@@ -10,7 +10,7 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | **Recent note** | Recently opened note paths in `vaultNoteNavigation.recent` — sidebar **Recent** dropdown (5 shown). |
 | **Backlink** | Another note that links to the current note via `[[wikilink]]` — shown in metadata (Source) and Visual backlinks bar. |
 | **App theme** | Full-shell colour preset (`editorBgPresetId`) — sidebar, editor, Command Center, planner; optional custom hex (`editorBgCustomColor`). |
-| **Source mode** | Raw markdown in CodeMirror — full syntax, toolbar, spellcheck, collapsed link/table previews; sticky fences always raw (rendered stickies in Visual only). |
+| **Source mode** | Raw markdown in CodeMirror — full syntax, toolbar, spellcheck, collapsed link/table/sticky previews; click a collapsed block to edit raw fences. |
 | **Visual mode** | HTML preview overlay (`marked` + DOMPurify). Wikilinks, external URLs, task checkboxes, and sticky wrap layout render here. |
 | **Wikilink** | `[[Note Title]]` or `[[path/note]]` — navigates to another vault note; aliases resolve via frontmatter. |
 | **Sticky note** | `:::sticky {…} … :::` — floated card. See [Editor Extensions](Editor-Extensions#sticky-notes). |

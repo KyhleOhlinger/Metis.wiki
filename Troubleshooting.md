@@ -11,7 +11,7 @@ Checks:
 
 1. The GitHub repo **`KyhleOhlinger/Metis`** must be **public** (the check is unauthenticated).
 2. `package.json` `"version"` on `main` (or `master`) must be a higher semver than this build (`get_app_version`).
-3. Confirm **Settings → About → Check GitHub on launch** is enabled, or run **Check now** / command palette **Check for source updates**.
+3. Confirm **Settings → About → Check GitHub for updates** is enabled, or run **Check now** / command palette **Check for source updates**.
 4. Metis never downloads installers — pull the source and rebuild locally.
 
 ## External links do not open

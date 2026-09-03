@@ -225,7 +225,8 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 ### Source mode
 
-- Sticky fences are **always raw markdown** in Source (no collapse widget — prior `Decoration.replace` previews broke click-to-edit).
+- Sticky + optional `:::stickywrap` collapse to a rendered preview (same dual-render pattern as GFM tables) when the caret is outside the block. Click the sticky card to edit the sticky fence; click the wrap zone to edit `:::stickywrap`.
+- Implementation: `CollapsedStickyPreviewWidget` + `makeStickyCollapseField()` in `inlinePreviewPlugin.ts`; HTML via `buildStickyBlockPreviewHtml()` from `stickyNotes.ts`.
 - Sticky **drag-and-drop** insert: `makeStickyDropHandler()` in `makeInlinePreviewExtension()`.
 
 ### Visual mode
@@ -233,7 +234,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 - `MarkdownPreview.tsx` calls `preserveBlankLinesBeforeRenderedBlocks()` then `preprocessStickyBlocksForPreview()` before `marked.parse`.
 - Source blank lines immediately above stickies, GFM pipe tables, or image lines become `&nbsp;` markdown paragraphs (one spacer ≈ one source blank line; must stay markdown — HTML spacers break GFM table/image parsing).
 - Sticky fences become `<aside class="metis-sticky …">` HTML; DOMPurify allowlists `aside` + `class`/`style` via `sanitizeMarkdownHtml({ stickyNotes: true })`.
-- CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`). Source collapsed widgets use block layout (no float); Visual uses `.metis-sticky--left|right` float. `.cm-sticky-preview` uses `display: flow-root`; `.preview-prose::after` clearfix for Visual.
+- CSS in `index.css`: width/font/padding use shared `--metis-sticky-width` + `--metis-editor-text-size` (15px on `.cm-content` and `.preview-prose`). Source collapsed widgets use **flex** (`align-items: flex-start`) so `:::stickywrap` aligns to the top beside the card — CM line boxes baseline-align floats, which pinned wrap text to the bottom. Visual keeps float layout. `.preview-prose::after` clearfix for Visual.
 
 ### Shared utilities
 
