@@ -2,6 +2,17 @@
 
 What Metis ships today — organized by area. Implementation detail is linked, not duplicated here.
 
+## Plugins
+
+| Capability | Detail |
+|------------|--------|
+| **Core plugins** | Toggle built-in features per vault (`.metis/core-plugins.json`); file explorer and command palette required |
+| **Community plugins** | Restricted Mode by default; install official catalog or a local `manifest.json` folder into `.metis/plugins/<id>/` |
+| **No plugin JS** | `main.js` is never executed; enabled packages may inject sanitised `styles.css` |
+| **Supernote** | Core plugin (off by default): Browse & Access pull into `handwritten/Supernote/`; re-download on size or newer device date; pager caption shows Nomad / last sync / last shown |
+
+→ [Plugins](Plugins)
+
 ## Vault & files
 
 | Capability | Detail |
@@ -14,6 +25,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Auto-save | 1 s debounce → `save_note` |
 | FS watcher | Structural changes only; 300 ms debounced refresh |
 | Daily note shortcut | `daily/YYYY-MM-DD.md` via calendar / menu |
+| `.note` files | Kept on disk for rasterizing; hidden in the sidebar. Companion `.md` (`![[name.note]]`) is the editable note |
 | Asset paste | Clipboard image → `assets/` via `save_asset` |
 
 → [Data Model and Vault Contract](Data-Model-And-Vault), [Runtime Model](Runtime-Model)
@@ -104,7 +116,7 @@ Default shortcuts below; all are rebindable in **Settings → Hotkeys** (⌘,).
 | **Folder** | Folder context menu **Export Folder PDF…** |
 | **Full vault** | File → Export PDF… → **Full Vault** |
 
-Uses the Visual preview pipeline (`buildNotePreviewHtml.ts`); multi-note exports combine chapters with page breaks. Images are inlined as data URLs for offline PDF rendering.
+Uses the Visual preview pipeline (`buildNotePreviewHtml.ts`); multi-note exports combine chapters with page breaks. Images and Supernote pages are inlined as data URLs. html2canvas colors are flattened to rgb so `color-mix` / `color()` do not freeze the export.
 
 → [Editor Extensions](Editor-Extensions#pdf-export)
 

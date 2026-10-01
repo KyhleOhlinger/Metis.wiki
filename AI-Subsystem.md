@@ -140,7 +140,7 @@ Selecting the Planner agent chip (or command palette `>` **Planner briefing**) o
 
 - **Space:** `handwritten/` — created with new/existing vaults; pinned under **Spaces** in the sidebar.
 - **Persona:** `persona-handwriting-ocr` (**Handwriting OCR**) — uses a **vision-capable** model on the persona’s provider profile.
-- **Flow:** Drop images (png, jpg, webp, …) into `handwritten/` → Command Center → select Handwriting OCR → **Transcribe new** (images without a matching `.md`) or **Re-transcribe all**. Confirms before writing; max 25 images per run.
+- **Flow:** Drop images (png, jpg, webp, …) into `handwritten/` as **direct children** → Command Center → select Handwriting OCR → **Transcribe new** (images without a matching `.md`) or **Re-transcribe all**. Confirms before writing; max 25 images per run. Nested folders such as `handwritten/Supernote/` are not OCR’d.
 - **Output:** `handwritten/scan.jpg` → `handwritten/scan.md` with frontmatter (`source_image`, `transcribed_at`, `type: handwriting`), image embed, and `## Transcription` body.
 - **Code:** `src/services/ocrService.ts`, `src/utils/handwriting.ts`, Tauri `read_vault_image_base64`, vision via `llmService.generateVisionCompletion`.
 

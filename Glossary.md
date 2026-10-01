@@ -20,6 +20,8 @@ Terms used across Metis documentation. For implementation detail, follow the lin
 | **Provider profile** | AI API endpoint config (name, base URL, API key, model). Unlimited custom profiles; personas bind via `providerProfileId`. |
 | **Planner** | Task planner UI from the sidebar — **JSON on disk** (shared app data or `<vault>/.metis/planner/`). Mode chosen per vault. AI receives every tab unless excluded in Settings → Planner. |
 | **settings.json** | App preferences and API keys in the OS app-data directory (outside the vault). See [Settings and Preferences](Settings-And-Preferences). |
+| **Plugin** | Per-vault core toggle or community package under `.metis/`. See [Plugins](Plugins). |
+| **Supernote / Browse & Access** | Nomad LAN file listing (typically port 8089). Metis copies files into `handwritten/Supernote/`. The sidebar shows markdown notes with embedded pages; `.note` binaries stay on disk. Sync icon is on the **Supernote** folder. Pagers show Nomad date, last vault pull, and last time the page was shown. |
 | **personas.json** | Persona definitions in the same app-data directory as `settings.json`. |
 | **IPC** | Tauri `invoke` calls from the React frontend to Rust commands (`save_note`, `check_spelling`, …). |
 | **Scope** | AI context range: no selection (prompt only), current file, specific file, folder, full vault, or **planner** (active calendar slice). Larger note scopes and planner runs show an egress estimate before run. |

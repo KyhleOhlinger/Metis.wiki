@@ -12,7 +12,7 @@ The **Command Center** is the right-hand panel in Metis. It hosts vault info, AI
 └──────────────────────────────────────┘
 ```
 
-The panel collapses to a narrow strip (32px) like the sidebar. Shell: `src/components/commandCenter/CommandCenterShell.tsx`.
+The **AI ✦** tab can be hidden per vault via **Settings → Plugins** (core plugin **Command Center AI**).
 
 ## Tabs
 

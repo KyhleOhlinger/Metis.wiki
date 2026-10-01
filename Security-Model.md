@@ -11,7 +11,7 @@
 
 ## Vault Boundary Enforcement (Fail-Closed)
 
-Vault-bound file I/O commands (`save_note`, `get_file_content`, `get_file_contents_batch`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
+Vault-bound file I/O commands (`save_note`, `get_file_content`, `get_file_contents_batch`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`, plugin install/uninstall under `.metis/plugins/`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
 
 All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks.
 
@@ -28,6 +28,9 @@ All target paths are first resolved via `safe_resolve()` and then validated agai
 | Command | Allowed extensions |
 |---------|--------------------|
 | `save_note` / `get_file_content` / `get_files_content` | `.md` only |
+| Vault tree / `delete_path` | Includes `.note` (delete). Sidebar hides `.note`; markdown companions use `render_supernote_page`, not `get_file_content` |
+| `render_supernote_page` | `.note` only; vault-bound; 50 MB / 200 pages / 4096px caps |
+| `get_supernote_sync_meta` | `.note` under `handwritten/Supernote/` only |
 | `save_asset` | `png`, `jpg`, `jpeg`, `gif`, `webp`, `avif`, `bmp` — **no SVG** (scriptable content); max ~50 MB |
 | `delete_path` | Applies `ALLOWED_FILE_EXTS` for file deletions |
 
@@ -43,7 +46,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
 | **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`. Only **additive** allowlisting is used (`ADD_TAGS: ["input"]`, plus `ADD_ATTR` for task-list attributes and `data-src`). DOMPurify’s default blocklist still removes `script`, `iframe`, `object`, `embed`, and other high-risk tags unless explicitly allowed. Local images: `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards after **`resolveImageSrc`** enforces the vault boundary |
-| **JSON payload validation** | `save_personas` / `save_settings` / agent-run index validate JSON, cap size at 2 MB, and write with mode `0600` on Unix. Agent-run **transcripts** use the same owner-only write with an 8 MB cap. Transcript filenames are restricted to `[A-Za-z0-9_-]` run ids (no path traversal). |
+| **JSON payload validation** | `save_personas` / `save_settings` / agent-run index validate JSON, cap size at 2 MB, and write with mode `0600` on Unix. Agent-run **transcripts** use the same owner-only write with an 8 MB cap. Transcript filenames are restricted to `[A-Za-z0-9_-]` run ids (no path traversal). Community plugin CSS is size-capped and rejected if it contains `@import`, `javascript:`, `expression(`, or style-tag breakouts; `main.js` is never copied from install-from-folder except leftover files already on disk are ignored at runtime. |
 | **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
 
 ## Content Security Policy (CSP)

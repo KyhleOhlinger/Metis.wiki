@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.10.2 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.13.6 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,8 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Supernote** — Core plugin (off by default): Browse & Access pull into `handwritten/Supernote/`; pager shows Nomad / last sync / last shown → [Plugins](Plugins)
+- **Plugins** — Per-vault core feature toggles and community packages (Restricted Mode; CSS only) → [Plugins](Plugins)
 - **Planner AI** — Scope card **Planner** sends every tab of the active store; exclude tabs in Settings → Planner. Planner persona for briefing/review drafts. Task Manager includes PTO & Events; scan writes require Apply → [AI Subsystem](AI-Subsystem#planner-context), [Planner Module](Planner-Module#ai-active-planner-only)
 - **Source updates** — Compares this build to GitHub `package.json` and shows an in-app banner (no installer download) → [Settings and Preferences](Settings-And-Preferences)
 - **Quick actions / No Selection scope** — AI tab includes **No Selection** (prompt only). Highlight actions default to that scope so leftover File/Folder/Vault context is not sent; optional **Persona scope** keeps the current picker → [AI Subsystem](AI-Subsystem#execution-scopes)
@@ -30,7 +32,7 @@ See [Release Notes](Release-Notes) for full history.
 | First-time setup | [Getting Started](Getting-Started) |
 | Terms (vault, persona, wrap zone…) | [Glossary](Glossary) |
 | Three-pane layout & components | [Architecture Overview](Architecture-Overview) |
-| Command Center & settings | [Command Center](Command-Center), [Settings and Preferences](Settings-And-Preferences) |
+| Command Center & settings | [Command Center](Command-Center), [Settings and Preferences](Settings-And-Preferences), [Plugins](Plugins) |
 | Editor, stickies, links, spellcheck | [Editor Extensions](Editor-Extensions) |
 | What Metis can do (feature list) | [Feature Inventory](Feature-Inventory) |
 | AI providers, personas, tools | [AI Subsystem](AI-Subsystem) |

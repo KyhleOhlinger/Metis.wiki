@@ -13,6 +13,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex via colour wheel; custom picks auto-derive raised/overlay/gutter shades like presets (`editorBgPresetId`, `editorBgCustomColor`) |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
+| **Plugins** | Per-vault core feature toggles and community packages (Restricted Mode; CSS only — no plugin JS). **Supernote** interval/port; Nomad IP is set on the Supernote folder |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test; HTTPS hosts must be on the packaged allowlist |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
 | **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`); **source update check** vs GitHub `package.json` (on launch, once per day while open, and when the window regains focus after 24h+ idle; banner + Check now; never downloads installers) |

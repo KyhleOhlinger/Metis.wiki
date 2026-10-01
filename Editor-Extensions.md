@@ -13,7 +13,7 @@
 | **App theme** | **Settings → App theme** or header picker — presets + custom colour wheel; colours sidebar, editor, Command Center, planner. |
 | **Backlinks** | Notes linking *to* the open file — metadata panel (Source, always shown) and strip above Visual preview. |
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
-| **Toolbar tools** | **Calendar** — jump to Planner daily / weekly / monthly views. **Calculator** — type an expression (live result in the popover). Enter / `=` evaluates without inserting; Copy / Insert / Insert eq write to the note. |
+| **Supernote embed** | `![[notebook.note]]` — large paged raster in Source and Visual. `.note` files are hidden in the tree; the markdown note is what you open. |
 
 Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. App theme presets: `src/components/editor/bgPresets.ts`, `src/utils/themeColors.ts`.
 
@@ -54,7 +54,7 @@ Cross-cutting helpers live under `src/utils/`:
 | `markdownCaretAtomicExtension` | `editor/extensions/editorPlugins.ts` | Arrow keys skip collapsed links and list prefixes unless the caret is editing inside them |
 | `taskListClickExtension` | `editor/extensions/editorPlugins.ts` | Decorates task markers and toggles `[ ]` / `[x]` on click in source mode |
 | `listContinuationKeymap` | `editor/extensions/editorPlugins.ts` | Enter continues bullet/task/ordered lists; empty indented item outdents, empty root item exits |
-| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); **Cmd/Ctrl+click** follows raw markdown links |
+| `makeInlinePreviewExtension` | `editor/extensions/editorPlugins.ts` | Inline `<img>` + `.note` pager widgets; reveal-in-Finder menu for local paths; GFM pipe tables collapse to HTML preview when the caret leaves the table (click preview to edit); **Cmd/Ctrl+click** follows raw markdown links |
 | `smartPasteExtension` | `editor/extensions/editorPlugins.ts` | Clipboard image → `save_asset` + `![](assets/...)`; URL over selection → Markdown link |
 | `markdownAutoComplete` | `editor/extensions/editorPlugins.ts` | Auto-close pairs: ` ``` `, `**`, `_`, `` ` ``, `[]()` |
 | `hideFrontmatterField` | `editor/extensions/editorPlugins.ts` | Decorates YAML frontmatter fields for MetadataPanel integration |
@@ -246,7 +246,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
 
 - **File → Export PDF…** opens a modal with three scopes: **File** (active `.md` note), **Folder** (pick a vault subfolder), **Full Vault** (every `.md` note).
 - Sidebar: **Export PDF…** on notes; **Export Folder PDF…** on folders.
-- Pipeline: `buildNotePreviewHtml` → inline vault images → DOM mount with `data-color-scheme` + editor bg preset → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes` (native save dialog each time).
+- Pipeline: `buildNotePreviewHtml` → inline vault images / rasterized `.note` pages → DOM mount with `data-color-scheme` + editor bg preset → flatten CSS colors for html2canvas (`color-mix` / `color()` / `oklch` are rewritten to rgb) → `html2pdf.js` (per-note merge via `pdf-lib` for folder/vault) → Rust `pick_save_path` + `write_export_bytes` (native save dialog each time).
 - Matches Visual appearance: uses loaded `index.css` `.preview-prose` rules and the active **Background** preset from the editor toolbar / Settings.
 - Unsaved edits in the active note are included when exporting that note or the full vault.
 

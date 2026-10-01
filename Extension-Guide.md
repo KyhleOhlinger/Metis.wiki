@@ -1,6 +1,6 @@
 # Extension Guide
 
-How to extend Metis safely — providers, personas, IPC, editor plugins, and vault layout.
+How to extend Metis safely — providers, personas, IPC, editor plugins, vault plugins, and vault layout.
 
 ## Adding an AI provider profile
 
@@ -41,6 +41,10 @@ How to extend Metis safely — providers, personas, IPC, editor plugins, and vau
 3. Use `Compartment` for hot-swappable config (same pattern as `bgCompartment`, `spellcheckCompartment`).
 
 → [Editor Extensions](Editor-Extensions#adding-new-extensions)
+
+## Adding a vault plugin (community CSS)
+
+See [Plugins](Plugins). Official catalog entries live in `community-plugins.json` plus `community-plugins/<id>/` in the Metis repo. Do not add a JS plugin loader.
 
 ## Extending pinned Spaces
 

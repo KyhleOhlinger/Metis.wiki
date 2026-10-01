@@ -9,7 +9,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 | `lib.rs` | Tauri builder, plugin setup, `generate_handler![…]` |
 | `vault_fs/meta.rs` | `DEFAULT_VAULT_DIRS`, `ensure_default_vault_dirs()`, frontmatter helpers |
 | `vault_fs/commands/` | Vault open/create, file CRUD, tree walk, assets, `agent_write_note` (`sanitize`, `vault_open`, `read`, `write`, `tree_ops` modules) |
-| `settings.rs` | Personas/settings persistence (OS app-data directory) |
+| `plugins.rs` | Vault-scoped core/community plugin config under `.metis/` |
 | `ai_context.rs` | `get_file_summaries`, `get_files_content`, folder MD reads |
 | `search.rs` | Vault-wide search and replace |
 | `spellcheck.rs` | Hunspell via `spellbook` (`check_spelling`, `suggest_spelling`, `list_dictionaries`) |
@@ -71,6 +71,12 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 ### Persistence
 `load_personas`, `save_personas`, `load_settings`, `save_settings` — read/write JSON files in the OS app-data directory
 
+`load_vault_plugins`, `set_core_plugin_enabled`, `set_plugin_restricted_mode`, `set_community_plugin_enabled`, `install_plugin_from_folder`, `install_community_plugin_files`, `uninstall_community_plugin`, `read_community_plugin_styles` — vault `.metis/` plugin config (see [Plugins](Plugins))
+
+`ensure_supernote_folder`, `sync_supernote_browse_access`, `get_supernote_sync_meta` — create `handwritten/Supernote/` and pull Browse & Access listings over LAN IPv4 in Rust (`reqwest` blocking, `spawn_blocking`). Destination IP must be RFC1918 or Tailscale CGNAT; no webview HTTP capability expansion. Pull metadata is `.metis/supernote-sync.json` (vault-bound `.note` paths only).
+
+`render_supernote_page` — vault-bound `.note` → PNG page (Ratta RLE / PNG layers). Caps: 50 MB, 200 pages, 4096px.
+
 `load_agent_run_log`, `append_agent_run_log`, `load_agent_run_transcript`, `clear_agent_run_log` — AI run index (`agent-run-log.json`, max 1000 entries) plus full-text sidecars in `agent-run-transcripts/{id}.json` (8 MB cap, `0600` on Unix). Run ids are filename-safe (`[A-Za-z0-9_-]`). Clearing the log deletes the transcript directory.
 
 ## Tauri Events
@@ -99,5 +105,6 @@ Two managed state structs keyed by Tauri window label:
 - **AI providers (packaged app):** capabilities and CSP allow loopback plus a fixed HTTPS host list (`providerUrlSafety.ts`). `assertSafeProviderUrl` rejects unknown hosts; `assertProfileHost` blocks cross-host redirects. Custom public HTTPS gateways need a rebuild to add the host.
 - **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display — not a substitute for the packaged host allowlist.
 - **Dev browser (`npm run vite:dev`):** only preset hosts are proxied; use `tauri dev` for arbitrary provider URLs.
+- **Supernote Browse & Access:** Rust `reqwest` to `http://<lan-ipv4>:<port>` only. Not granted via `http:allow-fetch`.
 
 → [Operations](Operations), [Security Model](Security-Model)

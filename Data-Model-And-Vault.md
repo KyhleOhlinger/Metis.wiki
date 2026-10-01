@@ -11,6 +11,7 @@ Default folders:
 - `daily/`
 - `meetings/`
 - `summaries/`
+- `handwritten/` (optional `handwritten/Supernote/` when the Supernote plugin is enabled)
 - `assets/`
 
 Vault marker:
@@ -20,6 +21,7 @@ Vault marker:
 ## Note Format
 
 - Notes are stored as `.md` files.
+- `.note` binaries from Supernote sync stay on disk under `handwritten/Supernote/` but are hidden in the file tree. The editable note is a sibling `.md` (`type: supernote`, `source_note`) with `![[file.note]]`. Pull timestamps live in `.metis/supernote-sync.json` (not in the markdown), so an open editor is not overwritten.
 - YAML frontmatter is optional and used for indexed metadata.
 
 Common indexed keys:
@@ -65,9 +67,12 @@ Important:
 | Task Manager `summaries/todo.md` | Vault folder | Yes |
 | Planner JSON (shared mode) | OS app-data `planner/` | **No — profile-wide** |
 | Planner JSON (vault mode) | `<vault>/.metis/planner/` | **Yes** |
+| Core / community plugins | `<vault>/.metis/core-plugins.json`, `community-plugins.json`, `plugins/<id>/` | **Yes** |
+| Supernote pull metadata | `<vault>/.metis/supernote-sync.json` | **Yes** (device date + last pull; last *shown* is localStorage) |
 | Personas, AI settings, API keys | OS app-data directory | **No — global** |
 | Agent run log | OS app-data `agent-run-log.json` + `agent-run-transcripts/` | **No — global** |
 | Pinned / recent note lists | `settings.json` → `vaultNoteNavigation[vaultPath]` | Per-vault paths inside global settings file |
+| Supernote device IP / port / interval | `settings.json` (`supernoteDeviceIp`, `supernoteDevicePort`, `supernoteSyncIntervalMinutes`) | App-global; not stored in the vault |
 | Backlink index | Zustand (rebuilt on enrich) | Per open vault session |
 | Last opened vault path | `localStorage` (`metis_last_vault_path`) | Hint only; each window has its own `CurrentVault` |
 

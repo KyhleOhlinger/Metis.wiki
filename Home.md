@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.10.2 — see [Release Notes](Release-Notes).
+**Current version:** v0.13.6 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
@@ -19,7 +19,7 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 - [Security Model](Security-Model)
 - [Build and Release](Build-And-Release)
 - [Operations](Operations)
-- [Extension Guide](Extension-Guide) — add providers, personas, IPC, extensions
+- [Extension Guide](Extension-Guide) — add providers, personas, IPC, extensions, plugins
 - [Contributing](Contributing)
 
 ### Features and UX
@@ -27,6 +27,7 @@ Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented person
 - [Glossary](Glossary) — vault, persona, sticky, planner terms
 - [Command Center](Command-Center) — Info / AI / ⚙ tabs
 - [Settings and Preferences](Settings-And-Preferences) — modal (⌘,) vs Command Center ⚙
+- [Plugins](Plugins) — per-vault core and community plugins
 - [Editor Extensions](Editor-Extensions) — links, stickies, spellcheck, Source/Visual
 - [AI Subsystem](AI-Subsystem)
 - [Planner Module](Planner-Module)

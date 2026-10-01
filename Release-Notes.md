@@ -2,6 +2,42 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.13.6 (2026-10-01)
+
+- **Supernote:** After sync, an open notebook re-rasters in place (no need to leave the note).
+
+## v0.13.5 (2026-10-01)
+
+- **Supernote:** Sync re-downloads a notebook when the Nomad file size changed; markdown notes around it are unchanged.
+
+## v0.13.4 (2026-10-01)
+
+- **PDF export:** Fixed Vite/esbuild crash from an unterminated CSS template string.
+
+## v0.13.3 (2026-10-01)
+
+- **PDF export:** Stops hanging on “Colour is not supported” (html2canvas vs modern CSS colors). Notebook pages are rasterized into the PDF.
+
+## v0.13.2 (2026-10-01)
+
+- **Supernote:** Sidebar lists only the markdown note (`.note` stays on disk, hidden). Page embed is larger. Sync icon is on the **Supernote** folder.
+
+## v0.13.1 (2026-10-01)
+
+- **Supernote:** Clicking a `.note` opens a sibling markdown file with `![[notebook.note]]` so you can write around a paged raster embed (Source and Visual).
+
+## v0.13.0 (2026-10-01)
+
+- **Supernote:** Click a `.note` in the vault to view rasterized pages (prev/next) in the editor. Sync remains Nomad → `handwritten/Supernote/`.
+
+## v0.12.0 (2026-10-01)
+
+- **Supernote:** Core plugin (off by default) copies Nomad Browse & Access files into `handwritten/Supernote/`. Set the device IP on the handwritten Space; interval in Settings → Plugins.
+
+## v0.11.0 (2026-10-01)
+
+- **Plugins:** Settings → Plugins — per-vault core feature toggles and community packages (Restricted Mode). Community plugins may inject sanitised CSS only; `main.js` is never executed. Catalog is `community-plugins.json` on GitHub.
+
 ## v0.10.2 (2026-08-20)
 
 - **AI scope:** **No Selection** (prompt only) is available for all generic persona runs
