@@ -67,6 +67,19 @@ Checks:
 2. Debug builds use `…/com.metis.desktop/dev/settings.json`; release uses `…/com.metis.desktop/settings.json`.
 3. Spellcheck: use toolbar or Settings → **General** — not legacy `localStorage` keys.
 
+## Supernote sync works in `tauri dev` but not the packaged app
+
+Symptoms:
+
+- Sync from the **Supernote** folder works in the dev build and fails (timeout, “could not reach”, or asks for the IP) in the `.app` / DMG.
+
+Checks:
+
+1. **Device IP is not shared.** Release settings are a different file than `tauri dev`. Open the sync icon on `handwritten/Supernote` in the packaged app and enter the Nomad IPv4 again (no port).
+2. **macOS Local Network.** The switch can show **Metis** on and still block an **unsigned** `.app` (`No route to host`). Release builds are ad-hoc signed (`signingIdentity: "-"`). After installing a new build, quit Metis and turn that switch **off and on** once so the grant matches this signature. `tauri dev` works because it runs inside Cursor, which is already allowed.
+3. Enable Browse & Access on the Nomad and confirm the device popup.
+4. Address must be RFC1918 or Tailscale (`100.64.0.0/10`), port 8089 unless you changed it in Settings → Plugins.
+
 ## Holiday Import Fails
 
 Symptoms:

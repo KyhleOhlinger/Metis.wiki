@@ -73,7 +73,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 
 `load_vault_plugins`, `set_core_plugin_enabled`, `set_plugin_restricted_mode`, `set_community_plugin_enabled`, `install_plugin_from_folder`, `install_community_plugin_files`, `uninstall_community_plugin`, `read_community_plugin_styles` — vault `.metis/` plugin config (see [Plugins](Plugins))
 
-`ensure_supernote_folder`, `sync_supernote_browse_access`, `get_supernote_sync_meta` — create `handwritten/Supernote/` and pull Browse & Access listings over LAN IPv4 in Rust (`reqwest` blocking, `spawn_blocking`). Destination IP must be RFC1918 or Tailscale CGNAT; no webview HTTP capability expansion. Pull metadata is `.metis/supernote-sync.json` (vault-bound `.note` paths only).
+`ensure_supernote_folder`, `sync_supernote_browse_access`, `get_supernote_sync_meta` — create `handwritten/Supernote/` and pull Browse & Access listings over LAN IPv4 with **reqwest** (`spawn_blocking`) on every OS, including packaged macOS. Destination IP must be RFC1918 or Tailscale CGNAT. Pull metadata is `.metis/supernote-sync.json` (vault-bound `.note` paths only).
 
 `render_supernote_page` — vault-bound `.note` → PNG page (Ratta RLE / PNG layers). Caps: 50 MB, 200 pages, 4096px.
 
@@ -105,6 +105,6 @@ Two managed state structs keyed by Tauri window label:
 - **AI providers (packaged app):** capabilities and CSP allow loopback plus a fixed HTTPS host list (`providerUrlSafety.ts`). `assertSafeProviderUrl` rejects unknown hosts; `assertProfileHost` blocks cross-host redirects. Custom public HTTPS gateways need a rebuild to add the host.
 - **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display — not a substitute for the packaged host allowlist.
 - **Dev browser (`npm run vite:dev`):** only preset hosts are proxied; use `tauri dev` for arbitrary provider URLs.
-- **Supernote Browse & Access:** Rust `reqwest` to `http://<lan-ipv4>:<port>` only. Not granted via `http:allow-fetch`.
+- **Supernote Browse & Access:** reqwest to `http://<lan-ipv4>:<port>` on every OS (dev and packaged). Not granted via `http:allow-fetch`. Packaged macOS still needs `NSLocalNetworkUsageDescription` so the app can be allowed under Local Network; that permission is per app, separate from Cursor.
 
 → [Operations](Operations), [Security Model](Security-Model)

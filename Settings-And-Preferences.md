@@ -44,7 +44,7 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 | `settings.json` | OS app-data dir | All `Settings` fields below |
 | `personas.json` | Same directory | Persona definitions |
 
-**Debug vs release:** debug builds use `<AppData>/com.metis.desktop/dev/settings.json`; release uses `<AppData>/com.metis.desktop/settings.json` so dev API keys never appear in production builds.
+**Debug vs release:** debug builds use `<AppData>/com.metis.desktop/dev/settings.json`; release uses `<AppData>/com.metis.desktop/settings.json` so dev API keys never appear in production builds. The Nomad IP is in that file, so you must set it again in the packaged app.
 
 ### `settings.json` fields (summary)
 
