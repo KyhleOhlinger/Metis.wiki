@@ -21,10 +21,10 @@ The **AI ✦** tab can be hidden per vault via **Settings → Plugins** (core pl
 - **Active note** — file, save status, and word/line/char stats (when a note is open)
 - **Vault** — name, full path, default image folder
 - **Export** — two cards: save-dialog formats (PDF, agent run CSV/JSON) and Jekyll `_posts/` destination; link to Settings → Export
-- **Planner** — storage mode, sync status, paths (`#cc-info-planner`; also opened from the planner header sync label)
+- **Backup** — GitHub status and Sync now, while the Backup plugin is on
 - **About** — app icon and tagline
 
-`src/components/commandCenter/info/InfoTab.tsx`, `InfoExportSection.tsx`, `PlannerInfoSection.tsx`
+`src/components/commandCenter/info/InfoTab.tsx`, `InfoExportSection.tsx`, `BackupInfoSection.tsx`
 
 ### AI ✦
 

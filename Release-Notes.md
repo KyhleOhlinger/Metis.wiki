@@ -2,6 +2,14 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.15.0 (2026-10-19)
+
+- **Planner:** Only the vault planner remains. Shared planner, mirrors, mode switching, and the setup/restore prompts are removed. An empty planner in a vault that was not already using vault mode is filled once from the old app-data planner when that data exists.
+
+## v0.14.0 (2026-10-19)
+
+- **Backup sync:** Settings → Backup pushes selected Spaces, the Files section, and planners to a Git repo and GitHub remote. Shared planner is off by default. If the remote is ahead, sync stops without pulling or pushing.
+
 ## v0.13.6 (2026-10-01)
 
 - **Supernote:** After sync, an open notebook re-rasters in place (no need to leave the note).

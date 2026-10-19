@@ -53,7 +53,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 |------------|--------|
 | System personas | Librarian, Task Manager (Apply for todo.md), Planner, Handwriting OCR |
 | Custom personas | Provider profile + model + system prompt |
-| Scopes | No Selection (prompt only), current file, specific file, folder, full vault, **planner** (all tabs of the active store; optional Settings exclusions) |
+| Scopes | No Selection (prompt only), current file, specific file, folder, full vault, **planner** (all tabs of this vault’s planner; optional Settings exclusions) |
 | Context tiers | Direct → TF-IDF → Scout |
 | Note image vision | Optional Scope checkbox — vault rasters referenced in scoped notes attached to agent chat (max 8) |
 | Egress transparency | Estimate for No Selection / folder / vault / current / specific-file / **planner** (planner always confirms; PTO/trips may be included) |
@@ -72,7 +72,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | Capability | Detail |
 |------------|--------|
 | Tabs | Daily Log, Weekly/Monthly Review, Reviews, Goals, Templates, PTO & Events |
-| Persistence | Versioned JSON on disk — **Shared** (app data) or **Vault** (`.metis/planner/` per vault); see [Planner Module](Planner-Module) |
+| Persistence | Versioned JSON in `<vault>/.metis/planner/`; see [Planner Module](Planner-Module) |
 | Daily Log | 1/2/4-week span, Today jump, upcoming chips, click-to-edit |
 | Templates | Cadence-based plan seeding vs layout labels (sub-toggle) |
 | Tracker | Holidays import, PTO meter (negative remaining), auto total vs taken day counts from dates, filters, conferences, office trips |

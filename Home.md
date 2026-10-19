@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.13.6 — see [Release Notes](Release-Notes).
+**Current version:** v0.15.0 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
@@ -104,7 +104,7 @@ Metis/
 │   │   └── keybindingRegistry.ts     # Default shortcuts + command ids
 │   ├── planner/
 │   │   ├── plannerStorage.ts         # Types, manifest, templates (barrel)
-│   │   ├── plannerPersistence.ts     # Disk I/O, shared/vault mode, mirror sync
+│   │   ├── plannerPersistence.ts     # Disk I/O for `<vault>/.metis/planner/`
 │   │   └── usePlanner*.ts            # Bootstrap, manifest, tracker, navigation hooks
 │   ├── store/
 │   │   ├── metisState.ts             # Combined Zustand state type

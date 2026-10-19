@@ -2,25 +2,19 @@
 
 The Planner is a first-class workspace in Metis, opened from the dedicated button at the bottom of the left files sidebar. It does **not** require an open note.
 
-## Global scope (cross-vault) vs vault planner
+## Vault planner
 
-Planner data is stored as **versioned JSON files** on disk (not webview `localStorage`).
+Planner data is versioned JSON under `<vault>/.metis/planner/`. Each vault has its own planner. There is no profile-wide shared planner.
 
-| Mode | Source of truth | Vault backup |
-|------|----------------|--------------|
-| **Shared planner** | App data `planner/` (profile-wide) | One-way mirror → `<vault>/.metis/planner/` on each save (`mirror-state.json` marks read-only backup) |
-| **Vault planner** | `<vault>/.metis/planner/` only | Included in vault folder backups |
+On the first planner read after this change, a vault that was not already in vault planner mode and whose `.metis/planner/` folder is empty receives a one-time copy of the old app-data `planner/` files, if those files exist. A vault that already has planner JSON keeps that copy. New vaults start empty.
 
-New or converted Metis vaults prompt for planner mode on first Planner open (`VaultMeta.planner_setup_required`). Change mode or run manual copies in **Command Center → Info → Planner** or **Settings → Planner** (confirm before overwrite). Live sync status appears in the planner header and Info tab while saving or mirroring backups.
+Settings → Planner shows the folder and AI exclusions. Save status stays in the planner header. The app does not keep a planner storage mode in UI state; every read and write uses this vault.
 
 | Behavior | Detail |
 |----------|--------|
-| **Shared mode** | Same planner in every vault that uses shared mode |
-| **Vault mode** | Independent per vault; does not alter shared unless user confirms **Vault → shared** |
-| **Auto-backup (shared)** | On save, vault open, and app close → mirrors only to vaults still in **shared** planner mode (registry pruned on each mirror) |
-| **Restore** | If shared is empty but vault mirror exists, Metis offers restore on vault open |
-| **Not in sidebar `.md` files** | Structured JSON under `.metis/planner/` (hidden from file tree) |
-| **Rust IPC** | `planner_load_file` / `planner_save_file` enforce vault boundary |
+| **Per vault** | Reads and writes stay in this vault’s `.metis/planner/` |
+| **Not in the sidebar** | The folder is hidden from the file tree |
+| **Rust IPC** | `planner_load_file` / `planner_save_file` enforce the vault boundary |
 
 By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** are vault-scoped markdown on disk. See [Data Model and Vault Contract](Data-Model-And-Vault) for the split between vault files and app-global state.
 
@@ -32,7 +26,7 @@ Agents see the planner through a dedicated slice, not the note scanner (planner 
 - **Exclusions** — Settings → Planner, “Exclude … from AI” checkboxes (`plannerAiExcludedSections`). Default: none.
 - **Planner system persona** — Brief this week / draft weekly or monthly review (paste-ready; no auto-write into planner JSON).
 - **Task Manager** — appends PTO & Events so todos can respect the calendar.
-- Storage mode follows this vault: shared if `planner_mode` is shared, vault if isolated. The inactive store is never sent.
+- Storage follows this vault’s `.metis/planner/` folder.
 
 Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Subsystem#planner-context).
 
@@ -81,7 +75,7 @@ Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Su
 | `src/planner/usePlannerNavigation.ts` | Cross-tab date/target navigation from store |
 | `src/planner/holidayImport.ts` | Public holiday fetch + merge into tracker |
 | `src/planner/plannerStorage.ts` | Barrel re-export for planner types, manifest IO, templates, tracker sync |
-| `src/planner/plannerTypes.ts` | Shared planner TypeScript types |
+| `src/planner/plannerTypes.ts` | Planner TypeScript types |
 | `src/planner/plannerDates.ts` | Local calendar helpers, including PTO total vs taken day-count |
 | `src/planner/plannerManifestIO.ts` | Load/save JSON files via Tauri IPC |
 | `src/planner/plannerManifestOps.ts` | Manifest mutations, migrations, month helpers |
@@ -103,7 +97,7 @@ Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Su
 
 ## Persistence (JSON files)
 
-Files live under the **active** planner directory (shared app data or `<vault>/.metis/planner/`). All filenames are versioned for forward-compatible migrations on load.
+Files live under `<vault>/.metis/planner/`.
 
 | File | Contents |
 |------|----------|
@@ -113,9 +107,8 @@ Files live under the **active** planner directory (shared app data or `<vault>/.
 | `goals.json` | Goals tab sections |
 | `reviews.json` | Reviews tab grid |
 | `field-heights.json` | Per-field pixel heights for resizable editors |
-| `mirror-state.json` | (Shared mode only, in vault) Last backup sync metadata — not edited by the app UI |
 
-Legacy webview `localStorage` keys are migrated once into shared planner on first load.
+Legacy webview `localStorage` keys are migrated once into this vault’s planner on first load, when the vault planner is still empty.
 
 ### Manifest shape (`manifest.json`)
 
@@ -154,9 +147,8 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 
 ### Backup and portability
 
-- **Vault planner mode:** back up the vault folder — `.metis/planner/` is included.
-- **Shared mode:** profile data lives in app data; vault mirror under `.metis/planner/` is updated on save (backup copy, not source of truth).
-- Use **Settings → Planner** for explicit Shared ↔ Vault copies (with confirmation).
+- **Vault folder:** `.metis/planner/` travels with the vault.
+- Settings → Backup can include that folder in a Git backup.
 
 ## Visual theming
 
@@ -272,7 +264,6 @@ Legacy webview `localStorage` keys are migrated once into shared planner on firs
 - The formatting toolbar appears **only while a planner cell is editing** (Daily Log expanded cell or another tab’s focused field). Spellcheck uses the same Settings toggle as the note editor.
 - Daily Log work cells use **`PlannerCodeMirrorField`** (CodeMirror markdown) for planned/did text so toolbar actions apply; special-day cells have no markdown editor.
 - Toolbar actions apply to whichever `PlannerCodeMirrorField` last received focus (shared `EditorView` ref).
-- Click the **sync status** in the planner header to open **Command Center → Info → Planner**.
 - **Export markdown** on Daily / Weekly / Monthly writes the current week or month via the native save dialog (`plannerExportMarkdown.ts`).
 - Command palette (`>`): Planner this week, Weekly/Monthly/PTO/Goals/Templates/Reviews, Export planner week/month.
 - **Calendar** (toolbar): click a day → **Daily Log** (expands that weekday when Mon–Fri); click the **Wk** column → **Weekly Review** for that week; click the **month title** → **Monthly Review** for that month. Uses `plannerNavigateTo` in `useStore` (same control from the note editor toolbar — switches to Planner automatically).

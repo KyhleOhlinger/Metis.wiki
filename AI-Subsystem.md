@@ -68,7 +68,7 @@ The AI tab Scope card applies to every persona that uses the generic Ask/Run box
 | **File** | The active note, or a specific note picked from the dropdown |
 | **Folder** | Notes under a chosen folder (tiered Direct → TF-IDF → Scout) |
 | **Vault** | All vault notes (same tiers) |
-| **Planner** | Every tab of this vault’s **active** planner (Daily Log, weekly/monthly reviews, Reviews, Goals, Templates, PTO & Events). Optional **Also attach current note**. Confirm before send. Exclude tabs in **Settings → Planner**. Never the inactive store. |
+| **Planner** | Every tab of this vault’s planner (Daily Log, weekly/monthly reviews, Reviews, Goals, Templates, PTO & Events). Optional **Also attach current note**. Confirm before send. Exclude tabs in **Settings → Planner**. |
 
 ## Model Picker
 
@@ -123,7 +123,7 @@ When a request is submitted and the LLM has not yet returned its first token, a 
 
 ## Planner context
 
-Agents read the **active** planner for the open vault (`planner_mode`: shared app-data or vault `.metis/planner/`). They never merge both stores.
+Agents read this vault’s planner from `.metis/planner/`.
 
 | Piece | Detail |
 |-------|--------|

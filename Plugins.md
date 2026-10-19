@@ -55,6 +55,11 @@ Plugin ids: lowercase kebab-case, 2–64 chars, must not contain `metis`.
 1. Add an id to `CORE_PLUGINS` in `src/plugins/corePlugins.ts` **and** the matching `CORE_PLUGIN_IDS` list in `src-tauri/src/plugins.rs`.
 2. Gate UI with `useCorePluginEnabled("id")` / `isCorePluginEnabled("id")`.
 3. Persist happens automatically via `set_core_plugin_enabled` (unknown ids and disabling required plugins are rejected in Rust).
+4. For a feature that must not run while off, call `require_core_plugin` from its Tauri commands. Planner and Backup do this. Other core plugins are UI-gated only.
+
+**Backup** is a core plugin (on when the vault has no `backup` key). Settings → Backup, Info → Backup, File → Sync Backup, ⌘⇧B, and the schedule run only while it is on. The vault planner scope is included only while the Planner plugin is also on.
+
+**Supernote** stays off until the vault turns it on. Creating `handwritten/Supernote/` and pulling from the Nomad refuse the call while it is off. Opening a notebook that is already in the vault still renders.
 
 IPC: `load_vault_plugins`, `set_core_plugin_enabled`, `set_plugin_restricted_mode`, `set_community_plugin_enabled`, `install_plugin_from_folder`, `install_community_plugin_files`, `uninstall_community_plugin`, `read_community_plugin_styles` (`src-tauri/src/plugins.rs`).
 

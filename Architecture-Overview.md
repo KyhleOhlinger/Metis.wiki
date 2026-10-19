@@ -62,7 +62,7 @@ Two Zustand stores:
 | `settings/SettingsModal.tsx` | App-wide settings modal (⌘,) — General, App theme, Sticky, Hotkeys, AI, Personas, Export, About |
 | `DailyTaskGrid.tsx` | Planner orchestrator; tab UIs in `components/planner/Planner*Tab.tsx`; persistence via `planner/plannerPersistence.ts` |
 | `planner/plannerStorage.ts` | Planner types, manifest helpers, template engine |
-| `planner/plannerPersistence.ts` | Disk I/O, shared/vault mode, mirror sync |
+| `planner/plannerPersistence.ts` | Disk I/O for the vault planner |
 | `PersonaCreator.tsx` | Modal for creating/editing personas |
 | `ModelPicker.tsx` | Combobox for selecting AI models (curated suggestions + free-text) |
 | `QuickActionsSettings.tsx` | Drag-to-reorder, edit, and create selection toolbar actions |

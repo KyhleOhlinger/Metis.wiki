@@ -9,13 +9,14 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | Section | What you configure |
 |---------|-------------------|
 | **General** | Spellcheck on/off, dictionary language (`en_US`, `en_GB`) |
-| **Planner** | Storage mode, paths, copies; **AI context** per-tab exclusions (`plannerAiExcludedSections`) |
-| **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner) — built-in presets or **custom** hex via colour wheel; custom picks auto-derive raised/overlay/gutter shades like presets (`editorBgPresetId`, `editorBgCustomColor`) |
+| **Planner** | Vault folder `.metis/planner/`; **AI context** per-tab exclusions (`plannerAiExcludedSections`) |
+| **App theme** | Colour preset for the full shell (sidebar, editor, Command Center, planner). Settings and the header picker write the same `editorBgPresetId` / `editorBgCustomColor` fields. Custom hex derives the other shades |
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **Plugins** | Per-vault core feature toggles and community packages (Restricted Mode; CSS only — no plugin JS). **Supernote** interval/port; Nomad IP is set on the Supernote folder |
 | **AI** | Provider profiles (name, base URL, API key, default model), connection test; HTTPS hosts must be on the packaged allowlist |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
+| **Backup** | Optional GitHub backup of this vault, and only while the Backup plugin is on. Sync from the Info tab, File → Sync Backup, or ⌘⇧B. A schedule can push every 15 or 30 minutes, hourly, every 6 hours, or daily. The planner scope appears only while the Planner plugin is on |
 | **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`); **source update check** vs GitHub `package.json` (on launch, once per day while open, and when the window regains focus after 24h+ idle; banner + Check now; never downloads installers) |
 
 Implementation: `src/components/settings/SettingsModal.tsx`, navigation in `settingsNav.ts`, schema in `src/types/persona.ts`.
@@ -43,6 +44,7 @@ The **Info** tab shows vault and planner statistics only. It does **not** link t
 |------|----------|----------|
 | `settings.json` | OS app-data dir | All `Settings` fields below |
 | `personas.json` | Same directory | Persona definitions |
+| `backup-sync.json` | Same directory | Per-vault backup on/off, GitHub choice, remote, and scope checkboxes (not inside the vault) |
 
 **Debug vs release:** debug builds use `<AppData>/com.metis.desktop/dev/settings.json`; release uses `<AppData>/com.metis.desktop/settings.json` so dev API keys never appear in production builds. The Nomad IP is in that file, so you must set it again in the packaged app.
 
@@ -91,7 +93,7 @@ Stored in `vaultNoteNavigation` keyed by vault absolute path:
 
 Sidebar sections use **collapsible dropdowns** (collapsed by default). Stale paths are removed when the vault index is enriched.
 
-Implementation: `src/utils/noteNavigation.ts`, `src/components/sidebar/SidebarQuickNotes.tsx`, `createEditorSlice.ts` (`setActiveFile` records recent).
+Implementation: `src/utils/noteNavigation.ts` (`splitQuickNotes`). The sidebar and the empty editor both use that. Opening a note goes through `openVaultNotePath`. `createEditorSlice.ts` records a note as recent when it opens.
 
 ## Related pages
 

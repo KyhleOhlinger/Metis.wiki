@@ -260,7 +260,7 @@ Toolbar **drag** uses **pointer events** (`useStickyToolbarDrag` — same patter
   - Rewrites `![[image]]` and vault-relative `![](…)` to `/assets/img/<subfolder>/…`
   - Strips `:::sticky` / `:::stickywrap` fences (keeps inner content)
 - Preview modal (`ConvertToJekyllModal.tsx`) — edit title, slug, date, categories; pick blog repo; preview output.
-- Export (`jekyllExportService.ts`) — `copy_files_to_folder` for images, `write_export_bytes` for `_posts/YYYY-MM-DD-slug.markdown`.
+- Export (`jekyllExportService.ts`) — `copy_files_to_folder` for images, `write_export_bytes` for `_posts/YYYY-MM-DD-slug.markdown`. The blog folder must be chosen with Browse (`pick_export_directory`); a typed path is not a write grant.
 - Defaults persisted in `settings.json`: `jekyllBlogRoot`, `jekyllAuthor`, `jekyllDefaultCategories`, `jekyllImageSubfolder`, `jekyllSiteUrl`, `jekyllDescription`. Editable in **Settings → Export** (⌘,). **No shipped defaults** — fields start empty until the user configures them. PDF and other save-dialog exports do not use a persisted folder.
 
 ### UI feedback & navigation

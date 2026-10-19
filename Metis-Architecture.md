@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.13.6 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.15.0 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,9 +10,10 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
-- **Supernote** — Core plugin (off by default): Browse & Access pull into `handwritten/Supernote/`; pager shows Nomad / last sync / last shown → [Plugins](Plugins)
+- **Vault planner only** — Planner JSON lives in `<vault>/.metis/planner/`. The profile-wide shared planner, its mirror, and the setup/restore prompts are removed. An empty planner in a vault that was not already in vault mode is filled once from the old app-data planner, if that folder still has files → [Planner Module](Planner-Module)
+- **Backup sync** — A core plugin. Settings → Backup, Command Center → Info, File → Sync Backup, or ⌘⇧B run only while Backup is on. GitHub makes this vault a Git repository and can push on a schedule. The planner scope is included only while Planner is on → [Settings and Preferences](Settings-And-Preferences)
 - **Plugins** — Per-vault core feature toggles and community packages (Restricted Mode; CSS only) → [Plugins](Plugins)
-- **Planner AI** — Scope card **Planner** sends every tab of the active store; exclude tabs in Settings → Planner. Planner persona for briefing/review drafts. Task Manager includes PTO & Events; scan writes require Apply → [AI Subsystem](AI-Subsystem#planner-context), [Planner Module](Planner-Module#ai-active-planner-only)
+- **Planner AI** — Scope card **Planner** sends every tab of this vault’s planner; exclude tabs in Settings → Planner. Planner persona for briefing/review drafts. Task Manager includes PTO & Events; scan writes require Apply → [AI Subsystem](AI-Subsystem#planner-context), [Planner Module](Planner-Module#ai-active-planner-only)
 - **Source updates** — Compares this build to GitHub `package.json` and shows an in-app banner (no installer download) → [Settings and Preferences](Settings-And-Preferences)
 - **Quick actions / No Selection scope** — AI tab includes **No Selection** (prompt only). Highlight actions default to that scope so leftover File/Folder/Vault context is not sent; optional **Persona scope** keeps the current picker → [AI Subsystem](AI-Subsystem#execution-scopes)
 - **Planner (v0.10.0)** — Segment tabs, 1/2/4-week Daily Log, cross-tab jumps, monthly Mark complete, tracker filters/meter, week/month markdown export → [Planner Module](Planner-Module)
