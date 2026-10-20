@@ -2,13 +2,19 @@
 
 High-level product and architecture changes. Detailed file-level history lives in `Metis/specs/CHANGELOG.md`.
 
+## v0.15.12 (2026-10-20)
+
+- **Supernote:** Nested folders copy the notebook named in that folder. A listing `uri` that points at a different note is not saved under the later name. Companion notes embed the vault-relative path, and a bare `![[name.note]]` resolves to the sibling in that folder.
+- **Planner:** Reads and writes use the vault planner only (`planner_load_files` / `planner_save_files`), and only for the vault open in this window.
+- **Backup:** GitHub backup uses the open vault as the Git repository. The v0.14 note below described an earlier shared-planner checkbox; that choice is gone.
+
 ## v0.15.0 (2026-10-19)
 
 - **Planner:** Only the vault planner remains. Shared planner, mirrors, mode switching, and the setup/restore prompts are removed. An empty planner in a vault that was not already using vault mode is filled once from the old app-data planner when that data exists.
 
 ## v0.14.0 (2026-10-19)
 
-- **Backup sync:** Settings → Backup pushes selected Spaces, the Files section, and planners to a Git repo and GitHub remote. Shared planner is off by default. If the remote is ahead, sync stops without pulling or pushing.
+- **Backup sync:** Settings → Backup pushes selected Spaces and the Files section to a Git repo and GitHub remote. If the remote is ahead, sync stops without pulling or pushing. Planner scope followed in v0.15 and is included only while the Planner plugin is on.
 
 ## v0.13.6 (2026-10-01)
 

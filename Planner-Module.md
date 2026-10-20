@@ -14,7 +14,7 @@ Settings → Planner shows the folder and AI exclusions. Save status stays in th
 |----------|--------|
 | **Per vault** | Reads and writes stay in this vault’s `.metis/planner/` |
 | **Not in the sidebar** | The folder is hidden from the file tree |
-| **Rust IPC** | `planner_load_file` / `planner_save_file` enforce the vault boundary |
+| **Rust IPC** | `planner_load_files` reads the planner JSON in one call. Every planner command checks the path is the vault registered for this window |
 
 By contrast, **notes**, **canvases**, and **Task Manager `summaries/todo.md`** are vault-scoped markdown on disk. See [Data Model and Vault Contract](Data-Model-And-Vault) for the split between vault files and app-global state.
 
@@ -66,7 +66,7 @@ Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Su
 | `src/components/planner/PlannerReviewsTab.tsx` | Performance reviews grid wrapper |
 | `src/components/planner/PlannerTrackerTab.tsx` | PTO & Events tracker tab UI and holiday import controls |
 | `src/planner/usePlanTemplates.ts` | Plan-template state, persistence, and manifest auto-fill effects |
-| `src/planner/usePlannerBootstrap.ts` | Vault open, mode switch, restore modal, initial hydrate |
+| `src/planner/usePlannerBootstrap.ts` | Load this vault’s planner and hydrate the tabs |
 | `src/planner/usePlannerManifest.ts` | Manifest state, debounced save, month navigation data |
 | `src/planner/usePlannerTracker.ts` | Tracker rows + daily-log sync engine |
 | `src/planner/usePlannerGoals.ts` | Goals tab state + persistence |
@@ -88,9 +88,8 @@ Implementation: `src/systemPersonas/plannerContext.ts`. See [AI Subsystem](AI-Su
 | `src/components/planner/PlannerMarkdownCell.tsx` | Click-to-edit markdown cells with idle preview |
 | `src/components/planner/PlannerCodeMirrorField.tsx` | Compact CodeMirror hosts; optional `resizable` mode |
 | `src/components/planner/PlannerResizableEditorShell.tsx` | Drag handle + height persistence for active cells |
-| `src/components/planner/PlannerSyncIndicator.tsx` | Save/sync status label (planner header + Info tab) |
-| `src/components/commandCenter/info/PlannerInfoSection.tsx` | Command Center Info: mode dropdown, manual sync, status |
-| `src/components/settings/PlannerSettingsSection.tsx` | Settings: mode switch, manual copy/sync, mirror status |
+| `src/components/planner/PlannerSyncIndicator.tsx` | Save status in the planner header |
+| `src/components/settings/PlannerSettingsSection.tsx` | Settings: vault planner folder and AI section exclusions |
 | `src/components/Editor.tsx` | Hosts planner when `editorTab === "planner"` |
 
 **Runtime flow:** React state in `DailyTaskGrid` hydrates via `plannerStorage.ts` on mount. User edits dispatch `setState` + debounced persistence. Active markdown cells (daily planned/did, weekly, monthly, templates, goals, reviews) can be **vertically resized**; heights persist in `metis_planner_field_heights_v1`. Tracker rows drive a **sync engine** that patches Daily Log cell status/banners by local calendar date (`YYYY-MM-DD` parsed as local midnight — no UTC drift).

@@ -9,7 +9,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 | **Core plugins** | Toggle built-in features per vault (`.metis/core-plugins.json`); file explorer and command palette required |
 | **Community plugins** | Restricted Mode by default; install official catalog or a local `manifest.json` folder into `.metis/plugins/<id>/` |
 | **No plugin JS** | `main.js` is never executed; enabled packages may inject sanitised `styles.css` |
-| **Supernote** | Core plugin (off by default): Browse & Access pull into `handwritten/Supernote/`; re-download on size or newer device date; pager caption shows Nomad / last sync / last shown |
+| **Supernote** | Core plugin (off by default): Browse & Access pull into `handwritten/Supernote/`, including nested folders; each file is copied from the folder being listed. Re-download on size or newer device date. Companion embed is the vault-relative path. Pager caption shows Nomad / last sync / last shown |
 
 → [Plugins](Plugins)
 

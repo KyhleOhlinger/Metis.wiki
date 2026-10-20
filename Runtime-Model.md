@@ -83,11 +83,11 @@ Folder/vault scopes: `estimateContextEgress` + confirm before run. **Planner** s
 
 ## Planner Runtime Notes
 
-- Planner data is **JSON on disk** — **Shared** (app data) or **Vault** (`.metis/planner/`). See [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault).
-- `DailyTaskGrid.tsx` hydrates React state on mount; `planner/plannerStorage.ts` + `planner/plannerPersistence.ts` own types, debounced disk saves, and mode switching.
+- Planner JSON lives in `<vault>/.metis/planner/`. See [Planner Module](Planner-Module) and [Data Model and Vault Contract](Data-Model-And-Vault).
+- `DailyTaskGrid.tsx` hydrates React state on mount. `planner/plannerStorage.ts` and `planner/plannerPersistence.ts` own types and debounced disk saves.
+- Reads and writes go through `planner_load_files` and `planner_save_files`. Those commands accept only the vault registered for this window.
 - Tracker sync applies date-based overrides/banners in Daily Log views (tracker is source-of-truth for tracked dates).
 - Country/region holiday imports call `date.nager.at` and merge by date (requires CSP/capability allowlist).
-- Planner does not invoke vault-bound Rust commands for its core read/write path.
 
 ## Drag-and-drop move
 

@@ -20,12 +20,12 @@ Defined in the frontend store; populated from YAML frontmatter via `parseNoteMet
 ## Enrichment pipeline
 
 1. **On vault open** — `flattenNotes()` fills `name` + `path` from the file tree (no IPC).
-2. **Background** — `enrichNoteIndex()` batch-reads `.md` files via `get_file_contents_batch` (up to 100 paths per invoke), updates frontmatter fields, and builds **`backlinkIndex`** via `buildBacklinkIndex()` in `linkGraph.ts`.
+2. **Background** — `enrichNoteIndex()` batch-reads `.md` files through `loadVaultFiles` (up to 100 paths per invoke), updates frontmatter fields, and builds **`backlinkIndex`** via `buildBacklinkIndex()` in `linkGraph.ts`.
 3. **On file open** — `setActiveFile()` parses frontmatter immediately for the active note; records path in **Recent** (`vaultNoteNavigation`).
 4. **On edit** — `setActiveFileContent()` re-parses on every change so status colours and alias autocomplete match unsaved content; **backlinks** for the active file are patched debounced via `patchBacklinkIndexForSource()`.
 5. **On save** — `markSaved()` applies a final backlink patch for the active note.
 
-Fallback: if batch read fails, per-file `get_file_content` is used for that slice.
+A failed batch is stored as empty note bodies for that slice.
 
 → [Performance and IPC](Performance-and-IPC)
 

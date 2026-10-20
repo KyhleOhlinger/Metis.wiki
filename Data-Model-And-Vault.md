@@ -21,7 +21,7 @@ Vault marker:
 ## Note Format
 
 - Notes are stored as `.md` files.
-- `.note` binaries from Supernote sync stay on disk under `handwritten/Supernote/` but are hidden in the file tree. The editable note is a sibling `.md` (`type: supernote`, `source_note`) with `![[file.note]]`. Pull timestamps live in `.metis/supernote-sync.json` (not in the markdown), so an open editor is not overwritten.
+- `.note` binaries from Supernote sync stay on disk under `handwritten/Supernote/` but are hidden in the file tree. The editable note is a sibling `.md` (`type: supernote`, `source_note`) whose embed is the vault-relative path (`![[handwritten/Supernote/…/file.note]]`). A bare file name resolves to the sibling `.note` in that folder. Pull timestamps live in `.metis/supernote-sync.json` (not in the markdown), so an open editor is not overwritten.
 - YAML frontmatter is optional and used for indexed metadata.
 
 Common indexed keys:

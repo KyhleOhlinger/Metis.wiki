@@ -13,7 +13,7 @@
 | **App theme** | **Settings → App theme** or header picker — presets + custom colour wheel; colours sidebar, editor, Command Center, planner. |
 | **Backlinks** | Notes linking *to* the open file — metadata panel (Source, always shown) and strip above Visual preview. |
 | **Tasks** | `- [ ]` / `- [x]` — click the checkbox in **Source** or **Visual** (Visual writes back to markdown). Optional `(due: YYYY-MM-DD)`. |
-| **Supernote embed** | `![[notebook.note]]` — large paged raster in Source and Visual. `.note` files are hidden in the tree; the markdown note is what you open. |
+| **Supernote embed** | Vault-relative `![[handwritten/Supernote/…/notebook.note]]` — large paged raster in Source and Visual. `.note` files are hidden in the tree; the markdown note is what you open. A bare file name resolves to the sibling in that folder. Both modes resolve the embed through `resolveWikilinkEmbed` (vault check, then `asset://`). |
 
 Developer implementation detail follows. CodeMirror 6 extensions live in `src/components/editor/extensions/` and are re-exported through `src/components/editorExtensions.ts`. `Editor.tsx` is a thin orchestrator; CM6 lifecycle is in `hooks/useCodeMirrorEditor.ts`; layout in `editor/EditorHeaderBar.tsx` and `editor/EditorMainContent.tsx`. App theme presets: `src/components/editor/bgPresets.ts`, `src/utils/themeColors.ts`.
 

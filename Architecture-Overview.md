@@ -14,16 +14,15 @@ Related pages:
 ┌──────────┬──────────────────────────┬──────────────┐
 │ Sidebar  │         Editor           │   Command    │
 │ (files / │   CodeMirror 6 host      │   Center     │
-│  search) │   Source / Visual        │  Info/AI/    │
-│          │                          │  Info/AI/⚙   │
+│  search) │   Source / Visual        │ Info / AI / ⚙│
 └──────────┴──────────────────────────┴──────────────┘
 ```
 
 - **Sidebar** — File tree (pinned **Spaces** folders), **Pinned / Recent** note dropdowns, vault-wide search panel, drag-and-drop, context menu.
 - **Editor** — CodeMirror 6 with markdown extensions, formatting toolbar, metadata panel (links + backlinks), in-editor find/replace.
 - **App theme** — Header **App theme** picker on empty state, notes, planner, and agent run log; wraps full 3-pane shell via `editor-theme` CSS vars on the app root.
-- **Command Center** — **Info** (vault/planner stats), **AI ✦** (personas, scope, streaming, agent tools), **⚙** (AI-focused settings subset). App-wide **Settings…** (⌘,) opens `SettingsModal` separately — see [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences).
-- **Planner mode** — opened from the Planner button at the bottom of the left sidebar. Planner data is **JSON on disk** (shared app data or per-vault `.metis/planner/`); see [Planner Module](Planner-Module).
+- **Command Center** — **Info** (note, vault, export, backup), **AI ✦** (personas, scope, streaming, agent tools), **⚙** (AI-focused settings subset). App-wide **Settings…** (⌘,) opens `SettingsModal` separately — see [Command Center](Command-Center) and [Settings and Preferences](Settings-And-Preferences).
+- **Planner** — opened from the Planner button at the bottom of the left sidebar. Planner JSON is `<vault>/.metis/planner/`; see [Planner Module](Planner-Module).
 
 ## State Management
 

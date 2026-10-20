@@ -86,7 +86,7 @@ The AI tab Scope card applies to every persona that uses the generic Ask/Run box
 2. **TF-IDF** — score files against the query; send only top-ranked files
 3. **Scout** — for very large vaults; pre-filter with TF-IDF, then ask the LLM to pick which files it needs from summaries
 
-Scout uses `curatedSmallModelId(profile)` for cost control.
+Scout uses `curatedSmallModelId(profile)` for cost control. The egress estimate and the notes that are actually sent share `pickScopedNotes` (same direct / TF-IDF / scout rules, including the Gemini scout skip). Task Manager reads note bodies with `get_file_contents_batch` (100 paths per call) instead of one read per file.
 
 ## Note images (vision context)
 
@@ -127,7 +127,7 @@ Agents read this vault’s planner from `.metis/planner/`.
 
 | Piece | Detail |
 |-------|--------|
-| Context | `src/systemPersonas/plannerContext.ts` — `planner_load_file` after `flushPlannerSaves`; full calendar + tracker + goals + reviews + templates as markdown |
+| Context | `src/systemPersonas/plannerContext.ts` — `planner_load_files` after `flushPlannerSaves`; full calendar + tracker + goals + reviews + templates as markdown |
 | Default | All tabs and all dated entries |
 | Exclusions | Optional per-tab list in Settings → Planner (`plannerAiExcludedSections`). Empty = send everything. |
 | Generic Ask | Scope card **Planner**. Optional **Also attach current note**. Confirm before send. |

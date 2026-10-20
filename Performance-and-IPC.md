@@ -14,10 +14,9 @@ Concise reference for **React render cost**, **markdown preview**, and **Tauri I
 ## Vault metadata enrichment (`enrichNoteIndex`)
 
 - After opening a vault, the app enriches sidebar/search fields by reading each note’s YAML frontmatter.
-- **`get_file_contents_batch`** (Rust) reads up to **100** `.md` paths in **one IPC call**, returning a `string[]` parallel to the request (empty strings for unreadable / out-of-vault paths — same semantics as `get_file_content` failures on the JS side).
-- If the batch command is unavailable or returns an unexpected shape, the client **falls back** to per-file `get_file_content` calls for that slice.
+- **`loadVaultFiles`** (`src/utils/vaultRead.ts`) reads up to **100** `.md` paths per call through **`get_file_contents_batch`**. A failed batch comes back as empty strings so one IPC error does not stop the scan.
 
-Related single-file read: **`get_file_content`**. Different use case: **`get_files_content`** concatenates selected files into one **AI context string** (5 MiB cap) — not used for index enrichment.
+Related single-file read: **`loadVaultFile`** → **`get_file_content`**. Different use case: **`get_files_content`** concatenates selected files into one **AI context string** (5 MiB cap) — not used for index enrichment.
 
 ## Build
 
