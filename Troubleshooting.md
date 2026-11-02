@@ -103,7 +103,7 @@ Symptoms:
 Checks:
 
 1. Validate provider profile and API key in **Settings…** (⌘,) or Command Center **⚙**.
-2. Custom HTTPS providers must be on the packaged host allowlist (`providerUrlSafety.ts`); localhost / 127.0.0.1 works for Ollama and LiteLLM without a rebuild.
+2. Use an OpenAI-compatible or LiteLLM profile for your own gateway. Remote base URLs must be `https`. A host with no path is treated as that host’s `/v1` root. A gateway on this computer uses `http://127.0.0.1` or `localhost`. OpenAI, Gemini, and Anthropic profiles stay on their shipped hosts. Restart the desktop app after upgrading so the HTTP client reloads. A 401 whose text is `Invalid IAP credentials: Unable to parse JWT` means the gateway key was sent in `Authorization` and IAP tried to read it as a JWT. Metis retries that request with the key in `x-litellm-api-key`. Any other 401 includes the gateway’s own text.
 3. For enterprise TLS chains, confirm OS trust store includes required CA certs (`native-tls` is used).
 4. Run connection test in Settings → AI.
 

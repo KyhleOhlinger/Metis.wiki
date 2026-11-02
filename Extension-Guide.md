@@ -6,7 +6,7 @@ How to extend Metis safely — providers, personas, IPC, editor plugins, vault p
 
 1. Users add profiles in **Settings → AI** or Command Center **⚙** (name, base URL, API key, optional default model).
 2. Optional: add a shipped preset in `src/utils/providerProfiles.ts`.
-3. Packaged builds allow loopback plus a fixed HTTPS host list (`providerUrlSafety.ts`); `assertSafeProviderUrl` / `assertProfileHost` reject unknown hosts and cross-host redirects. Local Ollama/LiteLLM work without a rebuild.
+3. OpenAI, Gemini, and Anthropic profiles stay on the shipped HTTPS host list. OpenAI-compatible and LiteLLM profiles accept any `https` base URL (`assertSafeCustomGatewayUrl`). `assertProfileHost` still rejects a request whose host differs from that profile. Local gateways use `http://127.0.0.1` or `localhost`.
 4. Add model context hints in `contextBuilder.ts` (`MODEL_CONTEXT_TOKENS` / `inferContextTokens`) for novel model ids.
 5. Personas bind via `providerProfileId`; `llmService.ts` routes via `providerRegistry.ts` (`@ai-sdk/*` or openai-compatible URL).
 6. Agent chat attaches vault images **when Include images is checked** via `agentVisionContext.ts` + `streamResponse(…, images)`. New vision paths must reuse `read_vault_image_base64` (do not add a parallel image-read IPC).

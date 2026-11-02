@@ -14,7 +14,7 @@ Metis has **two** settings surfaces. They read and write the same `settings.json
 | **Sticky notes** | Default `float`, `width`, `color`; optional `:::stickywrap` on insert (`includeWrapBlock`) |
 | **Hotkeys** | Keyboard shortcut bindings (custom rebinding); overrides sync to the native menu bar |
 | **Plugins** | Per-vault core feature toggles and community packages (Restricted Mode; CSS only — no plugin JS). **Supernote** interval/port; Nomad IP is set on the Supernote folder |
-| **AI** | Provider profiles (name, base URL, API key, default model), connection test; HTTPS hosts must be on the packaged allowlist |
+| **AI** | Provider profiles (name, base URL, API key, default model), connection test. OpenAI-compatible and LiteLLM profiles accept any `https` base URL. OpenAI, Gemini, and Anthropic stay on their shipped hosts |
 | **Personas** | Create, edit, enable/disable custom personas; system personas are read-only |
 | **Backup** | Optional GitHub backup of this vault, and only while the Backup plugin is on. Sync from the Info tab, File → Sync Backup, or ⌘⇧B. A schedule can push every 15 or 30 minutes, hourly, every 6 hours, or daily. The planner scope appears only while the Planner plugin is on |
 | **About** | App version (`get_app_version` / `CARGO_PKG_VERSION`); **source update check** vs GitHub `package.json` (on launch, once per day while open, and when the window regains focus after 24h+ idle; banner + Check now; never downloads installers) |

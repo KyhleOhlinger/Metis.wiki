@@ -34,14 +34,14 @@ Personas reference a profile via `providerProfileId` (not a fixed provider enum)
 
 **OpenAI preset:** `@ai-sdk/openai` v4 defaults to the Responses API; Metis routes `preset-openai` through **Chat Completions** (`createOpenAI().chat(modelId)`). Base URLs on `api.openai.com` without `/v1` are normalized automatically.
 
-**All presets:** Each `providerKind` uses the SDK’s chat/message surface explicitly — `google.chat`, `anthropic.messages`, `openai-compatible.chatModel` — so streaming + agent tools stay on the same API as model listing. Base URLs are normalized per host (`api.openai.com`, `api.anthropic.com`, Groq, Perplexity, Gemini native). Browser-only Vite dev proxies cover OpenAI, Anthropic, Groq, Gemini, and Perplexity (`metisFetch.ts` + `vite.config.ts`).
+**All presets:** Each `providerKind` uses the SDK’s chat/message surface explicitly — `google.chat`, `anthropic.messages`, `openai-compatible.chatModel` — so streaming + agent tools stay on the same API as model listing. Base URLs are normalized per host (`api.openai.com`, `api.anthropic.com`, Groq, Perplexity, Gemini native). Browser-only Vite dev proxies cover OpenAI, Anthropic, Groq, Gemini, and Perplexity (`metisFetch.ts` + `vite.config.ts`). Custom gateway calls omit the webview `Origin` header, and a base URL with no path is sent as that host’s `/v1` root. The API key is sent as `Authorization: Bearer`. If Google IAP rejects that value because it is not a JWT, Metis retries once with the key in `x-litellm-api-key` and no `Authorization` header. A value that already is a JWT stays in `Authorization`.
 
 ### Network / CSP
 
-- **Tauri HTTP plugin:** `capabilities/default.json` allowlists loopback plus a fixed HTTPS host set (shipped providers, Azure OpenAI wildcards, `date.nager.at`, GitHub raw for source updates). There is **no** `https://**` wildcard.
+- **Tauri HTTP plugin:** `capabilities/default.json` allows loopback HTTP, the shipped HTTPS hosts, and any other HTTPS URL (`https://*` and `https://*:*/*`, including a non-default port). Holiday import and the GitHub source check still use their own host checks in application code.
 - **Webview CSP:** `connect-src` lists the same hosts (no blanket `https:`).
 - **Preflight:** `assertSafeProviderUrl` (`providerUrlSafety.ts`) rejects credentials, metadata hosts, non-loopback HTTP, and hosts outside the packaged list. `assertProfileHost` still pins each request to the profile hostname.
-- **Custom gateways:** use `http://127.0.0.1` / `localhost` (Ollama, LiteLLM) without a rebuild. A new public HTTPS host needs a capability + CSP + `PACKAGED_HTTPS_HOSTS` change and rebuild.
+- **Custom gateways:** LiteLLM and any other OpenAI-compatible profile accept the base URL the user types. Remote gateways use `https`. A gateway on this computer uses `http://127.0.0.1` or `localhost`. OpenAI, Gemini, and Anthropic profiles stay on their shipped hosts. Each request is still pinned to that profile’s host.
 
 ### Dev browser
 

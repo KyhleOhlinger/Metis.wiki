@@ -103,7 +103,7 @@ Two managed state structs keyed by Tauri window label:
 ## Network policy
 
 - **AI providers (packaged app):** capabilities and CSP allow loopback plus a fixed HTTPS host list (`providerUrlSafety.ts`). `assertSafeProviderUrl` rejects unknown hosts; `assertProfileHost` blocks cross-host redirects. Custom public HTTPS gateways need a rebuild to add the host.
-- **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display — not a substitute for the packaged host allowlist.
+- **`allowedAiHosts`:** derived from profile base URLs in `settings.json` for display. OpenAI-compatible and LiteLLM profiles are not limited to the shipped host list.
 - **Dev browser (`npm run vite:dev`):** only preset hosts are proxied; use `tauri dev` for arbitrary provider URLs.
 - **Supernote Browse & Access:** reqwest to `http://<lan-ipv4>:<port>` on every OS (dev and packaged). Not granted via `http:allow-fetch`. Packaged macOS still needs `NSLocalNetworkUsageDescription` so the app can be allowed under Local Network; that permission is per app, separate from Cursor.
 

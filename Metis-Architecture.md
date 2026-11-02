@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.15.19 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.15.24 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 

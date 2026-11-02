@@ -61,7 +61,7 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 
 `capabilities/default.json` covers `main` and `vault_*` (HTTP plugin, dialogs, full IPC). `capabilities/help.json` covers `metis-help` with `core:default` only.
 
-HTTP capability rules allow loopback plus an explicit HTTPS host allowlist (shipped providers, Azure OpenAI, holiday import, source-update GitHub raw). There is no `https://**` wildcard. `assertSafeProviderUrl` rejects unknown hosts, URL credentials, cloud-metadata endpoints, and non-loopback HTTP. **Residual risk:** a compromised webview can still reach those listed HTTPS hosts; mitigate with OS keychain storage (planned).
+HTTP capability rules allow loopback, the shipped HTTPS hosts, and any other HTTPS URL so an OpenAI-compatible or LiteLLM profile can use the gateway the user typed. `assertSafeProviderUrl` still rejects unknown hosts for holiday import and the source-update check. AI requests for OpenAI, Gemini, and Anthropic stay on the shipped host list. OpenAI-compatible requests accept any HTTPS host, reject URLs with embedded credentials, reject cloud-metadata hosts, and allow plain HTTP only on localhost / 127.0.0.1. Each AI request is pinned to that profile’s host. A non-JWT gateway key stays in `Authorization` unless Google IAP rejects it as a JWT; that one retry sends the key in `x-litellm-api-key` to the same host. **Residual risk:** the HTTP plugin can reach any HTTPS server, so a compromised webview is not limited to the shipped list. Keep API keys in the OS app-data file.
 
 ## Spellcheck Command Hardening
 

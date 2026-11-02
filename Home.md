@@ -2,7 +2,7 @@
 
 Welcome to the Metis developer wiki. Metis is a local-first, AI-augmented personal knowledge ecosystem built with Tauri v2 (Rust) and React/TypeScript.
 
-**Current version:** v0.15.19 — see [Release Notes](Release-Notes).
+**Current version:** v0.15.24 — see [Release Notes](Release-Notes).
 
 ## Quick Links
 
