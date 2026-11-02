@@ -129,12 +129,12 @@ Spellcheck is implemented using `@codemirror/lint` with a Tauri backend powered 
 - Users choose their dictionary in **Settings → General** (`en_US` or `en_GB`)
 - Persisted in `settings.json` as `spellcheckLanguage`; on/off as `spellcheckEnabled`
 - Dictionaries ship as bundled Tauri resources in `src-tauri/resources/dictionaries/`
-- The `list_dictionaries` Tauri command scans available dictionary directories
+- The `list_dictionaries` Tauri command scans available dictionary directories. The help window cannot call it.
 
 ## Source Mode vs. Visual Mode
 
 - **Source mode** — CodeMirror is visible; `Toolbar` and `SelectionToolbar` are active; `makeInlinePreviewExtension` renders `<img>` elements as block widgets below image markdown lines. Widgets remasure after load/resize so click-to-caret stays aligned with the visible layout.
-- **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on **external** links opens the OS browser; plain click on internal links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and vault paths.
+- **Visual mode** — CodeMirror is hidden (`display: none`) but remains mounted so state is preserved; `MarkdownPreview` is overlaid. Plain click on **external** links opens the OS browser; plain click on internal links/tasks/images/stickies jumps to Source (or toggles tasks in place); **Cmd/Ctrl+click** follows wikilinks and vault paths. Task, link, and wikilink offsets are taken from the note source, including `[[wikilinks]]` inside a sticky or sticky-wrap body. A click on the sticky card itself still jumps to the fence. Spacer lines and sticky HTML are preview-only and do not shift those offsets.
 
 ## List Indent/Outdent Behavior
 

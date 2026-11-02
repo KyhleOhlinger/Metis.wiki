@@ -40,7 +40,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 ### Vault & File Tree
 - `open_vault` — validate path, create missing default folders, walk directory tree, record vault in `CurrentVault`, return `FileNode` tree
 - `create_vault` — create vault folder + default subfolders, record in `CurrentVault`, return initial tree
-- `convert_vault_to_metis` — write `.metis/vault.json` marker to a foreign folder, create default subfolders, optionally back-fill minimal YAML frontmatter to existing `.md` files; emits `convert-vault-progress` events for live progress tracking
+- `convert_vault_to_metis` — write `.metis/vault.json` marker to the active vault, create default subfolders, optionally back-fill minimal YAML frontmatter. A note that cannot be read, or a frontmatter write that fails, stops the conversion. Emits `convert-vault-progress` for live progress.
 
 ### File CRUD
 `save_note`, `get_file_content`, **`get_file_contents_batch`** (read up to 100 vault `.md` paths in one call — used for frontmatter index enrichment; empty string per failed path), `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`
@@ -59,7 +59,7 @@ Backend logic lives under `src-tauri/src/`. `main.rs` is a thin binary entry (`m
 - `read_vault_image_base64` — read a vault-local raster image as base-64 for vision OCR and agent image context (png/jpeg/gif/webp/avif/bmp; max 15 MB; vault-bounded)
 - `check_spelling` — batch spellcheck words against bundled Hunspell dictionaries
 - `suggest_spelling` — return up to 5 suggestions per misspelled word
-- `list_dictionaries` — list available bundled dictionary language codes
+- `list_dictionaries` — list available bundled dictionary language codes. Rejects the help window.
 - `open_url` — open `http://` or `https://` URL in OS default browser (scheme-validated)
 - `allow_in_app_webview_navigation` — Tauri `on_navigation` hook; blocks http(s) in-webview navigation and opens externally instead
 - `reveal_in_finder` — reveal item in Finder / Explorer / xdg-open (injection-safe)
@@ -97,8 +97,8 @@ Two managed state structs keyed by Tauri window label:
 - Most file I/O commands are vault-bound via `CurrentVault` + canonical path checks.
 - Some commands are intentionally outside strict vault-bound file I/O enforcement (for OS/UI integration), such as `pick_folder` and `open_vault_window`.
 - `reveal_in_finder` and `set_vault_watch` are now constrained to the active vault for the calling window.
-- Spellcheck commands (`check_spelling`, `suggest_spelling`, `list_dictionaries`) operate on bundled dictionary resources rather than vault files.
-- `convert_vault_to_metis` is now constrained to the active vault for the calling window and rejects path mismatch via canonical path comparison.
+- Spellcheck commands (`check_spelling`, `suggest_spelling`, `list_dictionaries`) operate on bundled dictionary resources rather than vault files. All three reject the help window.
+- `convert_vault_to_metis` is constrained to the active vault for the calling window and rejects a path mismatch via canonical path comparison. A note that cannot be read fails the conversion. A frontmatter write failure fails it as well.
 
 ## Network policy
 

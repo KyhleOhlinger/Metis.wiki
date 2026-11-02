@@ -13,11 +13,11 @@
 
 Vault-bound file I/O commands (`save_note`, `get_file_content`, `get_file_contents_batch`, `create_note`, `create_folder`, `delete_path`, `rename_path`, `move_path`, `search_vault`, `replace_in_vault`, `agent_write_note`, `save_asset`, `get_file_summaries`, `get_files_content`, `set_vault_watch`, `reveal_in_finder`, `convert_vault_to_metis`, plugin install/uninstall under `.metis/plugins/`) **require** a registered `CurrentVault` entry for the calling window. If no vault is registered, these commands return an error immediately and do not trust frontend path state.
 
-All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks.
+All target paths are first resolved via `safe_resolve()` and then validated against the canonicalized vault root via `canon_vault()` in **server-side state** — the frontend cannot manipulate it. File I/O operations use the resolved canonical path, not the raw user-supplied path, which also mitigates TOCTOU symlink-swap attacks. `agent_write_note` and `save_asset` create missing directories only after each existing ancestor canonicalizes inside the vault, so a symlinked parent cannot mkdir outside the vault. Full-vault AI summaries skip names that start with `.`, the same rule as the file tree.
 
 **Symlink traversal** — `build_file_tree`, `collect_md_files` (via `collect_md_paths`), and conversion frontmatter writes only touch canonical paths inside `canon_vault(root)`.
 
-**Help window** — `metis-help` uses `capabilities/help.json` (`core:default` only). `reject_untrusted_webview()` blocks sensitive IPC from that label.
+**Help window** — `metis-help` uses `capabilities/help.json` (`core:default` only). `reject_untrusted_webview()` blocks sensitive IPC from that label, including vault file commands, `create_vault`, `open_url`, settings, personas, the agent run log, spelling checks, `list_dictionaries`, and menu accelerator or enablement changes.
 
 ## Per-Window State Isolation
 
@@ -46,8 +46,8 @@ Vault root protection: `delete_path` refuses to delete the vault root directory 
 | **Preview images** | Remote `https:` / `data:` image URLs are not loaded in Visual preview (vault-local only) |
 | **AppleScript injection** | `reveal_in_finder` (macOS) rejects paths containing `"`, `\n`, or `\r` before embedding in an AppleScript string literal |
 | **HTML injection** | Preview HTML is sanitised with DOMPurify before `dangerouslySetInnerHTML`. Only **additive** allowlisting is used (`ADD_TAGS: ["input"]`, plus `ADD_ATTR` for task-list attributes and `data-src`). DOMPurify’s default blocklist still removes `script`, `iframe`, `object`, `embed`, and other high-risk tags unless explicitly allowed. Local images: `asset://` URLs are stashed in `data-src` during sanitisation and moved to `src` afterwards after **`resolveImageSrc`** enforces the vault boundary |
-| **JSON payload validation** | `save_personas` / `save_settings` / agent-run index validate JSON, cap size at 2 MB, and write with mode `0600` on Unix. Agent-run **transcripts** use the same owner-only write with an 8 MB cap. Transcript filenames are restricted to `[A-Za-z0-9_-]` run ids (no path traversal). Community plugin CSS is size-capped and rejected if it contains `@import`, `javascript:`, `expression(`, or style-tag breakouts; `main.js` is never copied from install-from-folder except leftover files already on disk are ignored at runtime. |
-| **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject user-supplied regex patterns longer than 1 000 characters and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking |
+| **JSON payload validation** | `save_personas` / `save_settings` / agent-run index validate JSON, cap size at 2 MB, and write with mode `0600` on Unix. Agent-run **transcripts** use the same owner-only write with an 8 MB cap. Transcript filenames are restricted to `[A-Za-z0-9_-]` run ids (no path traversal). Community plugin CSS is size-capped and rejected if it contains `@import`, `javascript:`, `expression(`, or style-tag breakouts. The check strips comments and whitespace and decodes CSS escapes first, so a hex escape such as `\40import` is still `@import`. `main.js` is never copied from install-from-folder; leftover script files already on disk are ignored at runtime. |
+| **Regex complexity limits (ReDoS)** | `search_vault` and `replace_in_vault` reject every query longer than 1 000 characters (literal and regex) and set a 1 MiB compiled NFA size limit to prevent catastrophic backtracking. Replacement text is capped at 4 000 characters |
 | **Export writes** | `write_export_bytes` accepts only a one-shot path from `pick_save_path` for that window, or a file that resolves strictly inside a folder granted by `pick_export_directory`. Grants are stored in app-data `export-grants.json` (mode `0600`, max 32). Drive roots are rejected. A path typed into settings is not a grant |
 | **Backup sync** | Git runs as an argument array with `GIT_TERMINAL_PROMPT=0`, and only after GitHub is selected and the Backup plugin is on. Planner files are staged only when that scope is selected and the Planner plugin is on. Choosing GitHub initializes the open vault as a Git repository. Remotes are GitHub `https` or SSH with no URL credentials. Sync stages only the selected Spaces, Files entries, and vault planner. It does not delete vault files. A default `.gitignore` is written when the repository is created, and only if that file is absent. `settings.json`, personas, and the agent run log are outside the vault and are not staged. Planner commands refuse the call when the Planner plugin is off |
 
@@ -65,7 +65,7 @@ HTTP capability rules allow loopback plus an explicit HTTPS host allowlist (ship
 
 ## Spellcheck Command Hardening
 
-- `check_spelling` and `suggest_spelling` validate `language` against discovered bundled dictionary codes before loading files.
+- `check_spelling`, `suggest_spelling`, and `list_dictionaries` reject the help window. `check_spelling` and `suggest_spelling` validate `language` against discovered bundled dictionary codes before loading files.
 - Non-alphanumeric language path characters are rejected.
 - `check_spelling` also enforces batch-size and word-length limits to reduce resource abuse risk.
 
@@ -91,7 +91,7 @@ Internal/corporate CA certificates installed at the OS level (e.g. via MDM, Grou
 - Keys stored in OS app-data directory (`settings.json`), protected by OS file permissions
 - **Debug/release isolation:** debug builds write to `<AppData>/com.metis.desktop/dev/settings.json`; release builds use `<AppData>/com.metis.desktop/settings.json` — dev credentials never appear in production
 - `dangerouslyAllowBrowser: true` is required in the Tauri webview context where keys are user-owned and stored locally
-- Keys are never logged or sent anywhere except the user's chosen AI provider
+- Console errors are scrubbed before they are logged (`utils/scrubSecrets.ts`): prefixed provider keys, Bearer tokens, `apiKey` assignments, and a standalone 32-character hex token (the shape of an Azure key). Keys are sent only to the user's chosen AI provider.
 - Future migration path: `tauri-plugin-stronghold`
 
 ## Data Minimisation
@@ -107,7 +107,7 @@ Cross-check of preview sanitisation, IPC surface, secrets handling, dependencies
 | **Preview (XSS)** | Pipeline: `marked.parse` → replace `img` `src` with vetted URL in `data-src` (see `MarkdownPreview.tsx`) → `DOMPurify.sanitize` → restore `src` in `useEffect`. Malicious `<script>` / `<iframe>` markup is not in the allowlist and is removed by DOMPurify defaults. **Caveat:** the `img` rewrite regex only matches **double-quoted** `src="..."`; odd quoting may skip the pre-pass but content still passes through sanitisation and **`resolveImageSrc`** for final URLs. |
 | **Tauri IPC** | `capabilities/default.json` grants `core:default`, dialog, and **`http:allow-fetch`** with an explicit host allowlist — not a blanket filesystem or shell plugin. Vault I/O remains on **`invoke`** commands in Rust with `canon_vault()` checks. **`assetProtocol.scope`** in `tauri.conf.json` is broad (`["**"]`); defence relies on never calling `convertFileSrc` with paths outside the resolved vault/image pipeline. |
 | **Secrets** | Provider keys live in Zustand after `loadFromDisk` / `save_settings`; they are user-owned secrets on disk, not static bundle literals. |
-| **Dependencies** | After `npm audit` / lockfile resolution: **`dompurify@3.4.3`**, **`vite@6.4.2`**, **`postcss@8.5.14`** — verify with `npm audit` (expect **0** reported issues). |
+| **Dependencies** | `npm audit fix` on 2026-11-02 updated the lockfile (including Zod 4.6.7 and Vite 6.4.5). `npm audit` then reported 0 vulnerabilities. Re-run `npm audit` after the next dependency change. |
 | **Fuse.js (Command Palette)** | Fuse fuzzy search over a prebuilt index does not share the **regex** `search_vault` pipeline; catastrophic-regex **ReDoS** is a lower concern here. Optional hardening: cap palette query length if abuse becomes observable. |
 
 ## Current Review Follow-Ups

@@ -17,7 +17,7 @@ What Metis ships today — organized by area. Implementation detail is linked, n
 
 | Capability | Detail |
 |------------|--------|
-| Create / open / convert vaults | `.metis/vault.json`, default Spaces, optional frontmatter back-fill |
+| Create / open / convert vaults | `.metis/vault.json`, default Spaces, optional frontmatter back-fill. Conversion stops if a note cannot be read |
 | Multi-window vaults | `open_vault_window` + `?vault=` bootstrap |
 | File tree | Pinned Spaces, status-coloured icons, drag-and-drop, context menu (pin note, export, …) |
 | Pinned / Recent | Collapsible sidebar dropdowns; per-vault lists in `vaultNoteNavigation` |

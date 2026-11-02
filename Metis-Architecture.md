@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.15.12 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.15.19 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -134,6 +134,9 @@ Full tree with file comments: [Home — Project Structure](Home#project-structur
 | Personas + settings | `usePersonaStore.ts` |
 | CM6 extensions | `editor/extensions/` via `editorExtensions.ts` |
 | AI gateway | `services/llmService.ts` (+ `providerRegistry.ts`, `metisFetch.ts`) |
+| Egress confirm | `components/egressConfirm.ts` — estimate, then confirm; a failed estimate aborts |
+| Secret scrubbing | `utils/scrubSecrets.ts` — logs and provider error text |
+| Local calendar day | `utils/localDate.ts` (`toIsoDate` / `todayIsoDate`). Planner re-exports `toIsoDate` |
 | Context assembly | `services/contextBuilder.ts` |
 
 ### Key backend boundaries
@@ -142,7 +145,8 @@ Full tree with file comments: [Home — Project Structure](Home#project-structur
 |------|----------|
 | Command registration | `lib.rs` |
 | Vault CRUD & tree | `vault_fs/commands.rs`, `vault_fs/meta.rs` |
-| Settings on disk | `settings.rs` |
+| Settings on disk | `settings.rs` (`app_data_dir_for_build` is also the agent-run log directory) |
+| Registered vault | `security.rs` `registered_vault` / `registered_vault_raw` — every vault command uses this lookup |
 | Watcher | `watcher.rs` → `vault-changed` |
 
 ---

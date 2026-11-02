@@ -9,7 +9,7 @@
 ## Vault Operations
 
 - Create vault: initialize folder with Metis defaults.
-- Convert vault: writes `.metis/vault.json`, ensures folders, optionally back-fills frontmatter.
+- Convert vault: writes `.metis/vault.json`, ensures folders, optionally back-fills frontmatter. Stops if a note cannot be read or a frontmatter write fails.
 - Multi-window mode supports separate vault windows with isolated runtime state.
 
 ## Backup Guidance

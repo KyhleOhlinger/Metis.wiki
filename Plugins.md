@@ -6,7 +6,7 @@ Metis plugins are **per vault**, like Obsidian. Opening another folder loads tha
 
 | File | Role |
 |------|------|
-| `.metis/core-plugins.json` | Built-in feature on/off (`plugins` map). Missing keys default **on**, except **Supernote** (`defaultEnabled: false`). |
+| `.metis/core-plugins.json` | Built-in feature on/off (`plugins` map). Missing keys default **on**, except **Supernote** (`defaultEnabled: false`). Until that file has loaded for the open vault, only required plugins (file explorer, command palette) are treated as on. |
 | `.metis/community-plugins.json` | `{ "restrictedMode": true, "enabled": ["id"] }` |
 | `.metis/plugins/<id>/` | Installed community package (`manifest.json`, optional `styles.css`) |
 
@@ -38,7 +38,7 @@ Catalog installs only fetch `manifest.json` and `styles.css` from that same Meti
 
 Metis **does not execute** community `main.js`. If a package includes it, the UI warns and ignores it.
 
-When Restricted Mode is off and a plugin is enabled, `styles.css` may be injected after Rust rejects `@import`, `javascript:`, `expression(`, and similar.
+When Restricted Mode is off and a plugin is enabled, `styles.css` may be injected after Rust rejects `@import`, `javascript:`, `expression(`, and similar. Comments, whitespace, and CSS hex escapes are decoded before that check.
 
 Install from folder copies only `manifest.json`, `styles.css`, and optional `README.md`.
 
