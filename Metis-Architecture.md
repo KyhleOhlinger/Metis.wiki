@@ -2,7 +2,7 @@
 
 Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Metis/wiki/` in the application repo.
 
-**Version:** v0.15.33 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
+**Version:** v0.15.38 · **Role of this page:** orientation hub. Deep reference lives in linked topic pages below.
 
 ---
 
@@ -10,6 +10,7 @@ Canonical wiki source lives in **`Metis.wiki`** — do not duplicate under `Meti
 
 See [Release Notes](Release-Notes) for full history.
 
+- **Vault boundary** — `.metis` must be a real directory inside the vault. A vault opens only after a native folder grant, and the asset protocol serves that vault. Backup git accepts only a small config allowlist and refuses a `.git` file, a link, or a `commondir` pointer. A new vault stays in Restricted Mode unless navigation already lists that same folder → [Security Model](Security-Model)
 - **Vault planner only** — Planner JSON lives in `<vault>/.metis/planner/`. The profile-wide shared planner, its mirror, and the setup/restore prompts are removed. An empty planner in a vault that was not already in vault mode is filled once from the old app-data planner, if that folder still has files → [Planner Module](Planner-Module)
 - **Backup sync** — A core plugin. Settings → Backup, Command Center → Info, File → Sync Backup, or ⌘⇧B run only while Backup is on. GitHub makes this vault a Git repository and can push on a schedule. The planner scope is included only while Planner is on → [Settings and Preferences](Settings-And-Preferences)
 - **Plugins** — Per-vault core feature toggles and community packages (Restricted Mode; CSS only) → [Plugins](Plugins)
